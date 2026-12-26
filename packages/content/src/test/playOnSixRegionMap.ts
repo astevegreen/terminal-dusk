@@ -26,6 +26,14 @@ export type SixRegionOptions = {
   lioPlaysForPoints?: true;
   /** LIO holds the card and picks it as its lead card: the other way LIO plays a card of SAE's. */
   lioLeadsWith?: true;
+  /** SAE holds the card and picks it as its lead card. */
+  saeLeadsWith?: true;
+  /** LIO plays its other (filler) cards for their events, which do nothing. Default: for points. */
+  lioPlaysEvents?: true;
+  /** The tech race marker starts on LIO's side at Hypersonics, so LIO has its extra play at each turn's end. */
+  lioHoldsHypersonics?: true;
+  /** The game has one more turn after the card's, and the story runs on through it. */
+  turnAfter?: true;
   /** The side that plays a neutral card under test for its event. Default: LIO. Only for neutral cards. */
   playedBy?: Side;
   /** What SAE's other cards are worth, so each of its spends for points. Default: 2. */
@@ -77,9 +85,10 @@ const decksOf = (draw: number | undefined) =>
 /** The game the card is played in, one turn after the `earlier` cards' turns: no opening placement and no abilities. */
 function start(def: CardDef, options: SixRegionOptions, holder: Side, earlier: readonly CardDef[]) {
   // Each turn uses three cards of each hand (a lead card and two plays); four are left for the last turn.
-  const fill = SIDES.flatMap((side) =>
-    Array.from({ length: 4 + 3 * earlier.length }, (_, i) => filler(side, i + 1)),
-  ).map((card) => (card.affiliation === "sae" && options.saeOps ? { ...card, ops: options.saeOps } : card));
+  const turns = earlier.length + (options.turnAfter === true ? 2 : 1);
+  const fill = SIDES.flatMap((side) => Array.from({ length: 1 + 3 * turns }, (_, i) => filler(side, i + 1))).map(
+    (card) => (card.affiliation === "sae" && options.saeOps ? { ...card, ops: options.saeOps } : card),
+  );
   const deck = [1, 2].map((n) => ({ ...filler("lio", n), id: `deck-${n}`, affiliation: "neutral" as const }));
   // The real cards are in the ruleset too, held by nobody: the engine refuses a card that reads a lasting tag no card sets.
   const others = FIRST_DECK_CARDS.filter((card) => card.id !== def.id).map(cardDef);
@@ -101,7 +110,7 @@ function start(def: CardDef, options: SixRegionOptions, holder: Side, earlier: r
       seedHash: seedHash("card-test"),
       hands: { lio: handOf("lio"), sae: handOf("sae") },
       deck: deck.map((card) => card.id),
-      turns: earlier.length + 1,
+      turns,
       playsPerTurn: 2,
       handSize: 3,
       contingency: order ? { lio: order, sae: order, world: order } : (decksOf(options.draw) ?? contingency!),
@@ -113,6 +122,7 @@ function start(def: CardDef, options: SixRegionOptions, holder: Side, earlier: r
   );
   if (!made.ok) throw new Error(`createGame failed: ${made.error.code}`);
   let { state } = made.value;
+  if (options.lioHoldsHypersonics === true) state.public.techRace!.marker = -3; // LIO's side of the track is below 0.
   if (order) {
     // createGame shuffles each deck; stack it in the order asked instead. Same cards, so the public view still fits.
     const stacked = { lio: [...order], sae: [...order], world: [...order] };
@@ -156,7 +166,8 @@ function play(file: unknown, options: SixRegionOptions) {
   let forPoints: Side | undefined;
   if (options.saePlaysForPoints) forPoints = "sae";
   if (options.lioPlaysForPoints) forPoints = "lio";
-  const leader: Side | undefined = options.lioLeadsWith ? "lio" : undefined;
+  let leader: Side | undefined = options.lioLeadsWith ? "lio" : undefined;
+  if (options.saeLeadsWith) leader = "sae";
   const player: Side = leader ?? forPoints ?? options.playedBy ?? ownerOf(def);
   const earlier = earlierCards(options.before ?? [], def);
   const game = start(
@@ -179,7 +190,9 @@ function play(file: unknown, options: SixRegionOptions) {
       return { card: before.def.id, by: ownerOf(before.def), as: "event", yes: before.yes, tested: false } as const;
     }
     const as = forPoints === undefined ? "event" : "points";
-    return { card: def.id, by: player, as, yes: options.yes, tested: true } as const;
+    // In the turn after the card's, nobody has a card to play but the fillers.
+    const by = state.public.turn > earlier.length + 1 ? null : player;
+    return { card: def.id, by, as, yes: options.yes, tested: true } as const;
   };
   /** The side's answer: the turn's card as its first play, a filler card for points otherwise. */
   const answerTo = (kind: string, side: Side): AnswerValue => {
@@ -198,17 +211,21 @@ function play(file: unknown, options: SixRegionOptions) {
     if (kind === "playCardAs") {
       const now = turnCard();
       watching = false;
-      if (side !== now.by || playedIn === state.public.turn) return { kind, card: spare(), as: "points" };
+      if (side !== now.by || playedIn === state.public.turn) {
+        return { kind, card: spare(), as: side === "lio" && options.lioPlaysEvents === true ? "event" : "points" };
+      }
       playedIn = state.public.turn;
       watching = now.tested;
       return { kind, card: now.card, as: now.as };
     }
+    if (kind === "extraPlay") return { kind: "playCardAs", card: spare(), as: "points" };
     // Points are placed where the side may (the first legal answer), never used to realign.
     return legalAnswers(ruleset, state, side).find((a) => !(a.kind === "chooseAction" && a.action === "realign"))!;
   };
-  for (let guard = 0; guard < 60 * (earlier.length + 1) && state.public.status.kind !== "over"; guard++) {
+  for (let guard = 0; guard < 60 * (earlier.length + 2) && state.public.status.kind !== "over"; guard++) {
     const decision = state.public.pending[0]!;
     const { id: decisionId, side } = decision;
+    const { turn } = state.public;
     // A spend the card left for the turn's end comes after other plays: its program still waits on the stack.
     const fromCard = state.public.stack.some((frame) => frame.kind === "program" && frame.source === def.id);
     if ((watching || fromCard) && SPENDING.has(decision.kind)) {
@@ -224,7 +241,7 @@ function play(file: unknown, options: SixRegionOptions) {
     if (!applied.ok) throw new Error(`answer rejected: ${applied.error.code}`);
     state = applied.value.state;
     // Both lead cards are in: what follows, a lead card's own event too, is the story.
-    if (decision.kind === "chooseCard" && side === "sae") events.length = 0;
+    if (decision.kind === "chooseCard" && side === "sae" && turn <= earlier.length + 1) events.length = 0;
     events.push(...applied.value.events);
     redrawsUsed = usesAfter(applied.value.events, state.public.abilities?.lio) ?? redrawsUsed;
   }

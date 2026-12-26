@@ -1,13 +1,12 @@
 # Era 3 cards: 2008 to 2025 (the crash to today)
 
 Part of the [deck plan](deck-plan.md). Notation, rules-text templates and the wish-list codes (W1-W8) are
-defined there. Every card: LIO 11, SAE 11, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added October 7 and Gaza, Owner question 14, and three LIO cards, Owner question 52; the overhaul took Private Constellation out, whose story Defence of Kyiv takes in, took Ghost Stories out and added Libya 2011 and the Iran Nuclear Deal, and took Rare Earth Squeeze out, whose magnets are now in Tariff Shock), plus six optional roles-only "future" cards at the
+defined there. Every card: LIO 11, SAE 12, neutral 8 (the plan had 13, 13 and 8; the owner removed the rest as not well known or significant enough, and their numbers stay unused; the owner then added October 7 and Gaza, Owner question 14, and three LIO cards, Owner question 52; the overhaul took Private Constellation out, whose story Defence of Kyiv takes in, took Ghost Stories out and added Libya 2011 and the Iran Nuclear Deal, took Rare Earth Squeeze out, whose magnets are now in Tariff Shock, and took Hypersonics on Parade out, adding South China Sea Islands and Coups in the Sahel), plus six optional roles-only "future" cards at the
 end. Era string in JSON: `"era-3"` (future cards: `"future"`). Events from 2025 on name roles, not people.
 
-The card overhaul (owner, 24 Dec 2026, #1106) is changing this era's cards, a few at a time; this file describes them as
-they play today. A built card has the overhaul's entry and a year in its name. The approved cards still to build are in
-[overhaul-era-3.md](overhaul-era-3.md), with the approval, the boards, the yardstick and the points tally; each moves into
-this file when it is built. The six new future cards are approved too, in [overhaul-future.md](overhaul-future.md).
+The card overhaul (owner, 24 Dec 2026, #1106) changed this era's cards. All 31 approved cards are built, each with the
+overhaul's entry and a year in its name; [overhaul-era-3.md](overhaul-era-3.md) keeps the approval, the boards, the
+yardstick and the points tally. The six new future cards are approved too, in [overhaul-future.md](overhaul-future.md).
 
 ## LIO (11)
 
@@ -46,21 +45,28 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **Theme:** AI and technology, supply chains · **Notion:** update `3fceb012942f8124ba44eea677565da7` (5G/Huawei row folded in)
 - **Changed:** no draw. One answer now moves the score.
 
-### e3-lio-009 · Nordic Accession · LIO · Ops 2 · Plain
+### e3-lio-009 · Nordic Accession 2023-24 · LIO · Ops 2
 
-- **Event:** Finland and Sweden end two centuries of non-alignment.
-- **Design:** LIO 2; an "enlargement" tag extended (W1).
-- **Playable:** `spend lio 2`
-- **History:** Finland and Sweden applied to join NATO in May 2022; Finland joined on 4 April 2023 and Sweden on 7 March 2024.
+- **Event:** Finland and Sweden give up their long military non-alignment.
+- **Design:** The alliance grows in the north. LIO secures Finland, or spends its goodwill on Turkey, whose vote it needs.
+- **Playable:** `influence lio +2 in finland; ask lio "Meet Turkey's terms?" -> v; if yes v { influence lio +3 in turkey } else { influence lio +2 in finland; spend lio 1 place only }`
+- **Card text:** LIO adds 2 influence in Finland. Then LIO chooses whether to meet Turkey's terms. Yes: LIO adds 3 influence in Turkey. No: LIO adds 2 more in Finland and gets 1 point for placing influence.
+- **The choice (LIO):** Turkey +3; Finland +2.35. "Yes" takes Turkey, a battleground that stands empty today. "No" takes Finland at once, which counts most when LIO is behind in Europe. Boards: yes 47%, no 47 to 48%.
+- **Points:** LIO 4.2 (1.5 + 2.7). High for its Ops on paper; the boards show under 2.
+- **History:** Finland joined NATO on 4 April 2023. Sweden joined on 7 March 2024, after Turkey and Hungary had held up its entry. Turkey wanted action against Kurdish groups, and was allowed to buy American fighter jets days after its parliament said yes.
 - **Theme:** alliances · **Notion:** update `3fceb012942f819d8ccbf17370554616`
+- **Changed:** it was a plain 2 points. Now it acts on the map and has a choice.
 
-### e3-lio-010 · AUKUS · LIO · Ops 1 · Hold
+### e3-lio-010 · AUKUS 2021 · LIO · Ops 1
 
-- **Event:** Australia, the UK and the US agree on nuclear submarines that arrive decades later.
-- **Design:** LIO 1 now and 1 at turn end: a pact that pays slowly (W1).
-- **Playable:** `spend lio 1; on turnEnd { spend lio 1 }`
-- **History:** Australia, the United Kingdom and the United States announced the AUKUS security partnership on 15 September 2021, including a plan for Australian nuclear-powered submarines; Australia cancelled a French submarine contract the same day.
+- **Event:** Australia, the United Kingdom and the United States agree on nuclear submarines that Australia will not have until the 2030s.
+- **Design:** Australia moves closer, France is insulted, and the pact pays later.
+- **Playable:** `influence lio +2 in australia; influence lio -1 in france; on turnEnd { spend lio 2 in regions(east-south-asia) }`
+- **Card text:** LIO adds 2 influence in Australia and loses 1 in France. At the end of the turn, LIO gets 2 points for placing influence in East and South Asia.
+- **Points:** LIO 2.6 (1.5 - 0.3 + 1.4). The boards show 0.8 to 1.1: Australia itself is out of reach for a while.
+- **History:** The three countries announced the pact on 15 September 2021. Australia dropped a large order for French submarines, and France called back its ambassadors from Washington and Canberra.
 - **Theme:** alliances · **Notion:** update `3fceb012942f81939790c9643c53ad35`
+- **Changed:** acts on Australia, Asia and France. It was 1 point now and 1 later anywhere.
 
 ### e3-lio-013 · Fall of the Assad Regime 2024 · LIO · Ops 2
 
@@ -133,7 +139,7 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **Theme:** arms, sanctions · **Notion:** create
 - **Why it is new:** a second LIO card about Iran, a battleground that stands empty today, and a second reader for Natanz Revealed.
 
-## SAE (11)
+## SAE (12)
 
 ### e3-sae-001 · Global Financial Crisis 2008 · SAE · Ops 2
 
@@ -215,29 +221,28 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **Theme:** finance · **Notion:** update `3fceb012942f817ca834c5f2284e39bb` (First BRIC Summit row folded in)
 - **Changed:** was Parallel Plumbing. Renamed; it acts on the three countries, and SAE has a choice. LIO's choice to join the bank is gone.
 
-### e3-sae-010 · Fall of Kabul · SAE · Ops 1 · Opener
+### e3-sae-010 · Fall of Kabul 2021 · SAE · Ops 1
 
 - **Event:** The Taliban retake the capital before the last Western plane leaves.
-- **Design:** SAE 1 and LIO -1 Ops this turn: resolve questioned.
-- **Playable:** `spend sae 1; mod lio -1 min 1 (turn)`
-- **History:** Taliban forces entered Kabul on 15 August 2021 as the Afghan government collapsed during the withdrawal of US and allied forces.
+- **Design:** Twenty years undone in days: LIO loses its place in Afghanistan, and SAE uses the moment elsewhere.
+- **Playable:** `influence lio -2 in afghanistan; influence sae +2 in afghanistan; spend sae 1 place only`
+- **Card text:** LIO loses 2 influence in Afghanistan (or all it has), and SAE adds 2 there. SAE gets 1 point for placing influence.
+- **Points:** SAE 3.05 (0.7 + 1.5 + 0.85). High for its Ops on paper; the boards show under 1.
+- **History:** Taliban forces entered Kabul on 15 August 2021 as the Afghan government collapsed. An airlift took out more than 120,000 people, and the last US forces left on 30 August.
 - **Theme:** proxy wars, alliances · **Notion:** update `3fceb012942f81c9981bdfaca18f95dd`
+- **Changed:** it was too weak late in a turn: 1 point, and LIO spent 1 less. Now it acts on Afghanistan, and its point is worth the same all turn.
 
-### e3-sae-011 · Hong Kong Security Law · SAE · Ops 2 · Split (LIO)
+### e3-sae-011 · Hong Kong Security Law 2020 · SAE · Ops 2
 
-- **Event:** The 50-year promise ends after 23.
-- **Design:** SAE 2; LIO may sanction (LIO 1 now, SAE 1 at turn end as it shrugs them off) or not. Reads the "one country, two systems" tag (Handover of Hong Kong, W3): if it is recorded, SAE 3 instead of 2. The card only reads the tag; it does not close it (owner, 21 Oct).
-- **Playable:** `if has "one country, two systems" { spend sae 3 } else { spend sae 2 }; ask lio "Impose sanctions?" -> v; if yes v { spend lio 1; on turnEnd { spend sae 1 } }`
-- **History:** China's national security law for Hong Kong was passed and took effect on 30 June 2020, criminalising secession, subversion, terrorism and collusion with foreign forces.
+- **Event:** China had promised Hong Kong 50 years of its own system; after 23 comes a security law.
+- **Design:** SAE closes the matter. LIO imposes sanctions, which SAE gets around in time, or stands closer to Taiwan.
+- **Playable:** `if has "one country, two systems" { spend sae 4 } else { spend sae 3 }; ask lio "Impose sanctions?" -> v; if yes v { score lio +1; on turnEnd { spend sae 1 } } else { influence lio +1 in taiwan }`
+- **Card text:** SAE gets 3 points to use on one action (4 if One country, two systems is lasting). LIO chooses whether to impose sanctions. Yes: the score moves 1 towards LIO, and at the end of the turn, SAE gets 1 point for placing influence. No: LIO adds 1 influence in Taiwan.
+- **The choice (LIO):** sanctions +0.15 (1, less 0.85); Taiwan +1. "No" wins when 1 influence takes or keeps Taiwan. "Yes" wins when Taiwan is safe or out of reach, or when LIO needs the score. Boards: yes 54 to 77%, no 22 to 45%.
+- **Points:** SAE 3.15 (3.5 + 0.25 - 0.6).
+- **History:** The law took effect on 30 June 2020. It punishes secession, subversion, terrorism and working with foreign forces, with sentences up to life. The United States put sanctions on Hong Kong and Chinese officials that August.
 - **Theme:** gray-zone · **Notion:** create
-
-### e3-sae-012 · Hypersonics on Parade · SAE · Ops 1 · Gamble
-
-- **Event:** New missiles roll through Tiananmen Square.
-- **Design:** A three-way draw: the display awes (SAE 2), it is ordinary (SAE 1) or it spurs an answering build-up (LIO 1).
-- **Playable:** `draw sae -> d; if d >= 4 { spend sae 2 } else { if d <= 2 { spend lio 1 } else { spend sae 1 } }`
-- **History:** China displayed the DF-17 hypersonic glide-vehicle missile for the first time at its 1 October 2019 National Day parade in Beijing.
-- **Theme:** arms, technology · **Notion:** update `3fceb012942f81ce8319e9ae416bb1e0`
+- **Changed:** LIO's answers now touch the score or Taiwan. The link to Handover of Hong Kong stays.
 
 ### e3-sae-013 · Eurozone Crisis 2010 · SAE · Ops 2
 
@@ -250,6 +255,29 @@ this file when it is built. The six new future cards are approved too, in [overh
 - **History:** Greece agreed its first bailout, of 110 billion euros, with eurozone countries and the IMF in May 2010. In 2016 the Chinese shipping company COSCO agreed to buy, in two steps, 67 per cent of the company that runs the port of Piraeus.
 - **Theme:** finance, supply chains · **Notion:** update `3fceb012942f8127a8c5c220856f4724`
 - **Changed:** acts on Greece and the score, and LIO has a choice on the map.
+
+### e3-sae-014 · South China Sea Islands 2013-16 · SAE · Ops 2 · new
+
+- **Event:** China turns reefs into islands with runways.
+- **Design:** SAE gains ground near Taiwan and Japan. LIO sails past the new islands at a risk, or lets it stand.
+- **Playable:** `influence sae +1 in taiwan; influence sae +1 in japan; ask lio "Sail past the islands?" -> v; if yes v { draw lio -> d; if d >= 4 { influence lio +1 in taiwan } else { score sae +1 } }`
+- **Card text:** SAE adds 1 influence each in Taiwan and Japan. Then LIO chooses whether to sail past the islands. Yes: draw from LIO's deck. 4 or more: LIO adds 1 influence in Taiwan. Otherwise: the score moves 1 towards SAE. No: nothing more happens.
+- **The choice (LIO):** sail 0 (1 or -1); don't 0. "Yes" wins when SAE's 1 in Taiwan broke LIO's control, which 1 more restores. "No" wins when Taiwan is safe or lost, or when SAE stands near its end of the track. Boards: yes 43 to 65%, no 0 to 35%.
+- **Points:** SAE 2.
+- **History:** From late 2013 China built up seven reefs that its neighbours also claim, three of them with long runways. US warships sailed past from October 2015. On 12 July 2016 a tribunal in The Hague found no legal basis for China's wide claim; China rejected the ruling.
+- **Theme:** gray-zone · **Notion:** create
+- **Why it is new:** the era had no card about the sea. It takes the place of Hypersonics on Parade, a draw with no map. Australia, on the agreed list for this card, is left out: 1 influence there is too little to change anything.
+
+### e3-sae-015 · Coups in the Sahel 2020-23 · SAE · Ops 2 · new
+
+- **Event:** One army after another takes power in the countries along the Sahara's southern edge.
+- **Design:** The coups spread: while LIO is busy with its plays, SAE gains next door. Nigeria stands for the region: it led the pressure on the new rulers. Best as a lead card.
+- **Playable:** `influence sae +1 in nigeria; spend sae 1 place only; on cardPlayed by lio (turn) { influence sae +1 in nigeria }`
+- **Card text:** SAE adds 1 influence in Nigeria and gets 1 point for placing influence. After each of LIO's later plays this turn (lead cards don't count), SAE adds 1 more in Nigeria.
+- **Points:** SAE 2.85 on average: 3.85 as a lead card, 1.85 when LIO has no plays left. It is the one card here that fades during the turn. LIO can win the ground back with those same plays.
+- **History:** Soldiers took power in Mali in 2020 and 2021, in Burkina Faso twice in 2022 and in Niger on 26 July 2023. French troops had to leave all three countries, and Russian fighters or trainers arrived. West African states led by Nigeria threatened to step in, but did not.
+- **Theme:** gray-zone, proxy wars · **Notion:** create
+- **Why it is new:** besides BRICS, the only Era 3 card about Africa south of the Sahara. It takes the place of Rare Earth Squeeze, now part of Tariff Shock.
 
 ## Neutral (8)
 
@@ -305,13 +333,17 @@ seven do not draw.
 - **Theme:** migration · **Notion:** update `3fceb012942f815a99d4d82893c377f3` (side changed from SAE to neutral; renamed from "Migration Crisis 2015" and Venezuela added by the owner, Owner question 21)
 - **Changed:** acts on Venezuela, Brazil and Europe, and LIO has a choice. Syrian Intervention still makes it harder.
 
-### e3-neu-005 · Populist Wave · neutral · Ops 2 · Split (SAE)
+### e3-neu-005 · Populist Wave 2016-23 · neutral · Ops 2
 
-- **Event:** From the Brexit vote and Italy's populist coalition to the storming of the Capitol and of Brasília's seat of power, voters upend the establishment.
-- **Design:** SAE may amplify the turmoil online or stand back (LIO 1 as institutions hold). Amplifying draws from the deck of the side that played the card (owner, 21 Oct, R9 option B): on 3 or more, SAE 1 and LIO -1 Ops this turn; otherwise the campaign is exposed: LIO 1. The card judges no voter; see Owner questions.
-- **Playable:** `ask sae "Amplify it online?" -> v; if yes v { draw player -> d; if d >= 3 { spend sae 1; mod lio -1 min 1 (turn) } else { spend lio 1 } } else { spend lio 1 }`
-- **History:** The United Kingdom voted to leave the European Union on 23 June 2016 by 51.9 per cent to 48.1, and on 1 June 2018 a coalition of the Five Star Movement and the League took office in Italy. On 6 January 2021 a crowd stormed the US Capitol during the certification of the presidential election; on 8 January 2023 supporters of Brazil's defeated former president stormed the country's Congress, Supreme Court and presidential palace.
+- **Event:** From the Brexit vote to crowds storming the Capitol and Brazil's seats of power, the establishment is shaken.
+- **Design:** LIO's friends turn inward, but its institutions hold in the end. SAE can fan the flames online and risk being caught.
+- **Playable:** `influence lio -1 in united-kingdom; influence lio -1 in italy; ask sae "Amplify it online?" -> v; if yes v { draw player -> d; if d >= 4 { score sae +1 } else { spend lio 1 } }; on turnEnd { spend lio 1 }`
+- **Card text:** LIO loses 1 influence each in the United Kingdom and Italy. SAE chooses whether to amplify it online. Yes: draw from the playing side's deck. 4 or more: the score moves 1 towards SAE. Otherwise: LIO gets 1 point to use. Either way, LIO gets 1 point for placing at the turn's end.
+- **The choice (SAE):** amplify -0.25 (1, or -1.5, at even odds); don't 0. "Yes" wins when LIO has no good use for 1 point, when SAE needs the score, or when the deck still holds its high cards. "No" wins when 1 point would give LIO a country. Boards: yes 0 to 71%, no 3 to 47%.
+- **Points:** LIO 0.4.
+- **History:** The Brexit vote of 23 June 2016 and Italy's 2018 election were won at the ballot box, though the official Leave campaign was later fined for overspending. The crowds that stormed the US Capitol on 6 January 2021 and Brazil's seats of power on 8 January 2023 broke the law. A US Senate committee found that Russia had tried to influence the 2016 US election through social media.
 - **Theme:** populism and elections · **Notion:** update `3fceb012942f81b79b47c9c908c0c373` (was "Brexit", SAE; Jan 6 and 2000 election rows folded in; Italy 2018 and Brasília 2023 added by the owner, Owner question 15)
+- **Changed:** acts on the United Kingdom and Italy, and the gamble now moves the score. The card judges no voter. The last sentence was "At the turn's end, LIO gets 1 point for placing influence." until 25 Dec 2026 (owner, in chat: "1").
 
 ### e3-neu-007 · AI Compute Race 2022-25 · neutral · Ops 2
 
@@ -388,7 +420,7 @@ and Hormuz Closed 2026. Ops: 2, 1 per side; neutral 2, 1.
 
 ## Stage 4 build notes
 
-All 30 Era 3 cards are built as `packages/content/cards/era-3/<id>.json` and the 6 future cards as
+All 31 Era 3 cards are built as `packages/content/cards/era-3/<id>.json` and the 6 future cards as
 `packages/content/cards/future/<id>.json`, each with a test that plays it in the real engine and checks every branch.
 The JSON follows the "Playable" line of each card one-for-one; no card was built weaker than planned. The rules text
 of each file is written from the JSON.
@@ -402,7 +434,7 @@ of each file is written from the JSON.
   are shuffled into the draw pile then, and the turn-start refill draws them into hands (question 27).
 - **Future cards:** era string `future`, folder `cards/future/`, ids `ef-...` (the plan's choice). Roles only; their
   history notes describe a trend or a dated event, not a named person. Wired in `futureFiles.ts`.
-- **Ruleset:** the first-deck ruleset now holds 94 cards (Eras 1 to 3 and the future cards).
+- **Ruleset:** the first-deck ruleset now holds 95 cards (Eras 1 to 3 and the future cards).
 - **Ops 4 cards:** the five Ops 4 cards (End of the Soviet Union, which took Desert Storm Coalition's place,
   Handover of Hong Kong, Big Bang Enlargement 2004,
   Olympic Summer 2008, Full-Scale Invasion) are now once-only (wish W6, R13): if a card's event happens, it is removed

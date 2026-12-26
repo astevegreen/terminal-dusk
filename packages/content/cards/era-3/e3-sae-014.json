@@ -1,0 +1,35 @@
+{
+  "id": "e3-sae-014",
+  "era": "era-3",
+  "ops": 2,
+  "affiliation": "sae",
+  "effect": [
+    { "op": "addInfluence", "side": "sae", "country": "taiwan", "amount": 1 },
+    { "op": "addInfluence", "side": "sae", "country": "japan", "amount": 1 },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        { "op": "drawContingency", "side": "lio", "bind": "d" },
+        {
+          "op": "if",
+          "cond": { "op": "atLeast", "var": "d", "value": 4 },
+          "then": [{ "op": "addInfluence", "side": "lio", "country": "taiwan", "amount": 1 }],
+          "else": [{ "op": "moveScore", "towards": "sae", "by": 1 }]
+        }
+      ]
+    }
+  ],
+  "text": {
+    "name": "South China Sea Islands 2013-16",
+    "rules": "Add 1 SAE influence in Taiwan. Add 1 SAE influence in Japan. LIO chooses: Sail past the islands? If yes, (draw from LIO's Contingency deck, then if the result is 4 or more, add 1 LIO influence in Taiwan; otherwise, move the score track 1 step towards SAE); if no, nothing happens.",
+    "playerText": "SAE adds 1 influence each in Taiwan and Japan. Then LIO chooses whether to sail past the islands. Yes: draw from LIO's deck. 4 or more: LIO adds 1 influence in Taiwan. Otherwise: the score moves 1 towards SAE. No: nothing more happens.",
+    "answers": {
+      "yes": "Draw from {side}'s Contingency deck: on 4 or more, {side} adds 1 influence in Taiwan; otherwise the score moves 1 towards {rival}.",
+      "no": "Nothing happens."
+    },
+    "history": "From late 2013 China built up seven reefs that its neighbours also claim, three of them with long runways. US warships sailed past from October 2015. On 12 July 2016 a tribunal in The Hague found no legal basis for China's wide claim; China rejected the ruling.",
+    "art": "art/e3-sae-014"
+  }
+}

@@ -2096,6 +2096,23 @@
       ]
     },
     {
+      "id": "e3-sae-015",
+      "era": "era-3",
+      "ops": 2,
+      "affiliation": "sae",
+      "effect": [
+        { "op": "addInfluence", "side": "sae", "country": "nigeria", "amount": 1 },
+        { "op": "spendPoints", "side": "sae", "amount": 1, "placeOnly": true },
+        {
+          "op": "trigger",
+          "hook": "cardPlayed",
+          "filter": { "op": "playedBy", "side": "lio" },
+          "do": [{ "op": "addInfluence", "side": "sae", "country": "nigeria", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
+        }
+      ]
+    },
+    {
       "id": "e3-neu-001",
       "era": "era-3",
       "ops": 2,
@@ -3176,6 +3193,7 @@
             "e3-sae-011",
             "e3-sae-012",
             "e3-sae-013",
+            "e3-sae-015",
             "e3-neu-001",
             "e3-neu-002",
             "e3-neu-003",
@@ -3341,6 +3359,7 @@
             "e3-sae-011",
             "e3-sae-012",
             "e3-sae-013",
+            "e3-sae-015",
             "e3-neu-001",
             "e3-neu-002",
             "e3-neu-003",

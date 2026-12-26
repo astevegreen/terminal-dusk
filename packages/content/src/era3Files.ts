@@ -21,8 +21,9 @@ import c_e3_sae_008 from "../cards/era-3/e3-sae-008.json" with { type: "json" };
 import c_e3_sae_009 from "../cards/era-3/e3-sae-009.json" with { type: "json" };
 import c_e3_sae_010 from "../cards/era-3/e3-sae-010.json" with { type: "json" };
 import c_e3_sae_011 from "../cards/era-3/e3-sae-011.json" with { type: "json" };
-import c_e3_sae_012 from "../cards/era-3/e3-sae-012.json" with { type: "json" };
 import c_e3_sae_013 from "../cards/era-3/e3-sae-013.json" with { type: "json" };
+import c_e3_sae_014 from "../cards/era-3/e3-sae-014.json" with { type: "json" };
+import c_e3_sae_015 from "../cards/era-3/e3-sae-015.json" with { type: "json" };
 import c_e3_neu_001 from "../cards/era-3/e3-neu-001.json" with { type: "json" };
 import c_e3_neu_002 from "../cards/era-3/e3-neu-002.json" with { type: "json" };
 import c_e3_neu_003 from "../cards/era-3/e3-neu-003.json" with { type: "json" };
@@ -32,7 +33,7 @@ import c_e3_neu_007 from "../cards/era-3/e3-neu-007.json" with { type: "json" };
 import c_e3_neu_008 from "../cards/era-3/e3-neu-008.json" with { type: "json" };
 import c_e3_neu_009 from "../cards/era-3/e3-neu-009.json" with { type: "json" };
 
-/** All 30 Era 3 cards: 11 LIO, 11 SAE and 8 neutral, in file order. */
+/** All 31 Era 3 cards: 11 LIO, 12 SAE and 8 neutral, in file order. */
 export const ERA_3_CARDS = [
   c_e3_lio_001,
   c_e3_lio_002,
@@ -54,8 +55,9 @@ export const ERA_3_CARDS = [
   c_e3_sae_009,
   c_e3_sae_010,
   c_e3_sae_011,
-  c_e3_sae_012,
   c_e3_sae_013,
+  c_e3_sae_014,
+  c_e3_sae_015,
   c_e3_neu_001,
   c_e3_neu_002,
   c_e3_neu_003,

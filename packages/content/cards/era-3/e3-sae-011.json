@@ -6,67 +6,31 @@
   "effect": [
     {
       "op": "if",
-      "cond": {
-        "op": "has",
-        "marker": "one country, two systems"
-      },
-      "then": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 3
-        }
-      ],
-      "else": [
-        {
-          "op": "spendPoints",
-          "side": "sae",
-          "amount": 2
-        }
-      ]
+      "cond": { "op": "has", "marker": "one country, two systems" },
+      "then": [{ "op": "spendPoints", "side": "sae", "amount": 4 }],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 3 }]
     },
-    {
-      "op": "choose",
-      "who": "lio",
-      "decision": {
-        "kind": "yesNo"
-      },
-      "bind": "v"
-    },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
       "op": "if",
-      "cond": {
-        "op": "yes",
-        "var": "v"
-      },
+      "cond": { "op": "yes", "var": "v" },
       "then": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        },
+        { "op": "moveScore", "towards": "lio", "by": 1 },
         {
           "op": "trigger",
           "hook": "turnEnd",
-          "do": [
-            {
-              "op": "spendPoints",
-              "side": "sae",
-              "amount": 1
-            }
-          ],
-          "duration": {
-            "kind": "turnEnd"
-          }
+          "do": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+          "duration": { "kind": "turnEnd" }
         }
-      ]
+      ],
+      "else": [{ "op": "addInfluence", "side": "lio", "country": "taiwan", "amount": 1 }]
     }
   ],
   "text": {
-    "name": "Hong Kong Security Law",
-    "rules": "If One country, two systems is lasting, SAE spends 3 points on one action; otherwise, SAE spends 2 points on one action. LIO chooses: Impose sanctions? If yes, LIO spends 1 point on actions, then at the end of this turn, SAE spends 1 point placing influence; if no, nothing happens.",
-    "playerText": "SAE gets 2 points to use on one action (3 points if One country, two systems is lasting). Then LIO chooses whether to impose sanctions. Yes: LIO gets 1 point to use, and at the end of the turn, SAE gets 1 point for placing influence. No: nothing more happens.",
-    "history": "China's national security law for Hong Kong was passed and took effect on 30 June 2020, criminalising secession, subversion, terrorism and collusion with foreign forces.",
+    "name": "Hong Kong Security Law 2020",
+    "rules": "If One country, two systems is lasting, SAE spends 4 points on one action; otherwise, SAE spends 3 points on one action. LIO chooses: Impose sanctions? If yes, move the score track 1 step towards LIO, then at the end of this turn, SAE spends 1 point placing influence; if no, add 1 LIO influence in Taiwan.",
+    "playerText": "SAE gets 3 points to use on one action (4 if One country, two systems is lasting). LIO chooses whether to impose sanctions. Yes: the score moves 1 towards LIO, and at the end of the turn, SAE gets 1 point for placing influence. No: LIO adds 1 influence in Taiwan.",
+    "history": "The law took effect on 30 June 2020. It punishes secession, subversion, terrorism and working with foreign forces, with sentences up to life. The United States put sanctions on Hong Kong and Chinese officials that August.",
     "art": "art/e3-sae-011"
   }
 }
