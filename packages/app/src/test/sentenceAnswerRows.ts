@@ -67,7 +67,7 @@ export const SENTENCE_ANSWER_ROWS: readonly (readonly [string, Side, string, str
   [
     "e3-lio-002",
     "lio",
-    "Draw from your Contingency deck: on 4 or more, the score moves 1 towards LIO, then LIO spends 1 point placing influence; otherwise SAE adds 2 influence in Pakistan.",
+    "Draw from your Contingency deck (World deck if SAE played this). 4 or more: the score moves 1 towards LIO and LIO spends 1 point placing influence. Otherwise: SAE adds 2 in Pakistan.",
     "LIO adds 3 influence in Pakistan.",
   ],
   [
