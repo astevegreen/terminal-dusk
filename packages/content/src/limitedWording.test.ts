@@ -218,7 +218,7 @@ describe("the words of a spend's limits", () => {
   ])("%s reads as the templates in deck-plan.md say", (_, step, rules, playerText) => {
     expect(wrongLimits(card([step], rules, playerText))).toEqual([]);
     expect(LIMITED.test(rules) && LIMITED.test(playerText)).toBe(true);
-    // The templates also pass what playerText.test.ts asks of every card's words and amounts.
+    // The templates also pass what playerTextPoints.test.ts asks of every card's words and amounts.
     expect(playerText).not.toMatch(SWING_ONLY);
     const amount = step.op === "spendPoints" ? step.amount : 0;
     expect([...playerText.matchAll(POINTS_SAID)].map((m) => Number(m[1]))).toEqual([amount]);

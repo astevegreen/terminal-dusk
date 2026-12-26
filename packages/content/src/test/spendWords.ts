@@ -131,7 +131,7 @@ export function swapPatterns({ side, own, other }: Swap, asksBoth: boolean): { r
 /**
  * How one spend reads, its limits included, as patterns: in the exact rules text, and in the card face's plainer words.
  * A limit's last word ends its clause, so "in Poland" is not said by "in Poland or Ukraine". `asksBoth`: the card
- * asks both sides, so its player text names the spender by role (playerText.test.ts).
+ * asks both sides, so its player text names the spender by role (playerTextSides.test.ts).
  */
 export function spendPatterns(spend: Spend, asksBoth: boolean): { rules: RegExp; player: RegExp } {
   const { rules, player } = spendWords(spend, asksBoth);

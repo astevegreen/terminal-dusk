@@ -77,9 +77,12 @@ it("ef-lio-003: LIO's points are refused outside the Americas, and only place in
   const open = offersOnSixRegionMap(withoutSpendLimits(card), { board, yes: { sae: true } });
   const [free] = open.filter((offer) => offer.side === "lio");
   expect(free!.answers).toContain("intervene mexico");
+  expect(free!.answers).toContain("realign");
   const [limited] = offersOnSixRegionMap(card, { board, yes: { sae: true } });
   expect(limited!.side).toBe("lio");
   expect(limited!.accepts(poland)).toBe(false);
   expect(limited!.accepts({ kind: "placeInfluence", country: "mexico" })).toBe(true);
   expect(limited!.answers).not.toContain("intervene mexico");
+  expect(limited!.answers).not.toContain("realign");
+  expect(limited!.accepts({ kind: "chooseAction", action: "realign" })).toBe(false);
 });

@@ -41,6 +41,20 @@ describe("the placeInfluence prompt (R16a, #315)", () => {
     expect(html).not.toContain("<button");
   });
 
+  it.each([
+    [{}, "(2 points left)</p>"],
+    [{ oncePerCountry: true }, "(2 points left), at most 1 in each country</p>"],
+    [{ flatCost: true }, "(2 points left), at no added cost</p>"],
+    [{ oncePerCountry: true, flatCost: true }, "(2 points left), at most 1 in each country, at no added cost</p>"],
+  ] as const)("says a card's limits on the placing in its question: %o", (limits, said) => {
+    const decision: Decision = {
+      ...placing("sae", 2, ["alpha"]),
+      options: { points: 2, countries: ["alpha"], ...limits },
+    };
+    const html = renderToString(createElement(decisionPrompts.placeInfluence, props(decision)));
+    expect(html).toContain(said);
+  });
+
   it("says 1 point, not 1 points, when one is left", () => {
     const html = renderToString(createElement(decisionPrompts.placeInfluence, props(placing("sae", 1, ["alpha"]))));
     expect(html).toContain("SAE: place 1 influence (1 point left)");

@@ -464,16 +464,16 @@ turn 11 (`"future"`). Three are about dated events: Cable Cut in the Baltic 2024
 
 ## Stage 4 build notes
 
-All 31 Era 3 cards are built as `packages/content/cards/era-3/<id>.json` and the 6 future cards as
+All 31 Era 3 cards (11 LIO, 12 SAE, 8 neutral) are built as `packages/content/cards/era-3/<id>.json` and the 6 future cards as
 `packages/content/cards/future/<id>.json`, each with a test that plays it in the real engine and checks every branch.
 The JSON follows the "Playable" line of each card one-for-one; no card was built weaker than planned. The rules text
 of each file is written from the JSON.
 
-- **Neutral cards (all 7) stay dormant in a real game**, as in Eras 1 and 2 (Owner question 26). Their tests run the
+- **Neutral cards (all 8 of Era 3) stay dormant in a real game**, as in Eras 1 and 2 (Owner question 26). Their tests run the
   event as if the card were LIO's. The two future neutral cards behave the same.
   **Since lifted (Owner question 26):** the engine now runs neutral events and lets a neutral card open, and the
   tests play each neutral card as the neutral card it is.
-- **Entering the game:** the TEST scenario `base-game` lists the 34 Era 3 cards in its `eras` at turn 5 (the
+- **Entering the game:** the TEST scenario `base-game` lists the 31 Era 3 cards in its `eras` at turn 5 (the
   plan's placeholder). They
   are shuffled into the draw pile then, and the turn-start refill draws them into hands (question 27).
 - **Future cards:** era strings `future-early` (turn 10) and `future` (turn 11), folder `cards/future/`, ids `ef-...` (the

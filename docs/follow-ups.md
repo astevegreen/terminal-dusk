@@ -76,6 +76,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   comment above `copyState` names one of each. [25 Dec 2026, #1303]
 - A card may name only countries and regions of the six-region map (`packages/content/schema/mapIds.ts`); a future mod
   with its own map needs its ids passed into the schema. [25 Dec 2026, card overhaul]
+- The older art prompts in `assets/prompts/era-1.md`, `era-2.md`, `era-3.md` and `future.md` still ask for 3:2;
+  rewrite them to `docs/design/card-art-style-guide.md`. [25 Dec 2026, #1332]
+- Before their pictures go in the game, the owner sees those of Srebrenica and Dayton, Embassy Bombings and Mumbai
+  Attacks (the mass-killing cards, `docs/design/card-art-style-guide.md`). [25 Dec 2026, #1332]
 
 ## App, host and server
 
@@ -216,8 +220,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   any tag name without checking the step's condition, `rulesWording.test.ts:37` reads the step's JSON with a regex that
   depends on key order, and `rulesInOrder.test.ts` does not check which branch the bonus is in. [25 Dec 2026, agy on
   #1320]
-- `packages/content/src/playerText.test.ts` is 420 lines, over the 350 limit; split it only once every card of #1106
-  is in (each batch touches it). [25 Dec 2026, card overhaul]
 - `tools/tsc7.mjs` runs every type check but is no rail (`tools/gemini/rails.mjs`), nor a file whose change makes the
   gate check every package (`tools/gates/gate.mjs`), so an edit that switches type checks off would skip the rail
   audit; move it into `tools/gates/`. [22 Dec 2026, agy's late audit of #1217]
@@ -297,9 +299,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - `packages/app/e2e/tutorialCoachCard.e2e.ts` takes about 1.3 minutes a screen size, on three sizes. [25 Dec 2026, #1306]
 - `packages/host/src/tutorial/fill.test.ts` is 365 lines, past the 350 limit; split it.
   [25 Dec 2026, card overhaul]
-- `assets/prompts/era-1.md` still has prompts for two cards that left the deck (`e1-neu-006`, `e1-sae-011`) and none for
-  `e1-lio-015`, `e1-lio-016`, `e1-neu-009`, `e1-neu-010`, `e1-neu-011` and `e1-sae-014`.
-  [25 Dec 2026, card overhaul]
 - In `tools/balance/tiers.test.mjs`, a turn that is both a forced card choice and an excused intervention can excuse
   two crises (`ownCrises` drops the one and still counts the turn as forced), and the replay answers `place` without
   checking that it is legal (`saeGame`). [25 Dec 2026, #1307]
@@ -334,5 +333,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - The card tests of Chip Chokepoint, COVID-19, Paris Agreement and October 7's 1-point spend (`e3-lio-006`,
   `e3-neu-002`, `e3-neu-003`, `e3-neu-009`) show a place-only spend only by its count, so dropping `placeOnly` is
   caught by the shared wording checks alone. [25 Dec 2026, #1324, agy's notes]
-- `assets/prompts/era-2.md` and `era-3.md` still have prompts for cards that left the deck (for example `e2-sae-002`
-  and `e3-lio-011`). [25 Dec 2026, card overhaul]
+- `packages/ai/src/thinkWork.test.ts` plays 2 games. With 8 (seeds 1 to 8) game 3 fails on main: LIO, turn 4, one
+  point, "Place influence" with South Africa Votes and another card in play, tries 4,213 answers (ceiling 4,000),
+  3,887 of them placements, none twice. Make that placing cheaper in `packages/ai/src/medium.ts`, then play 8 games
+  with a time limit of 30 s a game; keep the ceiling. [25 Dec 2026, #1106]
