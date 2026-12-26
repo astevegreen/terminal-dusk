@@ -83,6 +83,15 @@ const READ_AS: Readonly<Record<string, readonly (readonly [said: string, read: s
   ],
   // The owner's words of 25 Dec 2026: with "Either way" in front, the full form goes past 280 characters.
   "e3-neu-005": [["1 point for placing at the turn's end", "1 point for placing influence at the turn's end"]],
+  // Open-Weight Model Leak says each amount once after the first "1 point to use" (#1106).
+  "ef-neu-001": [
+    ["then the playing side gets 3.", "then the playing side gets 3 points to use on one action."],
+    ["it gets 2 points to use.", "it gets 2 points to use on one action."],
+    [
+      "the rival gets 1 point, then the playing side gets 2.",
+      "the rival gets 1 point to use, then the playing side gets 2 points to use on one action.",
+    ],
+  ],
 };
 
 const text = (card: Card): string =>
@@ -121,6 +130,7 @@ const NOT_POINTS: Readonly<Record<string, string>> = {
   "e2-sae-007": "(5 if Korean Crisis is lasting)",
   "e3-sae-003": "(3 if Hollow assurance or Precedent set is lasting)",
   "e3-lio-018": "(4 if Programme revealed is lasting)",
+  "ef-lio-003": "(2 if Precedent set is lasting)",
 };
 
 /** A draw's "otherwise", said as its own threshold in the card's approved words: the effect checks only the other. */
@@ -164,6 +174,8 @@ describe("the cards' player text (#917)", () => {
     "e3-neu-009": [1, 2], // "its rival gets 1 point" and "its rival gets 2 points", for either side
     "e2-sae-014": [3], // one spend of 3 for each of the two tags: "(3 if ... or ... is lasting)"
     "e2-neu-009": [1], // "a side that didn't gets 1 point", for either side
+    "ef-neu-001": [1, 1, 2, 2, 3], // the same answers for whichever side plays it
+    "ef-neu-003": [2], // "the playing side gets 2 points", for either side
   };
 
   it("names exactly the amounts of points its effect can spend, spend by spend, as 'N point(s)'", () => {
@@ -282,10 +294,26 @@ describe("the cards' player text (#917)", () => {
     }
   });
 
+  // Open-Weight Model Leak asks whichever side plays it, in the words the owner approved (#1106).
+  const PLAYING_SIDE_CHOOSES: Readonly<Record<string, string>> = { "ef-neu-001": "The playing side chooses whether" };
   it("says who chooses: 'X chooses whether', or 'Both sides secretly choose whether'", () => {
     for (const card of DONE) {
       const who = stepsOf(card, "choose").map((step) => step.who as "lio" | "sae" | "both");
-      const says = who.map((w) => (w === "both" ? "Both sides secretly choose whether" : `${SIDE[w]} chooses whether`));
+      let says = who.map((w) => (w === "both" ? "Both sides secretly choose whether" : `${SIDE[w]} chooses whether`));
+      const playing = PLAYING_SIDE_CHOOSES[card.id];
+      if (playing !== undefined) {
+        // The one step asks each side only when that side played the card.
+        expect(card.effect, card.id).toMatchObject([
+          {
+            op: "if",
+            cond: { op: "playedBy", side: "lio" },
+            then: [{ op: "choose", who: "lio" }, { op: "if" }],
+            else: [{ op: "choose", who: "sae" }, { op: "if" }],
+          },
+        ]);
+        expect(text(card), card.id).toContain(playing);
+        says = [];
+      }
       expect(
         [...text(card).matchAll(/(Both sides secretly|LIO|SAE) chooses? whether/g)].map((m) => m[0]),
         card.id,
@@ -299,6 +327,9 @@ describe("the cards' player text (#917)", () => {
   const BY_ITS_PLAYER: Readonly<Record<string, string>> = {
     "e1-neu-009": "the side that plays this",
     "e2-lio-004": "Yes: Escalation rises by 1 if LIO plays this, ",
+    // The two neutral future cards name the player by role, "the playing side" (#1106).
+    "ef-neu-001": "The playing side chooses whether",
+    "ef-neu-003": "Last, the playing side gets 2 points for placing influence",
   };
   it("says 'when X plays this' for a card that depends on who played it, never 'If X played this card'", () => {
     for (const card of DONE) {
@@ -436,7 +467,10 @@ describe("the cards' player text (#917)", () => {
       for (const m of spends.matchAll(addsAndGets)) named.add(m[1]!);
       // The event's order between the two sides stands between the words: "each side, ... (SAE if level), gets".
       const both = /each side(?: gets|, the one behind on the score first \(SAE if level\), gets) \d+ point/;
-      if (both.test(spends)) ["LIO", "SAE"].forEach((side) => named.add(side));
+      // "the playing side gets 2 points" is either side's spend.
+      if (both.test(spends) || /the playing side gets \d/.test(spends)) {
+        ["LIO", "SAE"].forEach((side) => named.add(side));
+      }
       expect([...named].sort(), card.id).toEqual([...spenders].sort());
     }
   });

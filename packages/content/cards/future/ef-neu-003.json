@@ -1,0 +1,35 @@
+{
+  "id": "ef-neu-003",
+  "era": "future",
+  "ops": 1,
+  "affiliation": "neutral",
+  "effect": [
+    { "op": "removeInfluence", "side": "lio", "country": "japan", "amount": 2 },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
+    {
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [
+        { "op": "addInfluence", "side": "lio", "country": "saudi-arabia", "amount": 3 },
+        { "op": "addInfluence", "side": "sae", "country": "taiwan", "amount": 2 }
+      ],
+      "else": [
+        { "op": "addInfluence", "side": "sae", "country": "iran", "amount": 3 },
+        { "op": "spendPoints", "side": "lio", "amount": 1 }
+      ]
+    },
+    {
+      "op": "if",
+      "cond": { "op": "playedBy", "side": "lio" },
+      "then": [{ "op": "spendPoints", "side": "lio", "amount": 2, "placeOnly": true }],
+      "else": [{ "op": "spendPoints", "side": "sae", "amount": 2, "placeOnly": true }]
+    }
+  ],
+  "text": {
+    "name": "Hormuz Closed 2026",
+    "rules": "Remove 2 LIO influence from Japan. LIO chooses: Escort the tankers? If yes, add 3 LIO influence in Saudi Arabia, then add 2 SAE influence in Taiwan; if no, add 3 SAE influence in Iran, then LIO spends 1 point on actions. If LIO played this card, LIO spends 2 points placing influence; otherwise, SAE spends 2 points placing influence.",
+    "playerText": "LIO loses 2 influence in Japan (or all it has). Then LIO chooses whether to escort the tankers. Yes: LIO adds 3 in Saudi Arabia, and SAE adds 2 in Taiwan. No: SAE adds 3 in Iran, and LIO gets 1 point to use. Last, the playing side gets 2 points for placing influence.",
+    "history": "On 28 February 2026 the United States and Israel began air strikes on Iran. In early March shipping through the Strait of Hormuz, which had carried about a fifth of the world's oil, almost stopped.",
+    "art": "art/ef-neu-003"
+  }
+}

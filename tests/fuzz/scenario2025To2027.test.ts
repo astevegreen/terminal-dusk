@@ -1,5 +1,5 @@
 // The optional 2025-2027 game with the real cards (#601): random games and Easy-against-random games from the
-// host's config, so the future cards (turn 11) meet every fuzz check at every step, and the event that opens Era 2 its
+// host's config, so the future cards (turns 10 and 11) meet every fuzz check at every step, and the event that opens Era 2 its
 // own (september.ts). The suite fails if no game plays a future card or reaches September 11.
 import { FIRST_DECK_RULESET, FUTURE_CARDS } from "@terminal-dusk/content/first-deck";
 import { easyChooser, randomChooser, playGame } from "./play.ts";

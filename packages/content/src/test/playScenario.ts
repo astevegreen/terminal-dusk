@@ -17,8 +17,8 @@ const MOST_ANSWERS = 5000;
 
 /**
  * Plays `scenario` from `seed` to its end, on `map` when given (the scenario's own map otherwise). Returns the turns
- * its regions scored on, the turn each era entered on, the first turn any of `watched` was in a hand, the draw pile
- * or the discard pile (null if never), and its last state.
+ * its regions scored on, the turn each era entered on, the first turn each of `watched` was in a hand, the draw pile
+ * or the discard pile (no entry if never), and its last state.
  */
 export function playScenario(scenario: Scenario, seed: string, map?: Setup["map"], watched: readonly string[] = []) {
   const setup: Setup = {
@@ -33,8 +33,7 @@ export function playScenario(scenario: Scenario, seed: string, map?: Setup["map"
   let state = made.value.state;
   const scored = new Set<number>();
   const eraTurns: Record<string, number> = {};
-  const isWatched = new Set(watched);
-  let watchedFirstSeen: number | null = null;
+  const firstSeen: Record<string, number> = {};
   let answers = 0;
   while (state.public.status.kind === "active") {
     if (answers++ === MOST_ANSWERS) throw new Error(`the ${scenario.id} game did not end`);
@@ -42,9 +41,9 @@ export function playScenario(scenario: Scenario, seed: string, map?: Setup["map"
     const step = answerFirst(state);
     state = step.state;
     noteEvents(step.events, ending, state.public.turn, scored, eraTurns);
-    if (watchedFirstSeen === null && anyInPlay(state, isWatched)) watchedFirstSeen = state.public.turn;
+    noteSeen(state, watched, firstSeen);
   }
-  return { scoredTurns: [...scored].sort((a, b) => a - b), eraTurns, watchedFirstSeen, last: state };
+  return { scoredTurns: [...scored].sort((a, b) => a - b), eraTurns, firstSeen, last: state };
 }
 
 /** Answers the first pending decision with its first legal answer, and returns the new state with its events. */
@@ -60,11 +59,15 @@ function answerFirst(state: State): { state: State; events: readonly GameEvent[]
   return { state: applied.value.state, events: applied.value.events };
 }
 
-/** True when one of the watched cards is in a hand, the draw pile or the discard pile. */
-function anyInPlay(state: State, watched: ReadonlySet<string>): boolean {
-  return [...state.private.lio.hand, ...state.private.sae.hand, ...state.secret.deck, ...state.public.discard].some(
-    (id) => watched.has(id),
-  );
+/** Records this turn for each watched card now in a hand, the draw pile or the discard pile for the first time. */
+function noteSeen(state: State, watched: readonly string[], firstSeen: Record<string, number>): void {
+  const inPlay = new Set([
+    ...state.private.lio.hand,
+    ...state.private.sae.hand,
+    ...state.secret.deck,
+    ...state.public.discard,
+  ]);
+  for (const id of watched) if (inPlay.has(id)) firstSeen[id] ??= state.public.turn;
 }
 
 /** Records the turns on which regions scored and eras started, from the events one answer produced. */

@@ -1,27 +1,26 @@
 {
   "id": "ef-sae-002",
-  "era": "future",
+  "era": "future-early",
   "ops": 1,
   "affiliation": "sae",
   "effect": [
+    { "op": "removeInfluence", "side": "lio", "country": "germany", "amount": 2 },
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "modifier",
-      "mod": {
-        "hook": "opsValue",
-        "side": "lio",
-        "add": -1,
-        "min": 1
-      },
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "spendPoints", "side": "sae", "amount": 1 }],
+      "else": [
+        { "op": "removeInfluence", "side": "lio", "country": "poland", "amount": 1 },
+        { "op": "addInfluence", "side": "sae", "country": "poland", "amount": 2 }
+      ]
     }
   ],
   "text": {
-    "name": "Cable Cut in the Baltic",
-    "rules": "For the rest of this turn, each spend by LIO is worth 1 less (never below 1).",
-    "playerText": "LIO gets 1 point fewer each time it spends points this turn (never below 1).",
-    "history": "On 25 December 2024 the Estlink 2 power cable and several data cables between Finland and Estonia were damaged; Finland boarded a tanker suspected of dragging its anchor across them.",
+    "name": "Cable Cut in the Baltic 2024",
+    "rules": "Remove 2 LIO influence from Germany. LIO chooses: Board the ship? If yes, SAE spends 1 point on actions; if no, remove 1 LIO influence from Poland, then add 2 SAE influence in Poland.",
+    "playerText": "LIO loses 2 influence in Germany (or all it has). Then LIO chooses whether to board the suspected ship. Yes: SAE gets 1 point to use. No: LIO loses 1 influence in Poland, and SAE adds 2 there.",
+    "history": "On 25 December 2024 the Estlink 2 power cable and several data cables between Finland and Estonia were damaged, and Finland boarded a tanker suspected of dragging its anchor across them. In November 2024 two other Baltic cables, one between Finland and Germany and one between Sweden and Lithuania, had been damaged as well. In October 2025 a Helsinki court dismissed the case against the ship's officers for lack of jurisdiction, but in August 2026 the Court of Appeal ruled that Finland does have jurisdiction and sent the case back.",
     "art": "art/ef-sae-002"
   }
 }

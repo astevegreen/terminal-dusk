@@ -1,34 +1,28 @@
 {
   "id": "ef-lio-001",
-  "era": "future",
+  "era": "future-early",
   "ops": 2,
   "affiliation": "lio",
   "effect": [
+    { "op": "choose", "who": "lio", "decision": { "kind": "yesNo" }, "bind": "v" },
     {
-      "op": "spendPoints",
-      "side": "lio",
-      "amount": 1
+      "op": "if",
+      "cond": { "op": "yes", "var": "v" },
+      "then": [{ "op": "addInfluence", "side": "lio", "country": "ukraine", "amount": 2 }],
+      "else": [{ "op": "addInfluence", "side": "lio", "country": "poland", "amount": 3 }]
     },
     {
       "op": "trigger",
       "hook": "turnEnd",
-      "do": [
-        {
-          "op": "spendPoints",
-          "side": "lio",
-          "amount": 1
-        }
-      ],
-      "duration": {
-        "kind": "turnEnd"
-      }
+      "do": [{ "op": "spendPoints", "side": "lio", "amount": 2 }],
+      "duration": { "kind": "turnEnd" }
     }
   ],
   "text": {
     "name": "Allied Drone Wall",
-    "rules": "LIO spends 1 point on actions. At the end of this turn, LIO spends 1 point placing influence.",
-    "playerText": "LIO gets 1 point to use. At the end of the turn, LIO gets 1 point for placing influence.",
-    "history": "From 2024 NATO's eastern members announced joint plans for drone and sensor defences along the alliance's eastern frontier.",
+    "rules": "LIO chooses: Extend the wall to Ukraine? If yes, add 2 LIO influence in Ukraine; if no, add 3 LIO influence in Poland. At the end of this turn, LIO spends 2 points placing influence.",
+    "playerText": "LIO chooses whether to extend the wall to Ukraine. Yes: LIO adds 2 influence in Ukraine. No: LIO adds 3 influence in Poland. Either way, at the end of the turn, LIO gets 2 points for placing influence.",
+    "history": "In May 2024 six NATO members on the eastern flank agreed to plan a joint line of drones and sensors along their borders with Russia.",
     "art": "art/ef-lio-001"
   }
 }

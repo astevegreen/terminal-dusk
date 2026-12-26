@@ -408,6 +408,30 @@
         ]
       },
       {
+        "era": "future-early",
+        "countries": [
+          "ukraine",
+          "crimea",
+          "belarus",
+          "kazakhstan",
+          "germany",
+          "poland",
+          "greece",
+          "turkey",
+          "libya",
+          "syria",
+          "iran",
+          "nigeria",
+          "south-africa",
+          "japan",
+          "taiwan",
+          "india",
+          "mexico",
+          "venezuela",
+          "brazil"
+        ]
+      },
+      {
         "era": "future",
         "countries": [
           "ukraine",

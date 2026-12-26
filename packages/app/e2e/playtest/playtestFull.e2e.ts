@@ -20,7 +20,7 @@ test.beforeEach(() => {
   test.skip(!desktop(), "the playtest harness plays at the desktop size only");
 });
 
-// Both start in 1991, Era 1; the 2025-2027 game reaches its future cards on turn 11 (content/scenarios/2025-2027.json).
+// Both start in 1991, Era 1; the 2025-2027 game reaches its future cards on turns 10 and 11 (content/scenarios/2025-2027.json).
 const GAMES = [
   { button: "Play against the AI", note: /^First deck, the base game: 10 turns/ },
   { button: "Play 1991 to 2027", note: /^The 1991 to 2027 game: 11 turns/ },

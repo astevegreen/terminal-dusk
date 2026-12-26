@@ -52,11 +52,11 @@ test("--scenario test-map plays the games on the test map scenario", () => {
 test("--scenario 2025-2027 plays the 11-turn game with the future cards on the six-region map (#601)", () => {
   const config = balanceConfig({ scenario: "2025-2027" });
   assert.equal(parseArgs(["--scenario", "2025-2027"]).scenario, "2025-2027");
-  assert.deepEqual(eraIdsOf("2025-2027"), ["era-1", "era-2", "era-3", "future"]);
+  assert.deepEqual(eraIdsOf("2025-2027"), ["era-1", "era-2", "era-3", "future-early", "future"]);
   assert.deepEqual(setupNumbers(config, "2025-2027"), {
     turns: 11,
     playsPerTurn: 2,
-    eras: { "era-1": 1, "era-2": 4, "era-3": 6, future: 11 },
+    eras: { "era-1": 1, "era-2": 4, "era-3": 6, "future-early": 10, future: 11 },
   });
   const game = playBalanceGame("future", 0, config);
   assert.equal(game.status.kind, "over");

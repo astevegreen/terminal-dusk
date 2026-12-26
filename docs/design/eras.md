@@ -48,17 +48,16 @@ numbers: [cards/era-2.md](cards/era-2.md), "The event that starts Era 2".
   stays `2025-2027`.
 - An optional scenario extends Era 3 with the most recent years and the "future" cards.
 - Future cards name roles, not people.
-- **It adds one turn after 2025** (owner, 21 Nov 2026: era-lengths.md question 4, A): **11 turns**, and the future
-  cards enter on turn 11. Two years is about one 3.4-year turn.
-- **Decided, not in the game yet: the four older future cards enter on turn 10** (owner, 24 Dec 2026, in chat: "Older four
-  on turn 10"). They are Allied Drone Wall, Shadow Fleet, Cable Cut in the Baltic 2024 and Open-Weight Model Leak. Raid on
-  Caracas 2026 and Hormuz Closed 2026 enter on turn 11. **The game keeps turn 11 for all its future cards until these six
-  are built** ([cards/overhaul-future.md](cards/overhaul-future.md)); then this replaces the entry turn in the line above.
+- **It adds one turn after 2025** (owner, 21 Nov 2026: era-lengths.md question 4, A): **11 turns**. Two years is about
+  one 3.4-year turn.
+- **The future cards enter on turns 10 and 11** (owner, 24 Dec 2026, in chat: "Older four on turn 10"). Allied Drone
+  Wall, Shadow Fleet, Cable Cut in the Baltic 2024 and Open-Weight Model Leak enter on turn 10; Raid on Caracas 2026 and
+  Hormuz Closed 2026 on turn 11 ([cards/era-3.md](cards/era-3.md), "Optional future cards").
 - **Its final scoring and win check come at the end of 2027**, the end of turn 11 (owner, 21 Nov 2026: option B;
   docs/design/map-and-points.md, "Scoring").
 - **Era 3 scores only once, at the end of 2027**, not also at the end of 2025 (owner, 21 Nov 2026, in chat). The
-  future cards entering on turn 11 do not make turn 10 an era's end, and those entering on turn 10, once built, do not make
-  turn 9 one.
+  future cards entering on turn 11 do not make turn 10 an era's end, and those entering on turn 10 do not make turn 9
+  one.
 
 ## The free player's game
 

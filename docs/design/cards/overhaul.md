@@ -18,8 +18,8 @@ are in [era-2.md](era-2.md), and the approval and points tally in [overhaul-era-
 
 **The six future cards are approved** (owner, 24 Dec 2026, in chat: "Older four on turn 10"): they are in
 [overhaul-future.md](overhaul-future.md). Allied Drone Wall, Shadow Fleet, Cable Cut in the Baltic 2024 and Open-Weight Model Leak
-enter on turn 10, Raid on Caracas 2026 and Hormuz Closed 2026 on turn 11. This changes the entry turn of 21 November 2026, once
-the cards are built.
+enter on turn 10, Raid on Caracas 2026 and Hormuz Closed 2026 on turn 11. This changes the entry turn of 21 November 2026. The
+six are built: their entries are at the end of [era-3.md](era-3.md).
 
 ## The eleven answers
 

@@ -189,15 +189,15 @@ describe("the six-region map scenario (#422)", () => {
     expect(map.countries.reduce((sum, c) => sum + c.stability, 0)).toBe(106);
   });
 
-  // R24 (owner, 28 Oct: "A, move with history"): each era its own list; the future era keeps Era 3's.
-  it("has option A's battleground lists: 19, 20 and 19, and the future era keeps Era 3's", () => {
-    expect(map.battlegrounds.map((b) => b.era)).toEqual(["era-1", "era-2", "era-3", "future"]);
-    const lists = [ERA_1, ERA_2, ERA_3, ERA_3];
+  // R24 (owner, 28 Oct: "A, move with history"): each era its own list; both future eras keep Era 3's.
+  it("has option A's battleground lists: 19, 20 and 19, and both future eras keep Era 3's", () => {
+    expect(map.battlegrounds.map((b) => b.era)).toEqual(["era-1", "era-2", "era-3", "future-early", "future"]);
+    const lists = [ERA_1, ERA_2, ERA_3, ERA_3, ERA_3];
     map.battlegrounds.forEach(({ era, countries }, i) =>
       expect(countries.toSorted(), era).toEqual(lists[i]!.toSorted()),
     );
-    expect(map.battlegrounds.map((b) => b.countries.length)).toEqual([19, 20, 19, 19]);
-    expect(map.battlegrounds[3]!.countries).toEqual(map.battlegrounds[2]!.countries);
+    expect(map.battlegrounds.map((b) => b.countries.length)).toEqual([19, 20, 19, 19, 19]);
+    for (const later of map.battlegrounds.slice(3)) expect(later.countries).toEqual(map.battlegrounds[2]!.countries);
   });
 
   // R24 (owner, 28 Oct: "Weighted, 20"): option A's amounts, 20 steps each way. The start moved to 7 towards SAE
@@ -234,6 +234,7 @@ describe("the six-region map scenario (#422)", () => {
     expect(crimea).toMatchObject({ name: "Crimea", region: "eastern-europe-central-asia" });
     expect(map.battlegrounds.filter((b) => b.countries.includes("crimea")).map((b) => b.era)).toEqual([
       "era-3",
+      "future-early",
       "future",
     ]);
     expect(crimea?.neighbours.toSorted()).toEqual(["turkey", "ukraine"]);

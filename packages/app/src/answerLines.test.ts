@@ -3,6 +3,7 @@ import { firstDeckCardRules, firstDeckQuestionCards } from "@terminal-dusk/host/
 import type { Side } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { answerLines, worthNow } from "./answerLines.ts";
+import { FUTURE_ANSWER_ROWS } from "./test/futureAnswerRows.ts";
 
 const SIDES: readonly Side[] = ["lio", "sae"];
 /** Rwandan Genocide's Yes, for `side` (#1106): the influence it adds, and what helping costs, more for LIO. */
@@ -188,6 +189,7 @@ const ROWS: readonly (readonly [string, Side, string, string])[] = [
     "Draw from the playing side's Contingency deck: on 4 or more, the score moves 1 towards SAE; otherwise LIO spends 1 point on actions.",
     "Nothing happens.",
   ],
+  ...FUTURE_ANSWER_ROWS,
 ];
 
 /** The line without its "(you)" and "(your rival)" marks. */

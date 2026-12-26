@@ -31,7 +31,7 @@ const ERA_3 = firstDeckEraTitle("era-3");
 export { ERA_1_FREE_BUTTON } from "./homeData.ts";
 export const FIRST_DECK_NOTE = `First deck, the base game: 10 turns. ${ERA_1} starts, ${ERA_2} joins on turn 4, ${ERA_3} on turn 6`;
 export const ERA_1_FREE_NOTE = `The free game: ${firstDeckEraName("era-1")} only, 3 turns`;
-export const SCENARIO_2025_2027_NOTE = `The 1991 to 2027 game: 11 turns, the future cards join on turn 11, ${ERA_3} scores once at the end of 2027`;
+export const SCENARIO_2025_2027_NOTE = `The 1991 to 2027 game: 11 turns, the future cards join on turns 10 and 11, ${ERA_3} scores once at the end of 2027`;
 /** "Play against the AI" (the first deck on the six-region map) is the base game to a player: the same note (#912). */
 export const SIX_REGION_MAP_NOTE = FIRST_DECK_NOTE;
 
@@ -246,7 +246,7 @@ export function futureBattlegroundsMatchEra3(map: NonNullable<Setup["map"]>): bo
 
 /**
  * The optional 2025-2027 game (#601; docs/design/eras.md): the scenario's 11 turns and eras, with the future cards
- * entering on turn 11 and extending Era 3, on the six-region map as the base game is played (or on `map`, which the
+ * entering on turns 10 and 11 and extending Era 3, on the six-region map as the base game is played (or on `map`, which the
  * balance tool gives with its own numbers). Era 3 scores once, at the end of turn 11, from the map's "future"
  * battleground list, so a map whose list is not Era 3's is refused.
  */
