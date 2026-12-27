@@ -155,7 +155,8 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     const saved = options.onSave(made.value.moves());
     if (!(saved instanceof Promise)) return;
     const refused = (): void => {
-      if (!stopped && !snapshot.saveRefused) publish({ saveRefused: true });
+      // Once the result is shown the game's save is removed on purpose, so not finding it again is no failure.
+      if (!stopped && !seen && !snapshot.saveRefused) publish({ saveRefused: true });
     };
     // A save that fails outright (a rejected promise) is refused too, never an unhandled rejection.
     saved.then((kept: unknown) => {

@@ -103,8 +103,8 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
        States for LIO, and Russia and China for SAE (`map-and-points.md`). The countries next to a home box (`homeBox`
        in `six-region-map.json`) don't pulse: there are 17 for SAE, and they would clash with the pulse of a move;
      - the thin banner in the middle says what is happening: "Your move: play a card", "SAE is playing…", "Waiting for
-       SAE to decide…". Before a player's last card of a turn that is still short of Credibility's points, a line under
-       the question warns of it (27 Dec 2026 playtest; `map-and-points.md`, "The warning").
+       SAE to decide…". Before a player's last card of a turn that is still short of Credibility's points, words beside the
+       question, or under it where both don't fit on one line, warn of it (27 Dec 2026 playtest; `map-and-points.md`, "The warning").
 6. **The log button moves to the bottom bar**, so the top bar can be centred and symmetrical. LIO is on one side, SAE
    on the other, and the shared score track and Escalation are in the middle.
 7. **Where a player opens their profile.**

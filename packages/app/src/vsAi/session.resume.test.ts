@@ -247,4 +247,31 @@ describe("a save the device refuses (#1156)", () => {
     await play(kept, 2);
     expect(kept.getSnapshot().saveRefused).toBe(false);
   });
+
+  it("raises no alarm when the shown result removed the finished game before its save was read back", async () => {
+    let removed = false;
+    let readBack = 0;
+    const session = createVsAiSession({
+      human: "lio",
+      gameSeed: GAME_SEED,
+      aiSeed: 11,
+      clock,
+      makeAi: standInAi({ override: viewOnly("sae") }).makeAi,
+      // Slow storage: whether the save is there is read a moment after it was written.
+      onSave: async (moves) => {
+        if (moves === null) removed = true;
+        await flush();
+        readBack += 1;
+        return !removed;
+      },
+    });
+    session.subscribe(() => session.resultShown());
+    await play(session, 500);
+    await flush();
+    await flush();
+    expect(session.getSnapshot().frame?.view.public.status.kind).toBe("over");
+    expect(removed).toBe(true);
+    expect(readBack).toBeGreaterThan(1);
+    expect(session.getSnapshot().saveRefused).toBe(false);
+  });
 });

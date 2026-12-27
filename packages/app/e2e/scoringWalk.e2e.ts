@@ -106,11 +106,56 @@ test("the card's buttons are at least 44 px, and the card needs no scroll", asyn
   }
   const fits = await card(page).evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
   expect(fits).toBe(true);
-  await expect(card(page)).toContainText("; +1 for each battleground held");
+  await expect(card(page)).toContainText(", +1 for each one held");
   const room = await box(page.getByTestId("map-area"));
   const own = await box(card(page));
   expect(own.top).toBeGreaterThanOrEqual(room.top - 0.5);
   expect(own.bottom).toBeLessThanOrEqual(room.bottom + 0.5);
+});
+
+// The longest words a region's card can hold, in each era's lettering: Era 1's is the widest, and its buttons once stood
+// past the foot of a phone's screen (27 Dec 2026).
+test("the card's buttons stay on the screen with the longest words, in every era's theme", async ({ page }) => {
+  await openScoringPage(page);
+  await score(page);
+  await expect(card(page)).toBeVisible();
+  for (const rival of ["controls no country", "present, 1 of 11 countries, 0 of 3 battlegrounds"]) {
+    await page.evaluate((other) => {
+      const own = document.querySelector('[data-testid="scoring-card"]')!;
+      const put = (selector: string, words: string): void => {
+        own.querySelector(selector)!.textContent = words;
+      };
+      put(".scoring-name", "Eastern Europe and Central Asia");
+      const closed = document.createElement("span");
+      closed.className = "scoring-closed";
+      closed.textContent = "closed";
+      own.querySelector(".scoring-name")!.append(closed);
+      put(".scoring-worth", "Worth: present 1, ahead 3, every battleground 6, +1 for each one held");
+      put('[data-side="lio"] .scoring-holds', "holds every battleground, 10 of 11 countries, 3 of 3 battlegrounds");
+      put('[data-side="sae"] .scoring-holds', other);
+      put('[data-side="lio"] .scoring-points', "10 points");
+      const capped = document.createElement("strong");
+      capped.className = "scoring-capped";
+      capped.textContent = "capped at 10";
+      const move = own.querySelector(".scoring-move")!;
+      move.firstChild!.textContent = "The score track moves from LIO +10 to SAE +10.";
+      if (move.querySelector(".scoring-capped") === null) move.append(capped);
+    }, rival);
+    for (const theme of ["terminal", "newsDesk", "dashboard"]) {
+      const where = `${theme}: ${rival}`;
+      const fit = await card(page).evaluate((el, name) => {
+        for (const part of document.querySelectorAll<HTMLElement>("[data-theme]")) part.dataset["theme"] = name;
+        const last = el.querySelector(".scoring-buttons")!.getBoundingClientRect().bottom;
+        return {
+          over: Math.round(last - el.getBoundingClientRect().bottom),
+          scroll: el.scrollHeight - el.clientHeight,
+        };
+      }, theme);
+      expect(fit.over, where).toBeLessThanOrEqual(0);
+      expect(fit.scroll, where).toBeLessThanOrEqual(1);
+      if (theme === "terminal") await shoot(page, test.info(), "27dec", `longest-${rival.slice(0, 7)}`);
+    }
+  }
 });
 
 // The browser's own grey buttons stood out on the card and the total panel (27 Dec 2026 playtest, pictures S13).

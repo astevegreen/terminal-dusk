@@ -45,6 +45,26 @@
   .game:has(> .game-scoring) > .lasting-dock {
     margin-right: calc(var(--chips-side) + 4 * var(--ui-px));
   }
+  /* Era 1's wide lettering fills the card: its longest words fit with the name and the step on one line. */
+  .game > .game-scoring {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    padding-block: calc(4 * var(--ui-px));
+    > .scoring-buttons {
+      margin-top: calc(2 * var(--ui-px));
+    }
+    > .scoring-name {
+      align-self: baseline;
+    }
+    > .scoring-step {
+      align-self: baseline;
+      white-space: nowrap;
+    }
+    > :not(.scoring-name, .scoring-step) {
+      grid-column: 1 / -1;
+    }
+  }
 }
 /* What the card and the pinned log take of the chips' row (#1106; lastingChips.css). */
 .game:has(> .game-drawer[data-pinned="true"]:not([hidden])) > .lasting-dock {

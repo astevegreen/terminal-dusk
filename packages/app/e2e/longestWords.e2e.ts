@@ -90,7 +90,7 @@ test("the warning that Credibility is still owed shows whole under the question,
     for (const owed of ["open", "shut"] as const) {
       await change(page, { owed, era: era as (typeof ERAS)[number] });
       const warning = page.getByTestId("credibility-warning");
-      await expect(warning).toContainText(owed === "open" ? "Last card this turn" : "no country is open");
+      await expect(warning).toContainText(owed === "open" ? "Last card:" : "no country open");
       await expect(warning, where).toBeInViewport({ ratio: 1 });
       const banner = await box(page.getByTestId("prompt"));
       const own = await box(warning);
