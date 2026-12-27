@@ -27,7 +27,7 @@ export function Abilities({ pub }: Readonly<{ pub: PublicState }>) {
   const abilities = pub.abilities;
   if (abilities === undefined) return null;
   return (
-    <Region id="abilities" title="Special abilities">
+    <Region id="abilities" title="Special abilities" headed>
       {SIDES.map((side) => (
         <p key={side}>{`${SIDE_NAME[side]} ${abilityText(abilities[side])}`}</p>
       ))}

@@ -144,7 +144,17 @@
   min-width: calc(44 * var(--ui-px));
   min-height: calc(44 * var(--ui-px));
   padding: 0 calc(10 * var(--ui-px));
+  /* The era's button, as on the panels in the middle (endPanels.css), not the browser's grey one. */
+  border: 1px solid var(--game-edge);
+  background: var(--game-button-bg);
+  color: var(--game-fg);
   font: inherit;
+  cursor: pointer;
+}
+.game .game-scoring button:focus-visible,
+.game .game-scoring-total button:focus-visible {
+  outline: calc(2 * var(--ui-px)) solid var(--game-fg);
+  outline-offset: 1px;
 }
 .game .scoring-buttons button {
   flex: 1 1 0;

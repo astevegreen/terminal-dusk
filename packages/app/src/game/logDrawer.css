@@ -122,6 +122,10 @@
   padding: calc(4 * var(--ui-px));
   border: 1px solid var(--game-edge);
 }
-.game .game-details-body p {
+.game .game-details-body p,
+.game .game-details-heading {
   margin: 0;
+}
+.game .game-details-heading {
+  font-size: inherit;
 }

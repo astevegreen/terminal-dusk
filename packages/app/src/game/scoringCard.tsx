@@ -50,7 +50,7 @@ export function ScoringCard({ entry, at, onNext, onSkip, nextRef }: Readonly<Car
       <p className="scoring-step">{`Region ${at + 1} of ${batch.regions.length}`}</p>
       {facts.worth !== undefined && (
         <p className="scoring-worth">
-          {`Worth: present ${facts.worth.present}, ahead ${facts.worth.ahead}, every battleground ${facts.worth.all}`}
+          {`Worth: present ${facts.worth.present}, ahead ${facts.worth.ahead}, every battleground ${facts.worth.all}; +1 for each battleground held`}
         </p>
       )}
       <ul className="scoring-sides">

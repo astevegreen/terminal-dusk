@@ -106,10 +106,34 @@ test("the card's buttons are at least 44 px, and the card needs no scroll", asyn
   }
   const fits = await card(page).evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
   expect(fits).toBe(true);
+  await expect(card(page)).toContainText("; +1 for each battleground held");
   const room = await box(page.getByTestId("map-area"));
   const own = await box(card(page));
   expect(own.top).toBeGreaterThanOrEqual(room.top - 0.5);
   expect(own.bottom).toBeLessThanOrEqual(room.bottom + 0.5);
+});
+
+// The browser's own grey buttons stood out on the card and the total panel (27 Dec 2026 playtest, pictures S13).
+test("the card's and the total's buttons wear the era's button, like the map tools", async ({ page }) => {
+  await openScoringPage(page);
+  await score(page);
+  const look = (button: Locator): Promise<string[]> =>
+    button.evaluate((el) => {
+      const probe = document.createElement("i");
+      probe.style.cssText = "background: var(--game-button-bg); color: var(--game-fg)";
+      el.parentElement!.append(probe);
+      const [own, era] = [getComputedStyle(el), getComputedStyle(probe)];
+      const seen = [own.backgroundColor, own.color, era.backgroundColor, era.color];
+      probe.remove();
+      return seen;
+    });
+  for (const name of ["Next region", "Skip to the end"]) {
+    const [bg, fg, eraBg, eraFg] = await look(card(page).getByRole("button", { name }));
+    expect([bg, fg], name).toEqual([eraBg, eraFg]);
+  }
+  await card(page).getByRole("button", { name: "Skip to the end" }).click();
+  const [bg, fg, eraBg, eraFg] = await look(total(page).getByRole("button", { name: "Continue" }));
+  expect([bg, fg]).toEqual([eraBg, eraFg]);
 });
 
 test("with the log pinned at the side, the card sits beside the log, not under it", async ({ page }, testInfo) => {

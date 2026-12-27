@@ -85,7 +85,7 @@ test("Escalation fills step by step with a pulse, then rests", async ({ page }, 
   await expectStripWhole(page);
   await shoot(page, testInfo, "889", "escalation");
   await expect(beatLine(page)).toHaveCount(0);
-  await expect(page.locator(".esc-segment[data-on='true']")).toHaveCount(start.escalation + 3);
+  await expect(page.locator(".esc-segment[data-on='true']")).toHaveCount(start.escalation + 2);
   await expect.poll(() => running(page, ".esc-segment, .esc-segments")).toBe(0);
 });
 
@@ -147,7 +147,7 @@ test("Skip shows the new values at once with nothing moving", async ({ page }) =
   await expect(beatLine(page)).toBeVisible();
   await page.getByTestId("move-skip").click();
   await expect(beatLine(page)).toHaveCount(0);
-  await expect(page.locator(".esc-segment[data-on='true']")).toHaveCount(start.escalation + 3);
+  await expect(page.locator(".esc-segment[data-on='true']")).toHaveCount(start.escalation + 2);
   expect(await running(page, ".esc-segment, .esc-segments")).toBe(0);
   await expect(page.locator(".esc-segment[data-move]")).toHaveCount(0);
 });
@@ -176,7 +176,7 @@ test("with reduced motion the new values show at once, with a steady highlight a
   expect(await running(page, ".track-marker")).toBe(0);
   await play(page, "escalation");
   await expect(page.locator(".esc-segments")).toHaveAttribute("data-changed", "true");
-  await expect(page.locator(".esc-segment[data-on='true']")).toHaveCount(start.escalation + 3);
+  await expect(page.locator(".esc-segment[data-on='true']")).toHaveCount(start.escalation + 2);
   expect(await page.locator(".esc-segments").evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
   expect(await running(page, ".esc-segment, .esc-segments")).toBe(0);
 });

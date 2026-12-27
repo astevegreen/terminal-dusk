@@ -101,6 +101,10 @@ export async function startSixRegionGame(page: Page, seed?: number): Promise<Loc
   if (seed !== undefined) await fixRandom(page, seed);
   await openOwnerGame(page, "Play against the AI");
   await page.getByRole("button", { name: "Play as LIO" }).click();
+  // A test that starts a second game in one page has the first one saved, and is asked before losing it.
+  const replace = page.getByRole("button", { name: "Start a new game", exact: true });
+  await expect(questionOf(page).or(replace)).toBeVisible();
+  if (await replace.isVisible()) await replace.click();
   await playOpening(page);
   return page.getByTestId("map-area");
 }

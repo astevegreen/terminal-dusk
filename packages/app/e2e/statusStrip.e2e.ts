@@ -45,7 +45,7 @@ test("the strip is slim, reads menu, LIO, turn and era, score, Escalation, SAE, 
     await page.setViewportSize(size);
     await startSixRegionGame(page);
     const strip = page.locator(".game-top");
-    expect((await box(strip)).height).toBeLessThanOrEqual(isLarge(size) ? 52 * uiScale(size) + 0.5 : 44);
+    expect((await box(strip)).height).toBeLessThanOrEqual(isLarge(size) ? 58 * uiScale(size) + 0.5 : 44);
     let right = 0;
     for (const selector of STRIP_ORDER) {
       const part = strip.locator(selector);

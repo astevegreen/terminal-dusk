@@ -77,6 +77,8 @@ body:has(.game-page) {
   --game-tool-whole-w: calc(5.6em + calc(16 * var(--ui-px)));
   /* The status strip's height and the thin banner's least height (#770; statusStrip.css, thinBanner.css). */
   --game-top-h: calc(44 * var(--ui-px));
+  /* The height of the strip's tappable boxes (explain.css, techTrack.css): a tap's least size. */
+  --strip-box-h: calc(44 * var(--ui-px));
   --game-prompt-h: calc(22 * var(--ui-px));
   /* The newest log line in the thin banner (L9, #489; #770), and the log drawer it opens (logDrawer.css). */
   --game-ticker-bg: rgb(0 0 0 / 0.06);
@@ -277,7 +279,9 @@ body:has(.game-page) {
    (#770); every size also grows with the screen (--ui-px, #879). */
 @media (min-width: 1200px) {
   .game {
-    --game-top-h: calc(52 * var(--ui-px));
+    --game-top-h: calc(58 * var(--ui-px));
+    /* Three lines stand in the turn's box here; at 44 the last one ran into its edge (27 Dec 2026 playtest). */
+    --strip-box-h: calc(54 * var(--ui-px));
     --game-prompt-h: 1.6em;
   }
 }

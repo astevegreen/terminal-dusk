@@ -153,29 +153,29 @@ describe("the score track during an era's scoring", () => {
 describe("Escalation", () => {
   it("fills one step at a time with a pulse, while its beat plays", async () => {
     await plays(at(0, 2), [esc(2, 4)], at(0, 4));
-    expect(lit()).toBe(5);
+    expect(lit()).toBe(4);
     expect(moving("up")).toBe(2);
-    expect(segments()[3]?.style.animationDelay).toBe("150ms");
-    expect(segments()[4]?.style.animationDelay).toBe("300ms");
+    expect(segments()[2]?.style.animationDelay).toBe("150ms");
+    expect(segments()[3]?.style.animationDelay).toBe("300ms");
     expect(page.querySelector(".esc-segments")?.getAttribute("data-pulse")).not.toBeNull();
     await wait(2000);
     expect(moving("up")).toBe(0);
     expect(page.querySelector(".esc-segments")?.getAttribute("data-pulse")).toBeNull();
-    expect(lit()).toBe(5);
+    expect(lit()).toBe(4);
   });
 
   it("empties one step at a time, the top step first", async () => {
     await plays(at(0, 6), [esc(6, 3)], at(0, 3));
-    expect(lit()).toBe(4);
+    expect(lit()).toBe(3);
     expect(moving("down")).toBe(3);
-    expect(segments()[6]?.style.animationDelay).toBe("150ms");
-    expect(segments()[4]?.style.animationDelay).toBe("450ms");
+    expect(segments()[5]?.style.animationDelay).toBe("150ms");
+    expect(segments()[3]?.style.animationDelay).toBe("450ms");
   });
 
   it("starts nothing when a frame simply shows a new level", async () => {
     await render(screenAt(null, at(0, 2)));
     await render(screenAt(null, at(0, 5)));
-    expect(lit()).toBe(6);
+    expect(lit()).toBe(5);
     expect(moving("up")).toBe(0);
     expect(page.querySelector(".esc-segments")?.getAttribute("data-pulse")).toBeNull();
   });
@@ -185,12 +185,12 @@ describe("Escalation", () => {
     const start = at(0, 2);
     await render(screenAt(settings, start));
     await render(screenAt(settings, { ...moved(start, [esc(2, 4)]), view: at(0, 4).view }));
-    expect(lit()).toBe(5);
+    expect(lit()).toBe(4);
     expect(moving("up")).toBe(0);
     reducedMotion(true);
     await plays(at(0, 2), [esc(2, 4)], at(0, 4));
     expect(beatLine()).toBeNull();
-    expect(lit()).toBe(5);
+    expect(lit()).toBe(4);
     expect(page.querySelector(".esc-segments")?.getAttribute("data-changed")).toBe("true");
   });
 });
@@ -215,7 +215,7 @@ describe("the Escalation crisis banner", () => {
     await wait(10);
     expect(banner()).toBeNull();
     expect(beatLine()).toContain("Escalation falls to 3");
-    expect(lit()).toBe(4);
+    expect(lit()).toBe(3);
   });
 
   it("hands the keyboard back when tapped: to where it was while the move plays on, to the decision as it ends", async () => {

@@ -54,7 +54,7 @@ test("each side's emblem, home box and deadline ring show whose turn it is, and 
   await expectTurn(page, { lio: true, sae: false });
   await expect(waiting(page)).toHaveCount(0);
   await expect(ring(page, "lio")).toHaveAttribute("data-fill", "50");
-  expect((await box(strip)).height).toBeLessThanOrEqual(isLarge(size) ? 52 : 44);
+  expect((await box(strip)).height).toBeLessThanOrEqual(isLarge(size) ? 58 : 44);
   await shoot(page, testInfo, "turn", "your-turn");
 
   await show(page, "rival", 0.5);

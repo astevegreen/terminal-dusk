@@ -14,7 +14,7 @@
   justify-content: center;
   gap: calc(3 * var(--ui-px));
   min-width: calc(44 * var(--ui-px));
-  min-height: calc(44 * var(--ui-px));
+  min-height: var(--strip-box-h);
   margin: 0;
   padding: 0 calc(4 * var(--ui-px));
   border: 0;

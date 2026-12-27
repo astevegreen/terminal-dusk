@@ -23,7 +23,7 @@ const PIPS: Record<RegionLevel, number> = { none: 0, present: 1, ahead: 2, all: 
 
 /** Each level in words. */
 const LEVEL_SAID: Record<RegionLevel, string> = {
-  none: "not present",
+  none: "controls no country",
   present: "present",
   ahead: "ahead",
   all: "holds every battleground",

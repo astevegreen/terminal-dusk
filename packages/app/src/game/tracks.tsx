@@ -92,7 +92,7 @@ const escalationText = (pub: PublicState, escalation: number): string =>
   `Escalation ${escalation} of ${ESCALATION_TOP}: ${ESCALATION_NAME[escalation] ?? ""}. ${closedText(pub)}`;
 
 /**
- * Escalation's level in short, over one segment for each level from 0 to the top, lit up to this one. While its beat
+ * Escalation's level in short, over one segment for each level from 1 to the top, as many lit as the level (none at 0). While its beat
  * plays, the segments between the old level and the new one change one at a time (`--step` is each one's turn, the
  * top one first when it falls), and the whole row pulses.
  */
@@ -104,7 +104,7 @@ function EscalationTrackInner({
   const beat = useBeatEvent("escalationChanged", pub);
   const change = beat.event;
   const level = change?.to ?? beat.held?.to ?? escalation;
-  const levels = Array.from({ length: ESCALATION_TOP + 1 }, (_, i) => i);
+  const levels = Array.from({ length: ESCALATION_TOP }, (_, i) => i + 1);
   const rising = change !== undefined && change.to > change.from;
   const stepOf = (at: number): { move: "up" | "down"; step: number } | null => {
     if (change === undefined) return null;

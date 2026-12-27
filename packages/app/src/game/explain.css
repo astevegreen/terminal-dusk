@@ -24,7 +24,7 @@
   box-sizing: border-box;
   width: calc(100% + calc(8 * var(--ui-px)));
   min-width: calc(44 * var(--ui-px));
-  height: calc(44 * var(--ui-px));
+  height: var(--strip-box-h);
   margin: 0;
   padding: 0;
   border: 0;

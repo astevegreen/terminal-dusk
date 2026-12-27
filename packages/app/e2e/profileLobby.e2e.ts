@@ -21,3 +21,23 @@ test("my profile opens from the lobby, shows the rating, and Back returns", asyn
     await expect(page.getByRole("heading", { name: "Play online" })).toBeVisible();
   }
 });
+
+// The options already set look set (27 Dec 2026 playtest, pictures S7), not only for a screen reader.
+test("the chosen option of each group looks chosen, and only that one", async ({ page }) => {
+  await page.goto("/e2e/profileLobby/index.html");
+  await expect(page.getByRole("heading", { name: "New game" })).toBeVisible();
+  const groups = await page.locator("fieldset").evaluateAll((all) =>
+    all.map((group) =>
+      [...group.querySelectorAll("button")].map((b) => ({
+        chosen: b.getAttribute("aria-pressed") === "true",
+        look: `${getComputedStyle(b).backgroundColor} ${getComputedStyle(b).fontWeight}`,
+      })),
+    ),
+  );
+  expect(groups.length).toBeGreaterThan(1);
+  for (const group of groups) {
+    const on = group.filter((b) => b.chosen).map((b) => b.look);
+    expect(on).toHaveLength(1);
+    expect(group.filter((b) => !b.chosen).map((b) => b.look)).not.toContain(on[0]);
+  }
+});

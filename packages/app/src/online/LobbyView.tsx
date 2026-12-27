@@ -48,7 +48,7 @@ function Choice({
   pick,
 }: Readonly<{ text: string; on: boolean; disabled: boolean; pick: () => void }>) {
   return (
-    <button type="button" style={TAP} aria-pressed={on} disabled={disabled} onClick={pick}>
+    <button type="button" className="screen-choice" style={TAP} aria-pressed={on} disabled={disabled} onClick={pick}>
       {text}
     </button>
   );

@@ -216,19 +216,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   Game holds. Now the button says "1991 to 2027" and the text "plays on to 2025" (`OFFER_TEXT`,
   `packages/app/src/tutorial/FullGameOffer.tsx`). Not to be built until the owner has decided what is free and what the
   purchase unlocks. [27 Dec 2026, playtest number 4]
-- The region bar and the era scoring must say "controls no country", not "not present"
-  (`packages/app/src/game/map/RegionLabel.tsx`, `scoringWalk.ts`). [27 Dec 2026, playtest pictures S1]
-- The Escalation track must light as many squares as its number (`packages/app/src/game/tracks.tsx`).
-  [27 Dec 2026, playtest pictures S2]
-- The status strip's turn box must hold its three lines (`packages/app/src/game/statusStrip.css`).
-  [27 Dec 2026, playtest pictures S3]
-- The chosen options of a new online game and of a ranked search must look chosen
-  (`packages/app/src/online/LobbyView.tsx`, `RankedView.tsx`). [27 Dec 2026, playtest pictures S7]
-- The scoring card's Worth line must name the point for each battleground held (`packages/app/src/game/scoringCard.tsx`).
-  [27 Dec 2026, playtest pictures S12]
-- The scoring card's buttons must look like the game's other buttons; confirm first (`packages/app/src/game/scoringWalk.css`).
-  [27 Dec 2026, playtest pictures S13]
-- Every box in Details must show a heading (`packages/app/src/game/regions.tsx`). [27 Dec 2026, playtest pictures S18]
 
 ## Tests and tooling
 

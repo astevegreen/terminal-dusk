@@ -2,7 +2,8 @@
 // frame of the six-region game (../vsAiPage.tsx), whose waiting decision, log and refusals the test sets through
 // `window.stripPage`.
 // So the thin banner is checked with decisions a game reaches only sometimes, and with a clock the test controls.
-import type { AnswerValue, Decision, EraId } from "@terminal-dusk/engine";
+import type { AnswerValue, Decision, EraId, PublicState } from "@terminal-dusk/engine";
+import type { Frame } from "@terminal-dusk/host";
 import { mountVsAiPage } from "../vsAiPage.tsx";
 
 /** What the test may change: the waiting decision (by kind), the log and the two refusals. */
@@ -13,6 +14,9 @@ export type StripChange = {
   aiRefusal?: string | null;
   /** The era the game shows, which picks the theme (#783: the map's text is checked in each era's theme). */
   era?: EraId;
+  /** LIO's last card of the turn waits with no intervention point spent (27 Dec 2026 playtest): a country is "open" to
+   *  intervene in, or every one is "shut". */
+  owed?: "open" | "shut";
   /** LIO's hand emptied, its count too (#785: an empty hand, which no Era 1 game reaches). */
   emptyHand?: boolean;
   /** The deck's count (#785: an empty deck, which no Era 1 game reaches). */
@@ -40,12 +44,28 @@ const DECISIONS: Record<"yesNo" | "extraPlay", Decision> = {
 const view = mountVsAiPage();
 const start = view.start;
 
+/** LIO's last card of the turn, a rival's, just played, with its Credibility still owed. */
+function owing(countries: "open" | "shut"): Frame {
+  const pub = start.view.public;
+  const influence = countries === "open" ? 1 : 0;
+  const now: PublicState = {
+    ...pub,
+    playsMade: 2 * pub.playsPerTurn - 1,
+    influence: (pub.map?.countries ?? []).map((c) => ({ country: c.id, lio: influence, sae: influence })),
+    credibility: { lio: 0, sae: 0 },
+    credibilityTurn: { highest: pub.escalation ?? 0, answered: ["lio"], target: ["lio"], excused: [] },
+  };
+  const decision: Decision = { id: "ask-order", side: "lio", kind: "rivalEventOrder", options: {} };
+  return { ...start, decision, view: { ...start.view, public: now } };
+}
+
 const page: StripPage = {
   answers: view.answers,
-  set: ({ ask, era, emptyHand, deck, ...change }) => {
+  set: ({ ask, era, emptyHand, deck, owed, ...change }) => {
     const snapshot = view.snapshot();
     let { frame } = snapshot;
     if (ask !== undefined) frame = { ...start, decision: ask === null ? null : DECISIONS[ask] };
+    if (owed !== undefined) frame = owing(owed);
     // The theme comes from the frame's public era (GameScreen.tsx), so the era is written there too.
     if (era !== undefined && frame !== null)
       frame = { ...frame, view: { ...frame.view, public: { ...frame.view.public, era } } };

@@ -148,8 +148,8 @@ describe('"closed" shows on a label when Escalation has closed the region (#773)
 describe("a standing in words, for each level and each side", () => {
   for (const side of ["lio", "sae"] as const) {
     const name = side.toUpperCase();
-    it(`${name}: not present, with 0 points`, () => {
-      expect(standingWords(side, { level: "none", points: 0 })).toBe(`${name} not present, 0`);
+    it(`${name}: controls no country, with 0 points`, () => {
+      expect(standingWords(side, { level: "none", points: 0 })).toBe(`${name} controls no country, 0`);
     });
     it(`${name}: present, ahead and holds every battleground, each with its points`, () => {
       expect(standingWords(side, { level: "present", points: 3 })).toBe(`${name} present, 3`);

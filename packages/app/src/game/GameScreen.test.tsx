@@ -130,9 +130,9 @@ describe("the Details panel (L10, #490)", () => {
     expect(panel).not.toContain("Discard pile");
   });
   it("lists the lasting markers' labels in Records, or says none yet", () => {
-    expect(panel).toMatch(/data-testid="records"[^>]*><p>None yet<\/p>/);
+    expect(panel).toMatch(/data-testid="records"[^>]*><h2[^>]*>Records<\/h2><p>None yet<\/p>/);
     const marked = html(withPublic(frameFor("lio"), { markers: ["Grain deal", "Open border"] }));
-    expect(marked).toMatch(/data-testid="records"[^>]*><p>Grain deal, Open border<\/p>/);
+    expect(marked).toMatch(/data-testid="records"[^>]*><h2[^>]*>Records<\/h2><p>Grain deal, Open border<\/p>/);
   });
   it("shows the AI's difficulty in This game only when the page gives one", () => {
     const noted = html(frameFor("lio"), { detailsNote: "AI difficulty: Hard" });

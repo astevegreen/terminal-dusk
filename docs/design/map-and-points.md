@@ -250,6 +250,9 @@ on scoring's numbers and the map; its tech race links are below.
 Decided by the owner on 28 October 2026, choosing between the options in `docs/proposals/w7/5-scoring.md`
 (option B, every region scores at each era's end, with no scoring cards).
 
+- **The words for no level** (27 Dec 2026 playtest). A side with no level in a region "controls no country" there, in the
+  region bar, in Details and on the scoring card: it may still have influence. The card's Worth line also names the 1
+  point for each battleground held.
 - **When** (owner: "every era's end"). At the end of each era's last turn every region scores, in a fixed order.
   The order (owner, 28 Oct, chosen in chat: S1) is the closing order's own list: Eastern Europe and Central Asia,
   East and South Asia, Europe, then the three regions that never close, Middle East and North Africa, Sub-Saharan

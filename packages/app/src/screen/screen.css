@@ -4,7 +4,7 @@
    which the theme gives; the era themes (game/themes/) add each era's own touches in a block marked "screens". Sizes
    are the same in every era. */
 :where([data-theme]) {
-  /* The backing of a chosen entry (the home panel's entries and difficulty): each theme gives its own. */
+  /* The backing of a chosen entry (the home panel's entries and difficulty, the online screens' options): each theme gives its own. */
   --screen-chosen-bg: #333;
   /* The tutorial's ring round the piece a step explains, and the dark edge outside it that shows it on any colours. */
   --coach-ring: #ffb000;
@@ -46,6 +46,11 @@ body:has(> #root > .screen) {
   :is(button, summary, input):focus-visible {
   outline: 2px solid var(--game-fg);
   outline-offset: 1px;
+}
+/* The option chosen in a group (a new online game's, a ranked search's), as the home panel marks its difficulty. */
+.screen .screen-choice[aria-pressed="true"] {
+  background: var(--screen-chosen-bg);
+  font-weight: bold;
 }
 .screen fieldset {
   border: 1px solid var(--game-edge);
