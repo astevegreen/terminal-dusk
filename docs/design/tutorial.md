@@ -23,10 +23,9 @@ What stays from the first tutorial (owner, 27 Nov 2026, in chat):
 - **The learner plays LIO**, against the Easy AI.
 - **After the coaching, the full base game.** The learner plays on through Eras 2 and 3 to 2025 (owner: "The full base
   game").
-- **Free players stop at Era 1's end.** They see the result and a "Full Game" unlock offer; owners of the full game
-  play on (owner: "Stop at Era 1, offer unlock"). This keeps the 16 Oct product call that free players get the
-  tutorial and the first era against the AI (docs/architecture.md, "Product calls"; docs/design/eras.md, "The free
-  player's game").
+- **Everybody plays on past Era 1**, and the end of the game shows no offer (owner, 27 Dec 2026: "let's make the whole
+  game available for free and change what purchasing it unlocks"; docs/architecture.md, "Product calls"). This replaces
+  "Stop at Era 1, offer unlock" (owner, 27 Nov 2026), under which a free player's tutorial ended there.
 - **"End coaching"** ends all the coaching at any time (owner, 23 Dec 2026, in chat: "1").
 
 What it costs: a learner may finish without trying a realignment or the tech race. The tips say both exist.
@@ -171,12 +170,6 @@ On the map, beside Mexico, or beside the first battleground these points can win
 
 Only the lines that change are listed.
 
-The free edition, whose game ends after Era 1 (box 1):
-
-- Why? "You win at once by reaching your end of the score track. Otherwise, this game ends after Era 1 scores: the
-  side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too,
-  it's a draw. The full game runs to 2025."
-
 LIO has no influence (box 5):
 
 - Why? "You can place next to the United States (Mexico, Cuba, Canada)."
@@ -282,7 +275,7 @@ Each shows once, from turn 2.
 ### The end line
 
 - "That's the coaching. From here it's a normal game."
-- In the free edition the game is over by then, so it drops its second sentence (owner, 28 Nov 2026).
+- If the game is already over by then, it drops its second sentence (owner, 28 Nov 2026).
 
 ### With the List open
 

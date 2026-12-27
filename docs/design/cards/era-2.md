@@ -35,7 +35,8 @@ Its JSON is `packages/content/eraEvents/e2-neu-002.json`.
   is worth something: that side can take Pakistan, and the other then pays double there.
 - **Nowhere to place:** that can't happen here. Each side has just got 1 influence in Afghanistan, and placing there costs
   2 points at most. Without that influence, LIO reached none of the four countries on 8 of the 48 boards.
-- **The free game** is Era 1 only, so it never reaches the event.
+- **The short game**, The Thaw, is Era 1 only, so it never reaches the event. Every other game against the AI does, for
+  free players too (owner, 27 Dec 2026).
 - **How it is shown:** first the era's title, The Shock, as today. Then September 11 appears large for both players at the
   same time, with its text and history, and the map shows whose turn it is to place. It is in the log. The Codex lists it
   under Era 2, marked "Happens when Era 2 starts" instead of a side and Ops. So both players can see it coming, and may

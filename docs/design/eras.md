@@ -1,7 +1,7 @@
 # Eras
 
 Promoted on 2026-10-16 from the Decided section of the Notion page "Eras", plus one answer the owner gave that
-day. Promoted again on 2026-11-21 with the turns per era, the free player's game and the 2025–2027 scenario's
+day. Promoted again on 2026-11-21 with the turns per era, the short Era 1 game and the 2025–2027 scenario's
 length (owner, in chat: "Take all recommendations", on docs/proposals/era-lengths.md). The era names were
 added on 2026-11-26 (owner, in chat). From now on this file is the
 source of truth; edit it here.
@@ -59,10 +59,12 @@ numbers: [cards/era-2.md](cards/era-2.md), "The event that starts Era 2".
   future cards entering on turn 11 do not make turn 10 an era's end, and those entering on turn 10 do not make turn 9
   one.
 
-## The free player's game
+## The short game: The Thaw
 
-- A free player plays **Era 1** against the AI (owner, 21 Nov 2026; docs/architecture.md, "Product calls": "the
-  first era against the AI").
+- **Every era and scenario is free** against the AI (owner, 27 Dec 2026: "let's make the whole game available for free
+  and change what purchasing it unlocks"; docs/architecture.md, "Product calls"). Before that, a free player had only
+  this Era 1 game (owner, 21 Nov 2026).
+- The Era 1 game stays on the home menu as a **short game**, for everybody.
 - It is as long as Era 1 in the base game: **3 turns** (owner, 21 Nov 2026: era-lengths.md question 3, A), with
   Era 1's cards only. Turn counts are scenario data, so it is its own scenario with that length.
 
@@ -77,5 +79,4 @@ numbers: [cards/era-2.md](cards/era-2.md), "The event that starts Era 2".
 - Nothing open.
 
 Decided on 26 Nov 2026 (owner, in chat): the era names (above). Decided on 21 Nov 2026 (owner, in chat: "Take all recommendations"): how many turns each era lasts (3 / 2 / 5),
-which era a free player can play against the AI (Era 1, 3 turns), and that the 2025–2027 scenario scores Era 3
-only once, at the end of 2027.
+the Era 1 game's 3 turns, and that the 2025–2027 scenario scores Era 3 only once, at the end of 2027.
