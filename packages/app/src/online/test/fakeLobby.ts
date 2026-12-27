@@ -15,7 +15,20 @@ export type LobbyRequest = { url: string; method: string; headers: Record<string
 /** A queued answer: a status and body, a body that cannot be read, or a thrown error. */
 export type LobbyAnswer = { status: number; body: unknown } | { status: number; unreadable: true } | "throw";
 
-export type FakeLobby = { endpoint: LobbyEndpoint; requests: LobbyRequest[]; answerNext(answer: LobbyAnswer): void };
+/**
+ * Reads of the open invites have a record and a queue of their own, since the lobby makes them beside its other calls;
+ * nothing queued answers as a server from before they existed.
+ */
+export type FakeLobby = {
+  endpoint: LobbyEndpoint;
+  requests: LobbyRequest[];
+  answerNext(answer: LobbyAnswer): void;
+  lists: LobbyRequest[];
+  answerList(answer: LobbyAnswer): void;
+};
+
+const isList = (body: unknown): boolean =>
+  typeof body === "object" && body !== null && "action" in body && body.action === "list";
 
 const reply = (answer: Exclude<LobbyAnswer, "throw">): FetchReply => ({
   ok: answer.status >= 200 && answer.status < 300,
@@ -29,14 +42,15 @@ const reply = (answer: Exclude<LobbyAnswer, "throw">): FetchReply => ({
 export function createFakeLobby(): FakeLobby {
   const requests: LobbyRequest[] = [];
   const queued: LobbyAnswer[] = [];
+  const lists: LobbyRequest[] = [];
+  const queuedLists: LobbyAnswer[] = [];
   const fetch: FetchLike = (url, init) => {
-    requests.push({
-      url,
-      method: init.method,
-      headers: { ...init.headers },
-      body: init.body === undefined ? undefined : JSON.parse(init.body),
-    });
-    const answer = queued.shift() ?? { status: 500, body: { ok: false, error: { code: "internalError" } } };
+    const body: unknown = init.body === undefined ? undefined : JSON.parse(init.body);
+    const list = isList(body);
+    (list ? lists : requests).push({ url, method: init.method, headers: { ...init.headers }, body });
+    const answer = list
+      ? (queuedLists.shift() ?? { status: 400, body: refusalBody("illegalAnswer") })
+      : (queued.shift() ?? { status: 500, body: { ok: false, error: { code: "internalError" } } });
     if (answer === "throw") return Promise.reject(new Error("connection reset"));
     return Promise.resolve(reply(answer));
   };
@@ -45,6 +59,10 @@ export function createFakeLobby(): FakeLobby {
     requests,
     answerNext: (answer) => {
       queued.push(answer);
+    },
+    lists,
+    answerList: (answer) => {
+      queuedLists.push(answer);
     },
   };
 }

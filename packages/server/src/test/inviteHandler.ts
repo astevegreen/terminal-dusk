@@ -18,7 +18,7 @@ export const INVITE_TOKENS: Record<string, string> = {
   "token-third": THIRD,
 };
 
-/** An invite store wrapper that counts every save, find and accept. */
+/** An invite store wrapper that counts every call. */
 export function countingInvites(inner: InviteStore): { store: InviteStore; calls: () => number } {
   let calls = 0;
   return {
@@ -34,6 +34,14 @@ export function countingInvites(inner: InviteStore): { store: InviteStore; calls
       accept(code, joiner, write) {
         calls++;
         return inner.accept(code, joiner, write);
+      },
+      openOf(host, now) {
+        calls++;
+        return inner.openOf(host, now);
+      },
+      cancel(code, host, now) {
+        calls++;
+        return inner.cancel(code, host, now);
       },
     },
     calls: () => calls,

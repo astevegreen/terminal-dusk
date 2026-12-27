@@ -99,6 +99,8 @@ describe("joinInvite: two players join the same code at once", () => {
       invites: {
         save: (invite) => invites.save(invite),
         accept: (c, joiner, write) => invites.accept(c, joiner, write),
+        openOf: (host, now) => invites.openOf(host, now),
+        cancel: (c, host, now) => invites.cancel(c, host, now),
         find: async (c) => {
           const invite = await invites.find(c);
           if (++found === 2) release();

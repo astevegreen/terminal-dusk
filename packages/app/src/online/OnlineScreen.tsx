@@ -68,6 +68,9 @@ export function openingActions(lobby: LobbySession, onOpen: (matchId: string) =>
     chooseRule: (rule) => lobby.chooseRule(rule),
     create: () => lobby.create(),
     copyCode: () => lobby.copyCode(),
+    copyInvite: (code) => lobby.copyInvite(code),
+    cancelInvite: (code) => lobby.cancelInvite(code),
+    refreshInvites: () => lobby.refreshInvites(),
     join: (code) => thenOpen(lobby.join(code)),
     pickSide: (side) => thenOpen(lobby.pickSide(side)),
     codeChanged: () => lobby.codeChanged(),
@@ -75,7 +78,7 @@ export function openingActions(lobby: LobbySession, onOpen: (matchId: string) =>
   };
 }
 
-/** Back from a game: the lobby shows again and reads My games again. */
+/** Back from a game: the lobby shows again and reads My games and the open invites again. */
 export function backToLobby(lobby: LobbySession, show: (matchId: string | null) => void): void {
   show(null);
   void lobby.refresh();

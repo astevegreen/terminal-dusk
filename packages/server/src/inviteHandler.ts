@@ -1,12 +1,12 @@
 // The HTTP side of the invite Edge Function (docs/architecture.md, Decision 5), as plain data in and out so it
 // runs under vitest, the same way the submit handler does: it signs the caller in, checks the body's shape,
-// calls O5a's createInvite, previewInvite or joinInvite, and turns the outcome into a JSON reply. The host and
-// joiner always come from sign-in, never from the body. It does not log.
+// calls createInvite, previewInvite, joinInvite, openInvites or cancelInvite, and turns the outcome into a JSON reply.
+// The player always comes from sign-in, never from the body. It does not log.
 import type { Side } from "@terminal-dusk/engine";
 import type { MatchDeadline, Platform } from "@terminal-dusk/host";
 import { jsonObject, preflight, refusal as refusalReply, reply, signedIn } from "./http.ts";
 import type { Authenticate, HttpReply, HttpRequest } from "./http.ts";
-import { createInvite, joinInvite, previewInvite } from "./invite.ts";
+import { cancelInvite, createInvite, joinInvite, openInvites, previewInvite } from "./invite.ts";
 import type { InviteDeps, InviteError, InviteOutcome } from "./invite.ts";
 import type { SideMode } from "./inviteStore.ts";
 
@@ -24,6 +24,7 @@ const STATUS: Partial<Record<InviteHandlerErrorCode, number>> = {
   inviteNotFound: 404,
   inviteExpired: 410,
   inviteLimit: 409,
+  inviteStarted: 409,
   methodNotAllowed: 405,
   ownInvite: 409,
   storageFailed: 500,
@@ -38,6 +39,8 @@ const STATUS: Partial<Record<InviteHandlerErrorCode, number>> = {
 type Action =
   | { action: "create"; sides: unknown; platform: string; deadline: unknown }
   | { action: "preview"; code: string }
+  | { action: "list" }
+  | { action: "cancel"; code: string }
   | { action: "join"; code: string; side: Side | undefined };
 
 /** Handles one request. It never throws: anything unexpected gives 500 `internalError`. */
@@ -58,7 +61,7 @@ async function handle(deps: InviteHandlerDeps, request: HttpRequest): Promise<Ht
   if (action === null) {
     return refusal(
       "illegalAnswer",
-      'The request must be a JSON object with an action ("create", "preview" or "join") and its fields.',
+      'The request must be a JSON object with an action ("create", "preview", "join", "list" or "cancel") and its fields.',
     );
   }
   switch (action.action) {
@@ -71,6 +74,10 @@ async function handle(deps: InviteHandlerDeps, request: HttpRequest): Promise<Ht
     }
     case "preview":
       return answer(await previewInvite(deps, action.code, deps.now()), ({ sides }) => ({ sides }));
+    case "list":
+      return answer(await openInvites(deps, player, deps.now()), ({ invites }) => ({ invites }));
+    case "cancel":
+      return answer(await cancelInvite(deps, { code: action.code, host: player, now: deps.now() }), () => ({}));
     case "join": {
       const joined = await joinInvite(deps, { code: action.code, player, side: action.side, now: deps.now() });
       // hostCreate's effects stay on the server; the joiner learns only the match and their side.
@@ -90,8 +97,9 @@ function parseBody(text: string): Action | null {
     const deadline = "deadline" in parsed ? parsed.deadline : undefined;
     return { action, sides: parsed.sides, platform: parsed.platform, deadline };
   }
+  if (action === "list") return { action };
   if (typeof code !== "string" || code.length === 0) return null;
-  if (action === "preview") return { action, code };
+  if (action === "preview" || action === "cancel") return { action, code };
   if (action !== "join") return null;
   if ("side" in parsed && side !== "lio" && side !== "sae") return null;
   return { action, code, side: side as Side | undefined };

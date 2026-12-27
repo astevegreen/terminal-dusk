@@ -1,11 +1,11 @@
 // The online lobby's invite calls (docs/architecture.md, Decision 5): create a private game, preview an
-// invite by its code, and join it, through the invite Edge Function. Every call never throws and returns a
+// invite by its code, join it, and list and cancel the player's own open invites, through the invite Edge Function. Every call never throws and returns a
 // value or a refusal code (lobbyHttp.ts). Bad inputs and a missing token are refused before any request.
 import type { Side } from "@terminal-dusk/engine";
 import { isPlatform } from "@terminal-dusk/host";
 import type { MatchDeadline, Platform } from "@terminal-dusk/host";
 import { isObject, outcome, postFunction, refuse } from "./lobbyHttp.ts";
-import type { LobbyEndpoint, LobbyResult } from "./lobbyHttp.ts";
+import type { LobbyEndpoint, LobbyResult, Reply } from "./lobbyHttp.ts";
 
 /** Who plays which side, as the invite function takes it (the server's `SideMode`). */
 export type SideMode = { mode: "random" } | { mode: "host"; hostSide: Side } | { mode: "invitee" };
@@ -15,6 +15,9 @@ export type NewGame = { sides: SideMode; deadline: MatchDeadline; platform: Plat
 
 /** The joiner's match and the side they play. */
 export type Joined = { matchId: string; side: Side };
+
+/** One of the player's own open invites; it can be joined until `expiresAt`. A null `deadline` is a game with no clock. */
+export type OpenInvite = { code: string; sides: SideMode; deadline: MatchDeadline | null; expiresAt: number };
 
 const isSide = (v: unknown): v is Side => v === "lio" || v === "sae";
 
@@ -38,6 +41,45 @@ const normalCode = (code: string): string => (typeof code === "string" ? code.tr
 
 /** A 2xx body's fields, when it says `ok: true`. */
 const okBody = (body: unknown): Record<string, unknown> | null => (isObject(body) && body.ok === true ? body : null);
+
+/** Whether the server refused the action itself, as one from before the action was added does. */
+const unknownAction = (reply: Reply | null): boolean =>
+  reply?.status === 400 &&
+  isObject(reply.body) &&
+  isObject(reply.body.error) &&
+  reply.body.error.code === "illegalAnswer";
+
+/** One listed invite, or null when it is malformed. */
+function openInvite(v: unknown): OpenInvite | null {
+  if (!isObject(v) || typeof v.code !== "string" || v.code === "") return null;
+  if (typeof v.expiresAt !== "number" || !Number.isInteger(v.expiresAt)) return null;
+  const sides = sideMode(v.sides);
+  const picked = v.deadline === null ? null : deadline(v.deadline);
+  if (sides === null || (picked === null && v.deadline !== null)) return null;
+  return { code: v.code, sides, deadline: picked, expiresAt: v.expiresAt };
+}
+
+function openInviteList(v: unknown): OpenInvite[] | null {
+  if (!Array.isArray(v)) return null;
+  const list = v.map(openInvite);
+  return list.every((one) => one !== null) ? list : null;
+}
+
+/** The player's own open invites, in the server's order (newest first). */
+export async function openInvites(e: LobbyEndpoint, token: string | null): Promise<LobbyResult<OpenInvite[]>> {
+  if (token === null) return refuse("notSignedIn");
+  const reply = await postFunction(e, token, "invite", { action: "list" });
+  if (unknownAction(reply)) return refuse("notAvailable");
+  return outcome(reply, (body) => openInviteList(okBody(body)?.invites));
+}
+
+/** Cancels the player's own open invite with this code. */
+export async function cancelInvite(e: LobbyEndpoint, token: string | null, code: string): Promise<LobbyResult<true>> {
+  if (token === null) return refuse("notSignedIn");
+  const reply = await postFunction(e, token, "invite", { action: "cancel", code });
+  if (unknownAction(reply)) return refuse("notAvailable");
+  return outcome(reply, (body) => (okBody(body) === null ? null : true));
+}
 
 /** Creates a private game and returns its invite code. */
 export async function createGame(e: LobbyEndpoint, token: string | null, game: NewGame): Promise<LobbyResult<string>> {

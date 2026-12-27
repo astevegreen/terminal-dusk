@@ -10,7 +10,8 @@ export const LOBBY_REFUSAL: Record<LobbyRefusal, string> = {
     "Free players can join a game they are invited to but cannot create one. You can still join a game by its code.",
   inviteNotFound: "No open game has that code. Check it with your friend and try again.",
   inviteExpired: "That invite has expired. Invites last 7 days. Ask your friend for a new code.",
-  inviteLimit: "You already have 5 open invites. Wait for a friend to join one, or for one to expire, then try again.",
+  inviteLimit: "You already have 5 open invites. Cancel one, or wait for a friend to join one, then try again.",
+  inviteStarted: "Your friend already joined that invite, so the game has started. It is under My games.",
   ownInvite: "That is your own invite. Send the code to your friend to join.",
   sideRequired: "Pick LIO or SAE to join this game.",
   sideNotChoosable: "This invite already fixes the sides. Join it without picking one.",
@@ -20,8 +21,12 @@ export const LOBBY_REFUSAL: Record<LobbyRefusal, string> = {
   invalidSeek: "That search was not accepted. Check the choices and try again.",
   ticketNotFound: "That search is already over.",
   tooManyRequests: "Too many tries. Wait a minute, then try again.",
+  notAvailable: "Your open invites cannot be shown yet. Their codes still work.",
   network: "Cannot reach the server. Check your connection and try again.",
 };
+
+/** Cancel's words for a code that is not open any more, where Join's `inviteNotFound` speaks of a friend's code. */
+export const INVITE_GONE = "That invite is no longer open.";
 
 export { SIDE_NAME } from "../displayText.ts";
 
