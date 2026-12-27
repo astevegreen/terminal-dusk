@@ -180,8 +180,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - A country out of reach for placing just dims: its box gives no reason, as it does for one that costs too much or is
   closed (`packages/app/src/game/choiceReasons.ts`). [24 Dec 2026, playtest round 6]
 - More small wording and layout faults: Credibility can read "5 of 2" (`credibility` words, `packages/app/src/displayText.ts:153`);
-  "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); the Full Game
-  offer says "plays on to 2025" when "1991 to 2027" was tapped (`FullGameOffer.tsx`); the gift code box is an unstyled
+  "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); the gift code box is an unstyled
   white field (`packages/app/src/purchases/PurchaseControls.tsx`); at Fast, the rival's opening bid shows for one beat.
   [24 Dec 2026, playtest round 6]
 - The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
@@ -213,6 +212,51 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - With seed 8 the later-eras browser test (`packages/app/e2e/laterEras.e2e.ts`) reported "Close is 66x44" as too small
   a tap target on the desktop (country details), and nobody has looked into it. Card changes have since moved that game.
   [24 Dec 2026, #1288]
+- Playtest number 4, waits for the owner: the Full Game offer and the game over screen should name both games the Full
+  Game holds. Now the button says "1991 to 2027" and the text "plays on to 2025" (`OFFER_TEXT`,
+  `packages/app/src/tutorial/FullGameOffer.tsx`). Not to be built until the owner has decided what is free and what the
+  purchase unlocks. [27 Dec 2026, playtest number 4]
+- The keyboard's place on the map must look unlike the glow of the countries to pick, in all three era looks, and its box
+  must lie on top (`packages/app/src/game/map/markers.css`). [27 Dec 2026, playtest number 1]
+- In the tutorial's turn 1, LIO must not lose the Credibility step when the coach allowed only placing on every spend
+  (`packages/engine/src/credibilityTurn.ts`, `packages/app/src/tutorial/`). [27 Dec 2026, playtest number 2]
+- A finished game against the AI must stay saved until its result has been shown (`packages/app/src/vsAi/session.ts`).
+  [27 Dec 2026, playtest number 3]
+- The glow and the yellow last-move mark must not cover a neighbouring country's box (`packages/app/src/game/map/markers.css`).
+  [27 Dec 2026, playtest number 5]
+- Redeem while signed out must open a sign-in page that says why, and keep the typed code
+  (`packages/app/src/purchases/PurchaseControls.tsx`). [27 Dec 2026, playtest number 6]
+- Placing from the List must keep the scroll position and the keyboard's country (`packages/app/src/game/MapView.tsx`).
+  [27 Dec 2026, playtest number 7]
+- The List's end must leave room for the lasting chips on a wide screen (`packages/app/src/game/gameScreen.css`).
+  [27 Dec 2026, playtest number 8]
+- Every game must warn, before a side's last card of a turn, that Credibility is still owed and what falling short costs
+  (`packages/app/src/game/regions.tsx`). [27 Dec 2026, playtest number 9]
+- The Game over box of a game against the AI must say that the replay is gone once it is left
+  (`packages/app/src/game/endPanels.tsx`). [27 Dec 2026, playtest number 10]
+- The side choice page must offer the saved game and ask before a new one replaces it
+  (`packages/app/src/vsAi/sidePicker.tsx`). [27 Dec 2026, playtest number 11]
+- Sign-in must say why an account is needed and what the address is used for (`packages/app/src/online/SignInView.tsx`).
+  [27 Dec 2026, playtest number 12]
+- "Get the Full Game" while signed out must open a sign-in page about buying, then go on to the payment page
+  (`packages/app/src/App.tsx`). [27 Dec 2026, playtest number 13]
+- The region bar and the era scoring must say "controls no country", not "not present"
+  (`packages/app/src/game/map/RegionLabel.tsx`, `scoringWalk.ts`). [27 Dec 2026, playtest pictures S1]
+- The Escalation track must light as many squares as its number (`packages/app/src/game/tracks.tsx`).
+  [27 Dec 2026, playtest pictures S2]
+- The status strip's turn box must hold its three lines (`packages/app/src/game/statusStrip.css`).
+  [27 Dec 2026, playtest pictures S3]
+- The chosen options of a new online game and of a ranked search must look chosen
+  (`packages/app/src/online/LobbyView.tsx`, `RankedView.tsx`). [27 Dec 2026, playtest pictures S7]
+- The summary of the rival's move must not cover map labels or List rows on a large screen
+  (`packages/app/src/game/lastingChips.css`). [27 Dec 2026, playtest pictures S10]
+- The tutorial's coach must speak of the List's Place buttons while the List is open
+  (`packages/content/tutorial/first-game.json`). [27 Dec 2026, playtest pictures S11]
+- The scoring card's Worth line must name the point for each battleground held (`packages/app/src/game/scoringCard.tsx`).
+  [27 Dec 2026, playtest pictures S12]
+- The scoring card's buttons must look like the game's other buttons; confirm first (`packages/app/src/game/scoringWalk.css`).
+  [27 Dec 2026, playtest pictures S13]
+- Every box in Details must show a heading (`packages/app/src/game/regions.tsx`). [27 Dec 2026, playtest pictures S18]
 
 ## Tests and tooling
 
