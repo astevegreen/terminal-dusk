@@ -9,6 +9,7 @@ export const ReplaysScreen = lazyScreen(() =>
 );
 export const WatchRoute = lazyScreen(() => import("./watchRoute.tsx").then((m) => m.WatchRoute));
 export const SettingsScreen = lazyScreen(() => import("./settings/SettingsScreen.tsx").then((m) => m.SettingsScreen));
+export const SignInToBuy = lazyScreen(() => import("./purchases/SignInToBuy.tsx").then((m) => m.SignInToBuy));
 export const TestModeScreen = lazyScreen(() => import("./testMode/TestModeScreen.tsx").then((m) => m.TestModeScreen));
 export const TutorialScreen = lazyScreen(() => import("./tutorial/TutorialScreen.tsx").then((m) => m.TutorialScreen));
 export const VsAiScreen = lazyScreen(() => import("./vsAi/VsAiScreen.tsx").then((m) => m.VsAiScreen));

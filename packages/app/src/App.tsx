@@ -4,7 +4,7 @@ import { Suspense, startTransition, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { onlineRoute, testModeRoute, tutorialRoute } from "./appRoutes.tsx";
 import type { TestScreen } from "./appRoutes.tsx";
-import { CodexScreen, ReplaysScreen, SettingsScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
+import { CodexScreen, ReplaysScreen, SettingsScreen, SignInToBuy, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
 import { FULL_GAME_NAMES, playerGames } from "./playerGames.ts";
 import type { AiEntry } from "./playerGames.ts";
 import { ContinueScreen, entryOfSave } from "./home/ContinueScreen.tsx";
@@ -19,6 +19,7 @@ import type { Timers } from "./online/timers.ts";
 import type { PlatformPurchases } from "./platform/purchases.ts";
 import type { KeyValueStore } from "./platform/storage.ts";
 import { PurchaseDeskContext } from "./purchases/desk.ts";
+import type { SignInReason } from "./purchases/desk.ts";
 import { tutorialEdition } from "./tutorial/edition.ts";
 import type { OwnedEntitlements } from "./tutorial/edition.ts";
 import { TutorialNudge, useTutorialNudge } from "./tutorial/tutorialNudge.tsx";
@@ -80,6 +81,8 @@ export type AppProps = {
   gamesPending?: boolean;
 };
 
+const FOR_BUYING = { reason: { kind: "buy" }, back: "home" } as const;
+
 export function App({
   clock,
   newSeed,
@@ -105,7 +108,7 @@ export function App({
   gamesPending = false,
 }: Readonly<AppProps>) {
   // "testPlays" and "testHands" are Test mode's own routes (#940, #1106), never entries on the home panel.
-  const [screen, setScreen] = useState<"home" | Screen | TestScreen | "offer">("home");
+  const [screen, setScreen] = useState<"home" | Screen | TestScreen | "offer" | "signIn">("home");
   // The Full Game entry a free player tapped, whose offer the "offer" route shows (#1103).
   const [offerFor, setOfferFor] = useState<"vsAi" | "vsAiFuture">("vsAi");
   // What Continue game opened: an online game's match id, or a saved game against the AI on its entry's screen.
@@ -116,7 +119,12 @@ export function App({
     setResumed((was) => ({ saved, entry, times: (was?.times ?? 0) + 1 }));
     setScreen(entry);
   };
+  // What a purchase control opened the sign-in page for, and where Back goes from it.
+  const [signInFor, setSignInFor] = useState<{ reason: SignInReason; back: "home" | "offer" }>(FOR_BUYING);
+  // A gift code typed before signing in: kept in memory only, until it is redeemed or the player goes home.
+  const [giftCode, keepGiftCode] = useState("");
   const goHome = (): void => {
+    keepGiftCode("");
     setOpenMatch(null);
     setResumed(null);
     setScreen("home");
@@ -148,7 +156,8 @@ export function App({
     }),
     [aiGames, ownershipKnown, checking],
   );
-  // The purchase controls on any screen below; a signed-out player is taken to the online screen to sign in.
+  // The purchase controls on any screen below; a signed-out player is taken to a sign-in page that
+  // says what for, and goes on with it (purchases/SignInToBuy.tsx).
   const desk = useMemo(
     () =>
       purchases
@@ -156,13 +165,17 @@ export function App({
             purchases: purchases.purchases,
             note: purchases.note,
             owned: owns,
-            openSignIn: () => {
+            openSignIn: (reason: SignInReason) => {
               setWatching(null);
-              setScreen("online");
+              if (reason.kind === "redeem") keepGiftCode(reason.code);
+              setSignInFor({ reason, back: screen === "offer" ? "offer" : "home" });
+              setScreen("signIn");
             },
+            giftCode,
+            keepGiftCode,
           }
         : null,
-    [purchases, owns],
+    [purchases, owns, screen, giftCode],
   );
   // The watch link has no sign-in (#811, owner's decision 1): its replay is asked for with the anon key.
   const watchReplay = useMemo(
@@ -283,6 +296,18 @@ export function App({
     if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements, onHome: goHome });
     if (screen === "offer")
       return <FullGameOfferScreen name={FULL_GAME_NAMES[offerFor]} onBack={goHome} notice={notice} />;
+    if (screen === "signIn" && signIn) {
+      return (
+        <SignInToBuy
+          reason={signInFor.reason}
+          signIn={signIn}
+          known={ownershipKnown}
+          notice={notice}
+          onBack={signInFor.back === "offer" ? () => setScreen("offer") : goHome}
+          onHome={goHome}
+        />
+      );
+    }
     if (screen === "continue") return continuePage();
     if (screen === "vsAi" || screen === "vsAiFree" || screen === "vsAiFuture") return aiPage(screen);
     if (screen === "replays" || screen === "codex" || screen === "settings") return menuPage(screen);

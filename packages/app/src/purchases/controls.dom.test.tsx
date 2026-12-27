@@ -12,16 +12,19 @@ import { PurchaseDeskContext } from "./desk.ts";
 
 const { screen, render, button, press } = testScreen();
 
-async function show(purchases: Partial<Purchases>, controls: ReactNode) {
+async function show(purchases: Partial<Purchases>, controls: ReactNode, giftCode = "") {
   const openSignIn = vi.fn();
+  const keepGiftCode = vi.fn();
   const desk = {
     purchases: { unlock: vi.fn(), restore: vi.fn(), ...purchases },
     note: "a note",
     owned: false,
     openSignIn,
+    giftCode,
+    keepGiftCode,
   };
   await render(<PurchaseDeskContext.Provider value={desk}>{controls}</PurchaseDeskContext.Provider>);
-  return { openSignIn };
+  return { openSignIn, keepGiftCode };
 }
 const refuse = () => Promise.reject(new PurchaseError("notSignedIn"));
 
@@ -29,15 +32,34 @@ describe("the purchase controls (#685)", () => {
   it("takes a signed-out player who presses Restore purchase to sign-in", async () => {
     const { openSignIn } = await show({ restore: refuse }, <RestoreAndRedeem />);
     await press("Restore purchase");
-    expect(openSignIn).toHaveBeenCalledOnce();
+    expect(openSignIn.mock.calls).toEqual([[{ kind: "restore" }]]);
   });
 
-  it("takes a signed-out player who redeems a code to sign-in", async () => {
+  it("takes a signed-out player who redeems a code to sign-in, with the code", async () => {
     const { openSignIn } = await show({ redeemCode: refuse }, <RestoreAndRedeem />);
     screen.querySelector("input")!.value = "ABCDE";
     await act(async () => screen.querySelector("form")!.requestSubmit());
     await settle();
-    expect(openSignIn).toHaveBeenCalledOnce();
+    expect(openSignIn.mock.calls).toEqual([[{ kind: "redeem", code: "ABCDE" }]]);
+  });
+
+  it("fills in the code typed before signing in, and forgets it once it is redeemed", async () => {
+    const redeemCode = vi.fn(() => Promise.resolve());
+    const { keepGiftCode } = await show({ redeemCode }, <RestoreAndRedeem />, "ABCDE");
+    expect(screen.querySelector("input")!.value).toBe("ABCDE");
+    await act(async () => screen.querySelector("form")!.requestSubmit());
+    await settle();
+    expect(redeemCode).toHaveBeenCalledWith("ABCDE");
+    expect(keepGiftCode).toHaveBeenCalledWith("");
+    expect(screen.querySelector("input")!.value).toBe("");
+  });
+
+  it("presses the buy button once by itself for a player who pressed it before signing in", async () => {
+    const unlock = vi.fn(() => Promise.resolve<PurchaseResult>({ status: "refused", code: "network" }));
+    await show({ unlock }, <BuyButton auto />);
+    await settle();
+    expect(unlock).toHaveBeenCalledOnce();
+    expect(button("Get the Full Game")!.disabled).toBe(false);
   });
 
   it("leaves the gift code field out where the Platform takes no codes", async () => {

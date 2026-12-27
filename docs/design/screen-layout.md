@@ -426,6 +426,9 @@ watch link, as today.
   players read the later eras too, under a "Full Game" note (owner, 24 Dec 2026). It plays no card and starts no game.
 - **Settings** holds Move speed, sound volume and the default AI difficulty, and, when you are signed in, the account
   items: sign out and delete account. The home panel keeps its mute toggle.
+- **Sign-in** says why it is asked for and what the address is used for: the code, and the mail about a waiting turn.
+  Opened by a purchase control, it is about that instead: after buying's sign-in the payment page opens by itself
+  (unless the game is already owned), and a gift code typed before signing in is still there to redeem.
 - **Map labels:** a region label too long to clear its countries gets a shorter name on the map; countries do not move
   for a label. The plaques that touch a region's edge by a pixel or two stay as they are. The owner chose the short
   name **Eurasia** for Eastern Europe and Central Asia (10 Dec 2026, over "E. Europe & C. Asia"); it is the map label

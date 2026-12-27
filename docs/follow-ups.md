@@ -222,18 +222,12 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (`packages/engine/src/credibilityTurn.ts`, `packages/app/src/tutorial/`). [27 Dec 2026, playtest number 2]
 - The glow and the yellow last-move mark must not cover a neighbouring country's box (`packages/app/src/game/map/markers.css`).
   [27 Dec 2026, playtest number 5]
-- Redeem while signed out must open a sign-in page that says why, and keep the typed code
-  (`packages/app/src/purchases/PurchaseControls.tsx`). [27 Dec 2026, playtest number 6]
 - Placing from the List must keep the scroll position and the keyboard's country (`packages/app/src/game/MapView.tsx`).
   [27 Dec 2026, playtest number 7]
 - The List's end must leave room for the lasting chips on a wide screen (`packages/app/src/game/gameScreen.css`).
   [27 Dec 2026, playtest number 8]
 - Every game must warn, before a side's last card of a turn, that Credibility is still owed and what falling short costs
   (`packages/app/src/game/regions.tsx`). [27 Dec 2026, playtest number 9]
-- Sign-in must say why an account is needed and what the address is used for (`packages/app/src/online/SignInView.tsx`).
-  [27 Dec 2026, playtest number 12]
-- "Get the Full Game" while signed out must open a sign-in page about buying, then go on to the payment page
-  (`packages/app/src/App.tsx`). [27 Dec 2026, playtest number 13]
 - The region bar and the era scoring must say "controls no country", not "not present"
   (`packages/app/src/game/map/RegionLabel.tsx`, `scoringWalk.ts`). [27 Dec 2026, playtest pictures S1]
 - The Escalation track must light as many squares as its number (`packages/app/src/game/tracks.tsx`).

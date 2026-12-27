@@ -9,6 +9,14 @@ import { SCREEN_THEME } from "../game/themes/eraTheme.ts";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 
+/** Why Play online asks for a sign-in; another screen gives its own `note`. */
+export const PLAY_ONLINE_NOTE =
+  "Online games need an account, so that each game knows its two players and you can go on with yours later.";
+/** What the address is for, above every email field (playtest, 27 Dec 2026). It has a second use, the mail about a waiting
+ *  turn (the server's sweep-turn-alerts), so this never says "only for signing in". */
+export const ADDRESS_USE =
+  "We email you a six-digit code to sign in; there is no password. We also use the address to tell you when an online game has been waiting for your move.";
+
 export const NOT_SET_UP = "Online play is not set up in this build.";
 
 /** One plain message per refusal. */
@@ -44,6 +52,7 @@ function EmailStep({ snapshot, actions }: Readonly<{ snapshot: SignInSnapshot; a
   const off = actions === null || snapshot.busy;
   return (
     <form onSubmit={onSubmitted("email", (email) => void actions?.sendCode(email))}>
+      <p>{ADDRESS_USE}</p>
       <label>
         Email address <input type="email" name="email" autoComplete="email" style={TAP} disabled={snapshot.busy} />
       </label>
@@ -112,25 +121,29 @@ function Step({ snapshot, actions }: Readonly<{ snapshot: SignInSnapshot; action
 
 /**
  * The online screen for one snapshot. `actions` is null when this build has no online play set up. Another screen
- * that needs a sign-in (the home menu's Replays) gives its own `title` and a `note` on why to sign in.
+ * that needs a sign-in (the home menu's Replays, buying) gives its own `title` and a `note` on why to sign in.
  */
 export function SignInView({
   snapshot,
   actions,
   onBack,
   title = "Play online",
-  note,
+  note = PLAY_ONLINE_NOTE,
+  alert,
 }: Readonly<{
   snapshot: SignInSnapshot;
   actions: SignInActions | null;
   onBack: () => void;
   title?: string | undefined;
   note?: string | undefined;
+  /** What went wrong before this screen, such as a sign-in the server no longer takes. */
+  alert?: string | undefined;
 }>) {
   return (
     <main className="screen" data-theme={SCREEN_THEME}>
       <h1>{title}</h1>
-      {note !== undefined && <p>{note}</p>}
+      {alert !== undefined && <p role="alert">{alert}</p>}
+      {snapshot.kind !== "signedIn" && <p>{note}</p>}
       <Step snapshot={snapshot} actions={actions} />
       <button type="button" style={TAP} onClick={onBack}>
         Back
