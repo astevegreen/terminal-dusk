@@ -1,199 +1,29 @@
 // Playing against the AI: a side picker, then the game screen for the human's side, at the difficulty chosen on the
 // home panel (#769). The AI runs in a Web Worker (createWorkerAi) unless a test passes another opponent. Seeds and
 // the clock come from appRoot.tsx.
-import type { CardId, Ruleset, Side } from "@terminal-dusk/engine";
-import type { Unavailable } from "@terminal-dusk/host";
+import type { Side } from "@terminal-dusk/engine";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { FocusingGameScreen } from "../game/decisionFocus.tsx";
-import { HomeItem } from "../game/homeItem.tsx";
-import { GamePage } from "../game/GamePage.tsx";
-import { ReplayScreen } from "../replay/ReplayScreen.tsx";
-import type { ReplayRecording } from "../replay/recording.ts";
-import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import { pointsOf } from "../displayText.ts";
-import type { CardPoints, CardRules } from "../displayText.ts";
-import { cardAffiliation as fixtureAffiliation, cardName, cardQuestion, fixtureRuleset } from "../testMode/fixture.ts";
 import { FullGameOffer } from "../tutorial/FullGameOffer.tsx";
 import type { AiTier, MakeAi } from "./aiOpponent.ts";
-import { DEFAULT_TIER, difficultyText } from "./difficulty.tsx";
+import { DEFAULT_TIER } from "./difficulty.tsx";
 import type { KeyValueStore } from "../platform/storage.ts";
-import type { SavedAiGame, SavedGameKey } from "./savedGame.ts";
+import type { SavedAiGame } from "./savedGame.ts";
 import { vsAiOptions } from "./sessionOptions.ts";
 import { exposeForPlaytest } from "./playtestProbe.ts";
 import { createVsAiSession } from "./session.ts";
-import type { VsAiOptions } from "./session.ts";
-import type { VsAiSession, VsAiSnapshot } from "./session.ts";
-import { REMOVE_SAVED, SAVED_GAME_STUCK, SAVE_REFUSED, aiRefusalLine, startFailureLine } from "../refusalText.ts";
-import { themeOfPage } from "../game/themes/eraTheme.ts";
+import type { VsAiSession } from "./session.ts";
 import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 import { StartingGame } from "./startingGame.tsx";
-import { PRACTICE_NOTE, SidePicker } from "./sidePicker.tsx";
+import { SidePage } from "./sidePage.tsx";
+import type { Continuing } from "./sidePage.tsx";
+import { VsAiView } from "./VsAiView.tsx";
+import type { VsAiGame } from "./VsAiView.tsx";
 
 export { PRACTICE_NOTE, SidePicker } from "./sidePicker.tsx";
-
-const TAP = { minHeight: 44, minWidth: 44 } as const;
-const fixturePoints = pointsOf(fixtureRuleset);
-
-/** A game to play against the AI: its rules, how it starts, how its cards are named and the note shown above it. */
-export type VsAiGame = {
-  ruleset: Ruleset;
-  makeMatch: NonNullable<VsAiOptions["makeMatch"]>;
-  cardName: (id: CardId) => string;
-  /** A card's yes/no question, shown in its prompt (undefined: the plain "yes or no?" text). */
-  cardQuestion: CardQuestion;
-  /** Whose each card is, so a prompt offers only the plays the card allows. */
-  cardAffiliation: CardAffiliation;
-  /** A card's rules text, shown under its name in the hand; left out, the hand shows names only. */
-  cardRules?: CardRules | undefined;
-  note: string;
-  /** A free player's game: its end shows the Full Game offer (#668, #686). App sets it, never for an owner. */
-  offerFullGame?: boolean | undefined;
-  /** Which of the home menu's games this is: set, an unfinished game is kept on the device for Continue game. The
-   *  tutorial and Test mode's games have none, so they are never saved. */
-  saveKey?: SavedGameKey | undefined;
-};
-
-/** The game against the AI, drawn from a snapshot. */
-export function VsAiView({
-  snapshot,
-  session,
-  onNewGame,
-  note = PRACTICE_NOTE,
-  label = cardName,
-  question = cardQuestion,
-  affiliation = fixtureAffiliation,
-  rules,
-  points = fixturePoints,
-  unavailable,
-  coach,
-  offer,
-  onHome,
-  confirmHome,
-}: Readonly<{
-  snapshot: VsAiSnapshot;
-  session: VsAiSession;
-  onNewGame: () => void;
-  /** Home on the game over panel: the home menu (#779); left out, the panel has no Home button. */
-  onHome?: (() => void) | undefined;
-  /** The menu's Home item asks "Are you sure?" first: the tutorial, whose game is not kept (#1186). */
-  confirmHome?: boolean | undefined;
-  /** Shown in the game over panel: a free game's Full Game offer (#668, #779). */
-  offer?: ReactNode;
-  note?: string | undefined;
-  label?: ((id: CardId) => string) | undefined;
-  question?: CardQuestion | undefined;
-  affiliation?: CardAffiliation | undefined;
-  /** A card's rules text for the hand; left out, as for the developer fixture, the hand shows names only. */
-  rules?: CardRules | undefined;
-  /** A card's points for its chip in the hand strip; the developer fixture's when left out. */
-  points?: CardPoints | undefined;
-  /** Why the tutorial's coach refuses an answer (#641, #916); left out, the coach refuses none. */
-  unavailable?: Unavailable | undefined;
-  /** The tutorial's coaching, drawn over the game (#642); left out in every other game. */
-  coach?: ReactNode;
-}>) {
-  const [watching, setWatching] = useState<ReplayRecording | null>(null);
-  const { frame } = snapshot;
-  if (watching)
-    return (
-      <ReplayScreen
-        recording={watching}
-        label={label}
-        question={question}
-        affiliation={affiliation}
-        rules={rules}
-        onClose={() => setWatching(null)}
-      />
-    );
-  // The session is made, but its first frame has not come yet (a slow device): the keyboard keeps its place, as before
-  // the session was made, and nothing says the start failed. A failed start always gives its reason (session.ts).
-  if (!frame && snapshot.refusal === null && snapshot.aiRefusal === null) return <StartingGame />;
-  const aiRefused = snapshot.aiRefusal ? <p role="alert">{aiRefusalLine(snapshot.aiRefusal)}</p> : null;
-  const saveNote = snapshot.saveRefused ? <p role="alert">{SAVE_REFUSED}</p> : null;
-  const over = frame?.view.public.status.kind === "over";
-  // Watch replay once the game can be watched, and New game once it is over or when it never started.
-  const actions = (
-    <>
-      {snapshot.replayReady && (
-        <button type="button" style={TAP} onClick={() => setWatching(session.replay())}>
-          Watch replay
-        </button>
-      )}
-      {frame && onHome && <HomeItem onHome={onHome} confirm={confirmHome} />}
-      {(!frame || over) && (
-        <button type="button" style={TAP} onClick={onNewGame}>
-          New game
-        </button>
-      )}
-    </>
-  );
-  // In a game the note, Watch replay and New game wait in the status strip's menu, and the AI's refusal shows in the
-  // thin banner, so the map gets the whole screen (L5, #485; #770).
-  return (
-    <GamePage theme={themeOfPage(frame, snapshot.era)}>
-      {frame ? (
-        <FocusingGameScreen
-          frame={frame}
-          recent={snapshot.recent}
-          log={snapshot.log}
-          seenHands={snapshot.seenHands}
-          era={snapshot.era}
-          label={label}
-          question={question}
-          affiliation={affiliation}
-          rules={rules}
-          points={points}
-          onAnswer={(value) => void session.answer(value)}
-          unavailable={unavailable}
-          refusal={snapshot.refusal}
-          menu={
-            <>
-              <p>{note}</p>
-              {actions}
-            </>
-          }
-          alert={
-            <>
-              {aiRefused}
-              {saveNote}
-            </>
-          }
-          detailsNote={difficultyText(snapshot.tier)}
-          // The tutorial ends on the same Game over panel (#1084); its coach explains the lead cards, so it has no
-          // Lead cards panel over the coach.
-          endPanels={{
-            onReplay: snapshot.replayReady ? () => setWatching(session.replay()) : undefined,
-            onNewGame,
-            onHome,
-            offer,
-            withoutOpeningPanel: coach !== undefined,
-          }}
-        />
-      ) : (
-        <>
-          <p>{note}</p>
-          {aiRefused}
-          <p role="alert">{snapshot.saveStuck ? SAVED_GAME_STUCK : startFailureLine(snapshot.refusal)}</p>
-          {actions}
-          {snapshot.saveStuck && (
-            <button
-              type="button"
-              style={TAP}
-              onClick={() => {
-                session.removeSave();
-                onNewGame();
-              }}
-            >
-              {REMOVE_SAVED}
-            </button>
-          )}
-        </>
-      )}
-      {frame && coach}
-    </GamePage>
-  );
-}
+export { REPLAY_NOT_KEPT, VsAiView } from "./VsAiView.tsx";
+export type { VsAiGame } from "./VsAiView.tsx";
 
 /**
  * Starts a session, shows it, and returns the clean-up that stops it (and so the AI) when the screen goes.
@@ -287,6 +117,8 @@ export type VsAiScreenProps = {
   confirmHome?: boolean;
   /** Where an unfinished game is kept (Platform.storage) when the game has a `saveKey`; left out, nothing is kept. */
   store?: KeyValueStore;
+  /** Opens the device's saved game from the side picker, for the games this player is given (Continue game). */
+  continuing?: Continuing;
   /** A saved game to open where it stands, in place of the side picker (Continue game). `game` must be its game. */
   resume?: SavedAiGame;
 };
@@ -306,6 +138,7 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
     onHome,
     confirmHome,
     store,
+    continuing,
   } = props;
   // The saved game opens first; New game afterwards goes to the side picker as ever.
   const [resume, setResume] = useState(props.resume);
@@ -327,7 +160,17 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
   );
   if (!chosen) {
     const pickSide = (next: Side): void => setChosen({ side: next, game, tier });
-    return <SidePicker onPick={pickSide} note={game?.note} notice={notice} onBack={onBack} />;
+    return (
+      <SidePage
+        onPick={pickSide}
+        note={game?.note}
+        notice={notice}
+        onBack={onBack}
+        store={game?.saveKey ? store : undefined}
+        rules={game?.ruleset.id}
+        continuing={continuing}
+      />
+    );
   }
   // The offer is for a free player's game, and goes as soon as the player is an owner.
   const shown = played && { ...played, offerFullGame: played.offerFullGame && game?.offerFullGame };

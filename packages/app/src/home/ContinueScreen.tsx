@@ -7,17 +7,13 @@ import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import type { SignIn, SignInSnapshot } from "../online/signIn.ts";
 import type { KeyValueStore } from "../platform/storage.ts";
 import { OTHER_RULES, clearAiGame, readAiGame } from "../vsAi/savedGame.ts";
-import type { SavedAiGame, SavedGameKey } from "../vsAi/savedGame.ts";
+import { SAVED_GAME_NAME } from "../vsAi/savedGameText.ts";
+import type { SavedAiGame } from "../vsAi/savedGame.ts";
 import type { VsAiGame } from "../vsAi/VsAiScreen.tsx";
 import { ContinueView } from "./ContinueView.tsx";
 import type { ContinueAi, ContinueOnline } from "./ContinueView.tsx";
 
-/** How the screen names a saved game against the AI, by the game it is. */
-export const SAVED_GAME_NAME: Record<SavedGameKey, string> = {
-  mapGame: "The base game",
-  freeMapGame: "The free game",
-  futureGame: "The 1991 to 2027 game",
-};
+export { SAVED_GAME_NAME };
 
 /** The screens' games against the AI for this player, by the home entry that opens each (App's playerGames). */
 export type PlayerAiGames<K extends string> = Readonly<Record<K, VsAiGame | undefined>>;

@@ -5,7 +5,9 @@ import type { ReactNode } from "react";
 import { onlineRoute, testModeRoute, tutorialRoute } from "./appRoutes.tsx";
 import type { TestScreen } from "./appRoutes.tsx";
 import { CodexScreen, ReplaysScreen, SettingsScreen, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
-import { ContinueScreen } from "./home/ContinueScreen.tsx";
+import { FULL_GAME_NAMES, playerGames } from "./playerGames.ts";
+import type { AiEntry } from "./playerGames.ts";
+import { ContinueScreen, entryOfSave } from "./home/ContinueScreen.tsx";
 import { FullGameOfferScreen } from "./home/FullGameOfferScreen.tsx";
 import { Home, isFullGameEntry } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
@@ -108,7 +110,12 @@ export function App({
   const [offerFor, setOfferFor] = useState<"vsAi" | "vsAiFuture">("vsAi");
   // What Continue game opened: an online game's match id, or a saved game against the AI on its entry's screen.
   const [openMatch, setOpenMatch] = useState<string | null>(null);
-  const [resumed, setResumed] = useState<{ saved: SavedAiGame; entry: AiEntry } | null>(null);
+  // `times` counts the openings, so a game continued from another continued game's screen opens a screen of its own.
+  const [resumed, setResumed] = useState<{ saved: SavedAiGame; entry: AiEntry; times: number } | null>(null);
+  const continueAi = (saved: SavedAiGame, entry: AiEntry): void => {
+    setResumed((was) => ({ saved, entry, times: (was?.times ?? 0) + 1 }));
+    setScreen(entry);
+  };
   const goHome = (): void => {
     setOpenMatch(null);
     setResumed(null);
@@ -128,6 +135,18 @@ export function App({
   const aiGames = useMemo(
     () => playerGames({ game, mapGame, freeGame, futureGame, freeMapGame }, owns),
     [game, mapGame, freeGame, futureGame, freeMapGame, owns],
+  );
+  // The side picker's way to the saved game, for a game this player is given.
+  const continuing = useMemo(
+    () => ({
+      canOpen: (saved: SavedAiGame) => entryOfSave(saved, aiGames) !== null,
+      known: ownershipKnown && !checking,
+      open: (saved: SavedAiGame) => {
+        const entry = entryOfSave(saved, aiGames);
+        if (entry !== null) continueAi(saved, entry);
+      },
+    }),
+    [aiGames, ownershipKnown, checking],
   );
   // The purchase controls on any screen below; a signed-out player is taken to the online screen to sign in.
   const desk = useMemo(
@@ -162,10 +181,7 @@ export function App({
         setOpenMatch(matchId);
         setScreen("online");
       }}
-      onContinueAi={(saved, entry) => {
-        setResumed({ saved, entry });
-        setScreen(entry);
-      }}
+      onContinueAi={continueAi}
       onBack={goHome}
     />
   );
@@ -174,7 +190,7 @@ export function App({
     const resume = resumed?.entry === entry ? resumed.saved : undefined;
     return (
       <VsAiScreen
-        key={resume ? "continue" : entry}
+        key={resume ? `continue ${resumed?.times}` : entry}
         clock={clock}
         newSeed={newSeed}
         newAiSeed={newAiSeed}
@@ -188,6 +204,7 @@ export function App({
         }
         {...(store ? { store } : {})}
         {...(resume ? { resume } : {})}
+        continuing={continuing}
         onBack={goHome}
         onHome={goHome}
       />
@@ -285,56 +302,5 @@ export function App({
   );
 }
 
-/** The home entries that open a game against the AI. */
-type AiEntry = "vsAi" | "vsAiFree" | "vsAiFuture";
-
-/** The games the app is given, any of them possibly left out. */
-type GivenGames = Readonly<{
-  game?: VsAiGame | undefined;
-  mapGame?: VsAiGame | undefined;
-  freeGame?: VsAiGame | undefined;
-  futureGame?: VsAiGame | undefined;
-  freeMapGame?: VsAiGame | undefined;
-}>;
-
-/**
- * The game each screen against the AI plays for this player (#686). An owner of the Full Game gets each screen's own
- * game and no offer; the free game's screen is still the Era 1 game. A free player gets that Era 1 game, on the
- * six-region map, on every screen a saved or online game opens (the home menu opens the offer instead, #1103), and each ends with the Full Game offer; on a Full Game screen its side picker's note
- * says which game that screen is for and that this is the free one (#913).
- */
-export function playerGames(given: GivenGames, owns: boolean) {
-  const games = vsAiGames(given);
-  if (owns) return { ...games, vsAiFree: games.vsAiFree && { ...games.vsAiFree, offerFullGame: false } };
-  const free = games.vsAiFree;
-  return {
-    vsAi: inPlaceOf(FULL_GAME_NAMES.vsAi, free),
-    vsAiFree: free,
-    vsAiFuture: inPlaceOf(FULL_GAME_NAMES.vsAiFuture, free),
-  };
-}
-
-/** What a free player is told each Full Game screen is for, before its note says what they play instead (#913). */
-export const FULL_GAME_NAMES = { vsAi: "The base game, all three eras,", vsAiFuture: "The 1991 to 2027 game" } as const;
-
-/** The free game, played on a Full Game screen: its note first says the screen's own game is the Full Game's. */
-function inPlaceOf(name: string, free: VsAiGame | undefined): VsAiGame | undefined {
-  if (!free) return free;
-  const note = `${name} is part of the Full Game. This is ${free.note.charAt(0).toLowerCase()}${free.note.slice(1)}`;
-  return { ...free, note };
-}
-
-/**
- * The game each screen has, on the six-region map where the app gives one (#767): its own, or `game` when it has none.
- * The free game's screen ends with the Full Game offer (#668); playerGames decides who plays which.
- */
-export function vsAiGames({ game, mapGame, freeGame, futureGame, freeMapGame }: GivenGames) {
-  const free = freeMapGame ?? freeGame ?? game;
-  return {
-    vsAi: mapGame ?? game,
-    vsAiFree: free && { ...free, offerFullGame: true },
-    vsAiFuture: futureGame ?? game,
-  };
-}
-
+export { FULL_GAME_NAMES, playerGames, vsAiGames } from "./playerGames.ts";
 export { onlineRoute, tutorialRoute } from "./appRoutes.tsx";

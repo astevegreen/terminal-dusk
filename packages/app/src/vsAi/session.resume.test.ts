@@ -71,11 +71,37 @@ describe("saving the game as it is played", () => {
     session.stop();
   });
 
-  it("clears the save once the game is over", async () => {
+  it("keeps the finished game until its result has been shown, then clears it", async () => {
     const { session, saves } = start();
     await play(session, 500);
     expect(session.getSnapshot().frame?.view.public.status.kind).toBe("over");
+    expect(lastSave(saves)?.length).toBeGreaterThan(0);
+    session.resultShown();
     expect(lastSave(saves)).toBeNull();
+    const calls = saves.length;
+    session.resultShown();
+    expect(saves).toHaveLength(calls);
+    session.stop();
+  });
+
+  it("opens a finished game again on its result, and keeps it until that is shown (playtest, 27 Dec 2026)", async () => {
+    const first = start();
+    await play(first.session, 500);
+    const again = start(lastSave(first.saves)!);
+    await flush();
+    const { frame, replayReady } = again.session.getSnapshot();
+    expect(frame?.view.public.status).toEqual(first.session.getSnapshot().frame?.view.public.status);
+    expect(replayReady).toBe(true);
+    expect(again.saves).not.toContain(null);
+    again.session.resultShown();
+    expect(lastSave(again.saves)).toBeNull();
+  });
+
+  it("does not clear the save of a game still being played", async () => {
+    const { session, saves } = start();
+    await play(session, 2);
+    session.resultShown();
+    expect(saves).not.toContain(null);
     session.stop();
   });
 });

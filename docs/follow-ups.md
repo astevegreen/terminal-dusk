@@ -220,8 +220,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   must lie on top (`packages/app/src/game/map/markers.css`). [27 Dec 2026, playtest number 1]
 - In the tutorial's turn 1, LIO must not lose the Credibility step when the coach allowed only placing on every spend
   (`packages/engine/src/credibilityTurn.ts`, `packages/app/src/tutorial/`). [27 Dec 2026, playtest number 2]
-- A finished game against the AI must stay saved until its result has been shown (`packages/app/src/vsAi/session.ts`).
-  [27 Dec 2026, playtest number 3]
 - The glow and the yellow last-move mark must not cover a neighbouring country's box (`packages/app/src/game/map/markers.css`).
   [27 Dec 2026, playtest number 5]
 - Redeem while signed out must open a sign-in page that says why, and keep the typed code
@@ -232,10 +230,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   [27 Dec 2026, playtest number 8]
 - Every game must warn, before a side's last card of a turn, that Credibility is still owed and what falling short costs
   (`packages/app/src/game/regions.tsx`). [27 Dec 2026, playtest number 9]
-- The Game over box of a game against the AI must say that the replay is gone once it is left
-  (`packages/app/src/game/endPanels.tsx`). [27 Dec 2026, playtest number 10]
-- The side choice page must offer the saved game and ask before a new one replaces it
-  (`packages/app/src/vsAi/sidePicker.tsx`). [27 Dec 2026, playtest number 11]
 - Sign-in must say why an account is needed and what the address is used for (`packages/app/src/online/SignInView.tsx`).
   [27 Dec 2026, playtest number 12]
 - "Get the Full Game" while signed out must open a sign-in page about buying, then go on to the payment page
