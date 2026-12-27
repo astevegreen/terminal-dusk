@@ -151,10 +151,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `packages/app/src/online/OnlineScreen.props.test.tsx` checks only the props `OnlineScreen` hands to its flow; nothing
   renders the whole path down to `PlaySetup` inside `SetUpFlow`, which needs a signed-in game rig. [18 Dec 2026, #1219]
-- After a payment the home screen says only "Looking for your new purchase…" while the Full Game is still locked and still
+- After a payment the home screen says only "Looking for your new purchase…" while the Full Game is still
   for sale: say that the payment went through and nothing need be paid again (`packages/app/src/purchases/purchaseText.ts`,
   `ARRIVAL`). [23 Dec 2026, playtest round 5]
-- A gift code refused with `alreadyOwned` leaves the menu locked: `redeemCode` (`packages/app/src/platform/webPurchases.ts`)
+- A gift code refused with `alreadyOwned` leaves the menu offering the Full Game: `redeemCode` (`packages/app/src/platform/webPurchases.ts`)
   throws before it reads again what the player owns, where the checkout reads it. [23 Dec 2026, playtest round 5]
 - While Era 1's scoring walks, the top bar already says "Era 2: The Shock" when the scoring came with a move still playing
   (seen at turn 3 of 10; `ScoringWalk.tsx`, `ScoringHold`: the `era` prop is probably not held back as the frame is).
@@ -209,10 +209,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   [24 Dec 2026, #1292; 25 Dec 2026, #1301]
 - `packages/app/src/eventPresentation.ts` is at 350 lines, the limit; split it before the next event kind.
   [24 Dec 2026, #1292]
-- Playtest number 4, waits for the owner: the Full Game offer and the game over screen should name both games the Full
-  Game holds. Now the button says "1991 to 2027" and the text "plays on to 2025" (`OFFER_TEXT`,
-  `packages/app/src/tutorial/FullGameOffer.tsx`). Not to be built until the owner has decided what is free and what the
-  purchase unlocks. [27 Dec 2026, playtest number 4]
 - On the tutorial's turn 1 the Credibility warning (`packages/app/src/game/credibilityWarning.ts`) can say a step will be
   lost though the coach left no intervention open, which costs nothing (`leftNoIntervention`,
   `packages/app/src/tutorial/tutorialMatch.ts`). That function also looks at every card, not the one played, when a card
@@ -244,9 +240,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   region the era cap fully swallowed (a move only when the worth comes back to the cap, with no scoringCapped event);
   telling them apart needs the region walk's running worth against the cap. Rare. [18 Dec 2026, reviewer on #1232]
 
-- Re-run the free game's side balance after the Medium AI changes (W3, W6): at `da4a4844` LIO won 21.5% Medium v
+- Re-run the short game's side balance (The Thaw, Era 1) after the Medium AI changes (W3, W6): at `da4a4844` LIO won 21.5% Medium v
   Medium and 25.7% Easy v Easy over 1,000 games each (`docs/proposals/intervention-review.md`, "Side balance"), and
-  no balance run has measured the free game before. **Deferred: long run** (owner, 15 Dec 2026). [12 Dec 2026, #1105 runs]
+  no balance run had measured that game before. **Deferred: long run** (owner, 15 Dec 2026). [12 Dec 2026, #1105 runs]
 - The type check runs on TypeScript 7.0.2 as `typescript7` (`tools/tsc7.mjs`, #1217); 7.1.2 is out but younger
   than the 7-day `minimumReleaseAge`: from 24 Dec 2026, move the `typescript7` catalog entry in `pnpm-workspace.yaml`
   to 7.1.x by hand (Dependabot skips `npm:` aliases, `tools/gates/dependabot.test.mjs`). Lint and

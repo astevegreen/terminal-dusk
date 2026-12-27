@@ -29,14 +29,14 @@ test.beforeEach(() => {
   test.skip(!desktop(), "the playtest harness plays at the desktop size only");
 });
 
-test("the harness opens the free game and reads its turn and decision, with a plant on the page", async () => {
+test("the harness opens the short game and reads its turn and decision, with a plant on the page", async () => {
   test.setTimeout(120_000);
   const pending: Pending = { dialogs: [], pageErrors: [], blocked: [] };
   const { browser, page } = await openGame({ gameUrl: app!.url, pending, seed: 668, tier: "easy", plant: "hide-turn" });
   try {
     expect(await readTruth(page)).toMatchObject({ inGame: false, screen: "home" });
     await expect(page.getByRole("radio", { name: "Easy" })).toBeChecked();
-    await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
+    await page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)" }).click();
     await page.getByRole("button", { name: "Play as LIO" }).click();
     await expect.poll(async () => (await readTruth(page)).decisionId ?? null).not.toBeNull();
     const truth = await readTruth(page);
@@ -55,7 +55,7 @@ test("moves play at Normal speed, and the harness waits for them and pictures wh
   const pending: Pending = { dialogs: [], pageErrors: [], blocked: [] };
   const { browser, page } = await openGame({ gameUrl: app!.url, pending, seed: 668, tier: "easy" });
   try {
-    await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
+    await page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)" }).click();
     await page.getByRole("button", { name: "Play as LIO" }).click();
     await expect(questionOf(page)).toBeVisible();
     // The two secret bids are shown together, held long enough to read.

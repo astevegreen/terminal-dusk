@@ -60,8 +60,8 @@ export async function gentleAi(page: Page): Promise<void> {
 }
 
 /**
- * The app as a signed-in owner of the Full Game sees it (e2e/owner/): a free player's games against the AI stop after
- * Era 1 (#686), so a test of a full game opens this page.
+ * The app as a signed-in owner of the Full Game sees it (e2e/owner/). Every game against the AI is the same for
+ * a player who owns nothing (owner, 27 Dec 2026).
  */
 export const OWNER_PAGE = "/e2e/owner/index.html";
 
@@ -78,8 +78,7 @@ const OWNER_NOTES = {
 } as const;
 
 /**
- * Opens an owner's side picker for the game behind `button`, and waits until it shows the full game: until the app
- * has read what the player owns, the same button leads to the free game. With a `tier`, that difficulty is chosen on
+ * Opens an owner's side picker for the game behind `button`. With a `tier`, that difficulty is chosen on
  * the home panel first (#769).
  */
 export async function openOwnerGame(

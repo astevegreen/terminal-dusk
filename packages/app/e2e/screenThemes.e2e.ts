@@ -1,14 +1,13 @@
 // The screens outside a game and the page around one wear an era theme (#784), at both configured sizes (844x390 and
 // 1280x800). Every row of screenList.ts: its root carries data-theme, set by the app (the test sets none), and the
 // theme's look reaches it: its backing, its text colour and font, and a button's backing, border and text. The page
-// around a game follows the game's era (the coach and the Full Game offer in each era). Stylesheets are empty in Vitest,
+// around a game follows the game's era (the coach in each era). Stylesheets are empty in Vitest,
 // so only a browser sees any of this. Screenshots go to SHOTS_DIR when it is set.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { answerOnce, decisionOrGameOver, questionOf, walkToGameOverPanel } from "./answer.ts";
 import { valueOf, themeSettings } from "./contrastList.ts";
 import { parseColour } from "./cssReader.ts";
-import { fixRandom } from "./start.ts";
+import { openOffer } from "./fullGameOffer.ts";
 import { ALL_ROWS } from "./screenList.ts";
 
 type Theme = "terminal" | "newsDesk" | "dashboard";
@@ -81,7 +80,7 @@ for (const [era, theme] of [
   ["era-2", "newsDesk"],
   ["era-3", "dashboard"],
 ] as const)
-  test(`the coach and the Full Game offer wear the game's theme in ${era}`, async ({ page }) => {
+  test(`the coach wears the game's theme in ${era}`, async ({ page }) => {
     await page.goto(`/e2e/screens/index.html?view=around&era=${era}`);
     const root = page.locator("main.game-page");
     expect(await root.getAttribute("data-theme")).toBe(theme);
@@ -90,12 +89,7 @@ for (const [era, theme] of [
     await expectColour(coach, "border-top-color", colourSetting(theme, "--game-edge"), "the coach's frame");
     await expectLettering(coach, theme, "the coach");
     await expectButton(coach.getByRole("button", { name: "OK" }), theme, "the coach's OK");
-    const offer = page.getByRole("region", { name: "The Full Game" });
-    await expectLettering(offer, theme, "the offer");
-    const buy = offer.getByRole("button", { name: "Get the Full Game" });
-    await expectColour(buy, "background-color", colourSetting(theme, "--game-button-bg"), "the offer's button backing");
-    await expectColour(buy, "color", colourSetting(theme, "--game-disabled-fg"), "the offer's disabled button text");
-    await shoot(page, `coach-and-offer-${era}`);
+    await shoot(page, `coach-${era}`);
   });
 
 test("the tutorial's own coach wears the terminal theme", async ({ page }) => {
@@ -110,35 +104,16 @@ test("the tutorial's own coach wears the terminal theme", async ({ page }) => {
   await shoot(page, "tutorial-coach");
 });
 
-test("the Full Game offer at the end of the free game wears the game's theme", async ({ page }) => {
-  test.setTimeout(240_000);
-  await fixRandom(page, 668);
-  await page.goto("/");
-  await page.getByRole("radio", { name: "Easy" }).check();
-  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
-  await page.getByRole("button", { name: "Play as LIO" }).click();
-  await expect(questionOf(page)).toBeVisible();
-  const gameOver = page.getByTestId("status-bar").getByText(/^Game over: /);
-  for (let step = 0; step < 300 && !(await gameOver.isVisible()); step++) {
-    await decisionOrGameOver(page);
-    if (await gameOver.isVisible()) break;
-    await answerOnce(page);
-  }
-  await walkToGameOverPanel(page);
-  const offer = page.getByRole("dialog", { name: "Game over" }).getByRole("region", { name: "The Full Game" });
-  await expect(offer).toBeVisible();
+test("the home menu's Full Game offer wears the menu's theme, its buy button readable when it can't be tapped", async ({
+  page,
+}) => {
+  const offer = await openOffer(page);
   await expectLettering(offer, "terminal", "the offer");
-  // Readable whether or not it can be tapped (#912): the era's panel under the offer and its button colours, which
-  // the contrast list (#783) checks at 4.5:1, not the browser's grey.
-  await expectColour(offer, "background-color", colourSetting("terminal", "--game-panel-bg"), "the offer's backing");
+  // The era's button colours (#912), which the contrast list (#783) checks at 4.5:1, not the browser's grey.
   const buy = offer.getByRole("button", { name: "Get the Full Game" });
+  await expect(buy).toBeDisabled();
   await expectColour(buy, "background-color", colourSetting("terminal", "--game-button-bg"), "the buy button backing");
   await expectColour(buy, "border-top-color", colourSetting("terminal", "--game-edge"), "the buy button border");
   await expectColour(buy, "color", colourSetting("terminal", "--game-disabled-fg"), "the disabled buy button text");
-  await expectButton(
-    page.getByRole("dialog", { name: "Game over" }).getByRole("button", { name: "New game" }),
-    "terminal",
-    "the panel's New game",
-  );
-  await shoot(page, "full-game-offer");
+  await shoot(page, "full-game-offer-buy");
 });

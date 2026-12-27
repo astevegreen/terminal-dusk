@@ -45,7 +45,7 @@ test("the app arrives with its policy, and a game against the AI plays with noth
   expect(headers["x-content-type-options"]).toBe("nosniff");
 
   await page.getByRole("radio", { name: "Easy" }).check();
-  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
+  await page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
   // A few answers, so the AI's worker answers too.

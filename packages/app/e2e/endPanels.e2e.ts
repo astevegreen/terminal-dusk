@@ -1,6 +1,6 @@
 // The opening-picks and game-over panels over the map (#779), in a browser at each project's size (844x390 first):
 // each fits on the screen with no scroll, every button is at least 44 px tall, the keyboard reaches the buttons in
-// order, and See the replay, New game and Home each open their screen. The free game against the Easy AI is played
+// order, and See the replay, New game and Home each open their screen. The short game against the Easy AI is played
 // out from the home screen; the unit tests (src/game/endPanels.dom.test.tsx) hold the content.
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
@@ -18,11 +18,11 @@ import { wheelToDeepest } from "./deepZoom.ts";
 import { mapForm } from "./mapTaps.ts";
 import { fixRandom } from "./start.ts";
 
-async function startFreeGame(page: Page): Promise<void> {
+async function startShortGame(page: Page): Promise<void> {
   await fixRandom(page, 779);
   await page.goto("/");
   await page.getByRole("radio", { name: "Easy" }).check();
-  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
+  await page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)" }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
 }
@@ -43,7 +43,7 @@ async function playToTheEnd(page: Page): Promise<void> {
 test("the lead cards panel appears once both picks are revealed, fits, and closes with Escape", async ({
   page,
 }, info) => {
-  await startFreeGame(page);
+  await startShortGame(page);
   const panel = page.getByRole("dialog", { name: "Lead cards" });
   await expect(panel).toHaveCount(0);
   for (let step = 0; step < 60 && !(await panel.isVisible()); step++) {
@@ -67,7 +67,7 @@ test("the lead cards panel appears once both picks are revealed, fits, and close
 
 test("the game over panel fits, and See the replay, New game and Home open their screens", async ({ page }, info) => {
   test.setTimeout(180_000);
-  await startFreeGame(page);
+  await startShortGame(page);
   await playToTheEnd(page);
   const panel = page.getByRole("dialog", { name: "Game over" });
   await expect(panel).toBeVisible();
@@ -77,11 +77,7 @@ test("the game over panel fits, and See the replay, New game and Home open their
 
   // Keyboard order: See the replay, New game, Home.
   const names = await panel.getByRole("button").evaluateAll((all) => all.map((b) => b.textContent));
-  expect(names.filter((n) => n !== "Get the Full Game" && n !== "Restore purchase")).toEqual([
-    "See the replay",
-    "New game",
-    "Home",
-  ]);
+  expect(names).toEqual(["See the replay", "New game", "Home"]);
 
   await panel.getByRole("button", { name: "See the replay" }).click();
   await expect(panel).toHaveCount(0);
@@ -96,15 +92,15 @@ test("the game over panel fits, and See the replay, New game and Home open their
 
 test("Home on the game over panel returns to the home menu", async ({ page }) => {
   test.setTimeout(180_000);
-  await startFreeGame(page);
+  await startShortGame(page);
   await playToTheEnd(page);
   await page.getByRole("dialog", { name: "Game over" }).getByRole("button", { name: "Home" }).click();
-  await expect(page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)" })).toBeVisible();
 });
 
 test("the region header does not cover the game over panel's top when the map is zoomed in", async ({ page }) => {
   test.setTimeout(180_000);
-  await startFreeGame(page);
+  await startShortGame(page);
   await playToTheEnd(page);
   const panel = page.getByRole("dialog", { name: "Game over" });
   await expect(panel).toBeVisible();

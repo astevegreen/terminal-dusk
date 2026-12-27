@@ -1,8 +1,7 @@
 // The Codex (#1106), at 844x390 and 1280x800, from the home menu: every card of every era opens with nothing cut off
 // sideways, closed, with History open and with Full rules open; its controls are at least 44 px; the page itself never
 // scrolls; and the keyboard goes from the eras to the list to the card's History and Full rules. Era 2 also lists the
-// event that opens it, September 11, whose face shows its words and history at once. The home panel's player is free,
-// so the later eras carry the "Full Game" note. Each tab lists exactly the cards and era events the content folders
+// event that opens it, September 11, whose face shows its words and history at once. Each tab lists exactly the cards and era events the content folders
 // hold for it.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -114,7 +113,6 @@ test("every card can be read, with nothing cut off, and the screen itself never 
   await page.getByRole("radio", { name: ERAS[0]!, exact: true }).check();
   await shoot(page, testInfo, 1106, "codex-era1");
   await page.getByRole("radio", { name: ERAS[2]!, exact: true }).check();
-  await expect(page.locator(".codex-note")).toContainText("Full Game");
   await page.locator(".card-history > summary").click();
   await shoot(page, testInfo, 1106, "codex-era3");
 });

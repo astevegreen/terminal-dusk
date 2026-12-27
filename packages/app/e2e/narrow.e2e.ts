@@ -9,12 +9,12 @@ import { NO_MAP_PAGE } from "./start.ts";
 const box = (locator: Locator): Promise<DOMRect> => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
 
 /**
- * Opens a game against the AI on the page at `url` as LIO and waits for the first decision. A free player's "Play
- * against the AI" opens the Full Game offer (#1103), so on the free home page it is the free game's button.
+ * Opens a game against the AI on the page at `url` as LIO and waits for the first decision. On
+ * the home page it is the short game.
  */
 async function startAt(page: Page, url: string): Promise<void> {
   await page.goto(url);
-  const button = url === NO_MAP_PAGE ? "Play against the AI" : "Play the free game: The Thaw (Era 1)";
+  const button = url === NO_MAP_PAGE ? "Play against the AI" : "Play a short game: The Thaw (Era 1)";
   await page.getByRole("button", { name: button, exact: true }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();

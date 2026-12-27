@@ -8,37 +8,31 @@ import { questionOf } from "./answer.ts";
 import { expectNoPageScroll, shoot } from "./measure.ts";
 import { OWNER_PAGE } from "./start.ts";
 
-const FREE_NOTE = "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns";
-const FREE_BUTTON = "Play the free game: The Thaw (Era 1)";
+const SHORT_NOTE = "A short game: The Thaw (Era 1, 1991–2001) only, 3 turns";
+const SHORT_BUTTON = "Play a short game: The Thaw (Era 1)";
 
-/** Each home button against the AI, its short name, and how the owner's side picker's note starts. */
+/** Each home button against the AI, its short name, and how its side picker's note starts. */
 const GAMES = [
-  { button: "Play against the AI", name: "base", owner: /^First deck, the base game: 10 turns/ },
-  { button: "Play 1991 to 2027", name: "2025-2027", owner: /^The 1991 to 2027 game: 11 turns/ },
-  { button: FREE_BUTTON, name: "free", owner: FREE_NOTE },
+  { button: "Play against the AI", name: "base", note: /^First deck, the base game: 10 turns/ },
+  { button: "Play 1991 to 2027", name: "2025-2027", note: /^The 1991 to 2027 game: 11 turns/ },
+  { button: SHORT_BUTTON, name: "short", note: SHORT_NOTE },
 ] as const;
 
-/** Each player, and the tag their Full Game buttons carry: a free player's say "Full Game" (#913). */
+/** Each player: both have every game (owner, 27 Dec 2026). */
 const PLAYERS = [
-  { who: "an owner", name: "owner", url: OWNER_PAGE, tag: "" },
-  { who: "a free player", name: "free-player", url: "/", tag: " Full Game" },
+  { who: "an owner", name: "owner", url: OWNER_PAGE },
+  { who: "a free player", name: "free-player", url: "/" },
 ] as const;
-/** The button's name as `player` reads it; the free game's own button has no tag. */
-const named = (player: (typeof PLAYERS)[number], button: string): string =>
-  button === FREE_BUTTON ? button : `${button}${player.tag}`;
-
 for (const player of PLAYERS) {
   for (const game of GAMES) {
-    // A free player's two Full Game buttons open the Full Game offer (#1103, fullGameButtons.e2e.ts), not a game.
-    if (player.name !== "owner" && game.button !== FREE_BUTTON) continue;
     for (const tier of ["Easy", "Medium", "Hard"]) {
       test(`${player.who}: "${game.button}" against the ${tier} AI draws the six-region map`, async ({
         page,
       }, testInfo) => {
         await page.goto(player.url);
         await page.getByRole("radio", { name: tier }).check();
-        await page.getByRole("button", { name: named(player, game.button), exact: true }).click();
-        await expect(page.getByText(player.name === "owner" ? game.owner : FREE_NOTE)).toBeVisible();
+        await page.getByRole("button", { name: game.button, exact: true }).click();
+        await expect(page.getByText(game.note)).toBeVisible();
         await expect(page.getByText(CHECKING)).toHaveCount(0);
         await page.getByRole("button", { name: "Play as LIO" }).click();
         await expect(questionOf(page)).toBeVisible();
@@ -61,7 +55,7 @@ for (const player of PLAYERS) {
     page,
   }, testInfo) => {
     await page.goto(player.url);
-    const button = page.getByRole("button", { name: named(player, "Play against the AI"), exact: true });
+    const button = page.getByRole("button", { name: "Play against the AI", exact: true });
     await expect(button).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Play the six-region map" })).toHaveCount(0);
     const size = (await button.boundingBox())!;

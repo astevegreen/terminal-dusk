@@ -1,67 +1,56 @@
-// For a free player, the home buttons that belong to the Full Game carry a "Full Game" tag, are drawn locked, and open
-// the Full Game offer instead of a game (#913, #1103); an owner (the e2e/owner test page) sees neither. Run at both
-// configured sizes (844x390 first); screenshots are saved in the test's output folder.
+// The home menu's way to the purchase (owner, 27 Dec 2026): one plain entry, "The Full Game", last, for a player who does
+// not own it, which opens the offer; the games against the AI carry no tag and no lock. An owner (the e2e/owner test
+// page) has no such entry. Run at both configured sizes (844x390 first); screenshots are saved in the test's output
+// folder.
 import { expect, test } from "@playwright/test";
+import { offerOn, openOffer } from "./fullGameOffer.ts";
 import { box, expectNoPageScroll, shoot } from "./measure.ts";
 import { OWNER_PAGE } from "./start.ts";
 
-const FREE_BUTTON = "Play the free game: The Thaw (Era 1)";
-const FULL_GAME = [
-  { button: "Play against the AI", name: "The base game, all three eras," },
-  { button: "Play 1991 to 2027", name: "The 1991 to 2027 game" },
-] as const;
+const AI_GAMES = ["Play against the AI", "Play 1991 to 2027", "Play a short game: The Thaw (Era 1)"];
 
-test("a free player sees the Full Game's two buttons tagged, each a tap target, with nothing scrolling", async ({
-  page,
-}, testInfo) => {
+test("a free player's home has every game unlocked and one entry for the Full Game", async ({ page }, testInfo) => {
   await page.goto("/");
-  const tags = page.locator(".home-panel .home-tag");
-  await expect(tags).toHaveCount(2);
-  for (const { button } of FULL_GAME) {
-    const entry = page.getByRole("button", { name: `${button} Full Game`, exact: true });
-    await expect(entry.locator(".home-tag")).toBeInViewport({ ratio: 1 });
-    await expect(entry).toHaveClass(/home-locked/);
-    const size = await box(entry);
-    expect(size.height, `${button} height`).toBeGreaterThanOrEqual(44);
-    const spill = await entry.evaluate((el) => el.scrollWidth - el.clientWidth);
-    expect(spill, `${button} words spilling out`).toBeLessThanOrEqual(0);
+  for (const name of [...AI_GAMES, "The Full Game"]) {
+    const entry = page.getByRole("button", { name, exact: true });
+    await expect(entry).toBeEnabled();
+    await expect(entry).toBeInViewport({ ratio: 1 });
+    expect((await box(entry)).height, `${name} height`).toBeGreaterThanOrEqual(44);
   }
-  const free = page.getByRole("button", { name: FREE_BUTTON, exact: true });
-  await expect(free).toBeVisible();
-  await expect(free).not.toHaveClass(/home-locked/);
+  // Said once, by its own entry, and by no game's.
+  await expect(page.locator(".home-panel").getByText("Full Game")).toHaveCount(1);
   const scrolls = await page
     .locator(".home-panel")
     .evaluate((el) => [el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth]);
   expect(scrolls, "how far the panel scrolls, down and across").toEqual([0, 0]);
   await expectNoPageScroll(page);
-  await shoot(page, testInfo, "913", "free-home");
+  await shoot(page, testInfo, "free-eras", "free-home");
 });
 
-for (const { button, name } of FULL_GAME) {
-  test(`a free player's "${button}" shows the Full Game offer, and Back returns home`, async ({ page }, testInfo) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: `${button} Full Game`, exact: true }).click();
-    await expect(page.getByText(`${name} is part of the Full Game.`, { exact: true })).toBeVisible();
-    const offer = page.getByRole("region", { name: "The Full Game" });
-    await expect(offer).toBeVisible();
-    await expect(page.getByRole("button", { name: "Play as LIO" })).toHaveCount(0);
-    const back = page.getByRole("button", { name: "Back", exact: true });
-    for (const target of [offer.getByRole("button", { name: "Get the Full Game" }), back]) {
-      await expect(target).toBeInViewport({ ratio: 1 });
-      expect((await box(target)).height).toBeGreaterThanOrEqual(44);
-    }
-    await expectNoPageScroll(page);
-    await shoot(page, testInfo, "1103", button === FULL_GAME[0].button ? "offer-base" : "offer-future");
-    await back.click();
-    await expect(page.getByRole("button", { name: "Play online" })).toBeVisible();
-  });
-}
+test("The Full Game opens the offer, which promises online games and ranked, and Back returns home", async ({
+  page,
+}, testInfo) => {
+  const offer = await openOffer(page);
+  await expect(offer).toContainText("Start online games and play ranked.");
+  await expect(offer).toContainText("Every game against the AI is free, in every era");
+  await expect(offer).not.toContainText(/Era 1|ends|placeholder/i);
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  for (const target of [offer.getByRole("button", { name: "Get the Full Game" }), back]) {
+    await expect(target).toBeInViewport({ ratio: 1 });
+    expect((await box(target)).height).toBeGreaterThanOrEqual(44);
+  }
+  await expectNoPageScroll(page);
+  await shoot(page, testInfo, "free-eras", "offer");
+  await back.click();
+  await expect(page.getByRole("button", { name: "Play online" })).toBeVisible();
+  await expect(offerOn(page)).toHaveCount(0);
+});
 
-test("an owner sees no tag and the Full Game's own notes", async ({ page }) => {
+test("an owner has the same games and no Full Game entry", async ({ page }, testInfo) => {
   await page.goto(OWNER_PAGE);
-  await expect(page.getByRole("button", { name: "Play against the AI", exact: true })).toBeVisible();
-  await expect(page.locator(".home-tag")).toHaveCount(0);
-  await page.getByRole("button", { name: "Play 1991 to 2027", exact: true }).click();
-  await expect(page.getByText(/^The 1991 to 2027 game: 11 turns/)).toBeVisible();
-  await expect(page.getByText("is part of the Full Game")).toHaveCount(0);
+  // The check of what the player owns has answered once its line is gone.
+  await expect(page.getByText("Checking whether you own the Full Game")).toHaveCount(0);
+  for (const name of AI_GAMES) await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+  await expect(page.locator(".home-panel").getByText("Full Game")).toHaveCount(0);
+  await shoot(page, testInfo, "free-eras", "owner-home");
 });

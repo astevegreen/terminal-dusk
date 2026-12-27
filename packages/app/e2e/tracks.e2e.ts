@@ -40,7 +40,7 @@ for (const size of SIZES) {
 test("the six-region map shows its 20-step score track, starting even, with no sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)", exact: true }).click();
+  await page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)", exact: true }).click();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
   const tracks = page.getByTestId("tracks");

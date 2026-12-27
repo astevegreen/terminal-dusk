@@ -7,11 +7,11 @@ import { openOwnerGame, playOpening } from "./start.ts";
 // The side picker's notes, in a player's words (#912).
 const SIX_REGION_MAP_NOTE =
   "First deck, the base game: 10 turns. The Thaw (Era 1) starts, The Shock (Era 2) joins on turn 4, The Fracture (Era 3) on turn 6";
-const FREE_MAP_NOTE = "The free game: The Thaw (Era 1, 1991–2001) only, 3 turns";
+const SHORT_NOTE = "A short game: The Thaw (Era 1, 1991–2001) only, 3 turns";
 
 test("play against the AI: pick LIO and tap through a whole game against the worker AI", async ({ page }) => {
   test.setTimeout(180_000);
-  // The full game is an owner's (#686). This game is against Easy, to check the choice is kept for the next game
+  // This game is against Easy, to check the choice is kept for the next game
   // (#508); that a new player meets Medium is home.e2e.ts's.
   await openOwnerGame(page, "Play against the AI", "Easy");
   // The game against the AI deals the real first deck on the six-region map (SIX_REGION_MAP_NOTE in
@@ -25,7 +25,7 @@ test("play against the AI: pick LIO and tap through a whole game against the wor
   const gameOver = gameOverLine(page);
   await expect(gameOver).toBeVisible();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
-  // Only the free game ends with the Full Game offer (#668).
+  // No game ends with the Full Game offer (owner, 27 Dec 2026).
   await expect(page.getByRole("region", { name: "The Full Game" })).toHaveCount(0);
 
   // The log is in the drawer the hand strip's Log button opens (L9, #489; #770); its Close button shuts it again.
@@ -56,7 +56,7 @@ for (const tier of ["Easy", "Medium", "Hard"]) {
   test(`against the AI, choosing ${tier} starts a game whose Details name ${tier} (#508)`, async ({ page }) => {
     await page.goto("/");
     await page.getByRole("radio", { name: tier }).check();
-    await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)", exact: true }).click();
+    await page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)", exact: true }).click();
     await page.getByRole("button", { name: "Play as SAE" }).click();
     // The first decision is answered by both sides at once, so it shows before the AI has played. Answer until the
     // log has a line of the AI's own (it plays LIO), which proves the worker AI made at this tier answers.
@@ -79,7 +79,7 @@ test("against the AI, the side picker says who each side is and each card shows 
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)", exact: true }).click();
+  await page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)", exact: true }).click();
   await expect(page.getByText("LIO (Liberal International Order): The US-led bloc of real states.")).toBeVisible();
   await expect(
     page.getByText("SAE (Strategic Authoritarian Entente): Russia and China as one unified side."),
@@ -102,13 +102,13 @@ test("against the AI, the side picker says who each side is and each card shows 
   }
 });
 
-test("the free Era 1 game starts from the home screen and plays its 3 turns to the end (L12)", async ({ page }) => {
+test("the short Era 1 game starts from the home screen and plays its 3 turns to the end (L12)", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/");
   await page.getByRole("radio", { name: "Easy" }).check();
-  await page.getByRole("button", { name: "Play the free game: The Thaw (Era 1)" }).click();
-  // The free game is played on the six-region map, as its note says (#767).
-  await expect(page.getByText(FREE_MAP_NOTE, { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)" }).click();
+  // The short game is played on the six-region map, as its note says (#767).
+  await expect(page.getByText(SHORT_NOTE, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Play as LIO" }).click();
   await expect(questionOf(page)).toBeVisible();
   await answerToTheEnd(page);
