@@ -22,6 +22,7 @@ export const SERVER_CODES = [
   "inviteNotFound",
   "inviteExpired",
   "inviteLimit",
+  "inviteStarted",
   "ownInvite",
   "sideRequired",
   "sideNotChoosable",
@@ -33,8 +34,8 @@ export const SERVER_CODES = [
   "ticketNotFound",
 ] as const;
 
-/** Why a lobby call was refused, as a code the screen can show. */
-export type LobbyRefusal = (typeof SERVER_CODES)[number] | "tooManyRequests" | "network";
+/** Why a lobby call was refused, as a code the screen can show. `notAvailable`: the server is older than the call. */
+export type LobbyRefusal = (typeof SERVER_CODES)[number] | "tooManyRequests" | "network" | "notAvailable";
 
 export type LobbyResult<T> = { ok: true; value: T } | { ok: false; error: { code: LobbyRefusal } };
 
@@ -44,7 +45,7 @@ export const isObject = (v: unknown): v is Record<string, unknown> => typeof v =
 const KNOWN: readonly unknown[] = SERVER_CODES;
 
 /** A reply as read: its status and body, where an unreadable body is `undefined`. Null means `fetch` threw. */
-type Reply = { status: number; ok: boolean; body: unknown };
+export type Reply = { status: number; ok: boolean; body: unknown };
 
 const headers = (e: LobbyEndpoint, token: string): Record<string, string> => ({
   apikey: e.anonKey,

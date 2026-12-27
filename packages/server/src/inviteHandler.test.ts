@@ -71,7 +71,7 @@ describe("invite handler: 400 illegalAnswer for a malformed body, with no store 
     ["a string", JSON.stringify("create")],
     ["a number", "42"],
     ["no action", { sides: { mode: "random" } }],
-    ["an unknown action", { action: "cancel", code: "CODE0001" }],
+    ["an unknown action", { action: "delete", code: "CODE0001" }],
     ["an action that is not a string", { action: 1 }],
     ["preview with no code", { action: "preview" }],
     ["preview with an empty code", { action: "preview", code: "" }],
@@ -172,7 +172,10 @@ describe("invite handler: each refusal's status", () => {
   it("500 storageFailed: a store that fails", async () => {
     const w = inviteHandlerWorld();
     const failing = () => Promise.reject(new Error("db down"));
-    const broken = { ...w.deps, invites: { save: failing, find: failing, accept: failing } };
+    const broken = {
+      ...w.deps,
+      invites: { save: failing, find: failing, accept: failing, openOf: failing, cancel: failing },
+    };
     expectRefused(await handleInvite(broken, post("token-host", CREATE_RANDOM)), 500, "storageFailed");
     expectRefused(
       await handleInvite(broken, post("token-joiner", { action: "preview", code: "X" })),

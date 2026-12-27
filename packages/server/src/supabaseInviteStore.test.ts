@@ -5,6 +5,7 @@ import { hostCreate } from "@terminal-dusk/host";
 import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
 import { createInvite, joinInvite, previewInvite } from "./invite.ts";
+import { INVITE_LIFE_MS } from "./inviteStore.ts";
 import type { Invite, InviteStore, SideMode } from "./inviteStore.ts";
 import { rowsFor } from "./rows.ts";
 import type { MatchWrite } from "./store.ts";
@@ -26,16 +27,30 @@ function fakeClient(answer: Answer | "throws") {
     if (answer === "throws") throw new Error(`fetch failed with key ${FAKE_KEY} for ${CODE}`);
     return answer;
   };
+  const kept =
+    (call: string) =>
+    (...args: unknown[]) => (calls.push({ call, args }), query);
   const query = {
     select: (columns: string) => (calls.push({ call: "select", args: columns }), query),
-    eq: (column: string, value: string) => (calls.push({ call: "eq", args: [column, value] }), query),
+    eq: kept("eq"),
+    is: kept("is"),
+    gt: kept("gt"),
+    order: (...args: unknown[]) => (calls.push({ call: "order", args }), reply()),
     maybeSingle: reply,
+  };
+  // A delete is awaited after its select, which gives the rows it removed.
+  const deletion = {
+    eq: (...args: unknown[]) => (calls.push({ call: "eq", args }), deletion),
+    is: (...args: unknown[]) => (calls.push({ call: "is", args }), deletion),
+    gt: (...args: unknown[]) => (calls.push({ call: "gt", args }), deletion),
+    select: (columns: string) => (calls.push({ call: "select", args: columns }), reply()),
   };
   const db = {
     from: (table: string) => ({
       ...query,
       insert: (row: unknown) => (calls.push({ call: `insert ${table}`, args: row }), reply()),
       select: (columns: string) => (calls.push({ call: `select ${table}`, args: columns }), query),
+      delete: () => (calls.push({ call: `delete ${table}`, args: null }), deletion),
     }),
     rpc: (fn: string, args: unknown) => (calls.push({ call: `rpc ${fn}`, args }), reply()),
   };
@@ -169,13 +184,53 @@ describe("SupabaseInviteStore.accept", () => {
   });
 });
 
+describe("SupabaseInviteStore.openOf and cancel", () => {
+  const live = { call: "gt", args: ["created_at", INVITE_NOW - INVITE_LIFE_MS] };
+  const unjoined = { call: "is", args: ["joiner_id", null] };
+
+  it("lists by host, unjoined and under 7 days old, newest first", async () => {
+    const deadline = { rule: "lossOnTime", days: 1 } as const;
+    const { db, calls } = fakeClient({ data: [inviteRowFor({ ...invite(), deadline })], error: null });
+    expect(await new SupabaseInviteStore(db).openOf(HOST, INVITE_NOW)).toEqual([
+      { ...invite(), deadline, accepted: null },
+    ]);
+    expect(calls.slice(1)).toEqual([
+      { call: "eq", args: ["host_id", HOST] },
+      unjoined,
+      live,
+      { call: "order", args: ["created_at", { ascending: false }] },
+    ]);
+  });
+
+  it("throws on a malformed row", async () => {
+    const row = { ...inviteRowFor(invite()), mode: "north" };
+    const store = new SupabaseInviteStore(fakeClient({ data: [row], error: null }).db);
+    await expect(store.openOf(HOST, INVITE_NOW)).rejects.toThrow(/malformed/);
+  });
+
+  it("cancels with one delete that names the code, the host, unjoined and live, and reads nothing more", async () => {
+    const { db, calls } = fakeClient({ data: [{ code: CODE }], error: null });
+    expect(await new SupabaseInviteStore(db).cancel(CODE, HOST, INVITE_NOW)).toBe("cancelled");
+    expect(calls).toEqual([
+      { call: "delete match_invite", args: null },
+      { call: "eq", args: ["code", CODE] },
+      { call: "eq", args: ["host_id", HOST] },
+      unjoined,
+      live,
+      { call: "select", args: "code" },
+    ]);
+  });
+});
+
 describe("SupabaseInviteStore: a database error throws, shows no code, secret, seed or key, and O5a answers storageFailed", () => {
   const steps = {
     save: (store: InviteStore) => store.save(invite()),
     find: (store: InviteStore) => store.find(CODE),
     accept: (store: InviteStore) => store.accept(CODE, JOINER, write),
+    list: (store: InviteStore) => store.openOf(HOST, INVITE_NOW),
+    cancel: (store: InviteStore) => store.cancel(CODE, HOST, INVITE_NOW),
   };
-  const cases = (["save", "find", "accept"] as const).flatMap((step) =>
+  const cases = (["save", "find", "accept", "list", "cancel"] as const).flatMap((step) =>
     (["a database error", "a client that throws"] as const).map((name) => [step, name] as const),
   );
 
@@ -207,6 +262,8 @@ describe("SupabaseInviteStore: a database error throws, shows no code, secret, s
         save: (i) => invites.save(i),
         find: (c) => invites.find(c),
         accept: (...a) => failing.accept(...a),
+        openOf: (...a) => invites.openOf(...a),
+        cancel: (...a) => invites.cancel(...a),
       };
       const joined = await joinInvite(
         { ...deps, invites: acceptFails },

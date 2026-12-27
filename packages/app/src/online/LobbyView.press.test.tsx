@@ -5,7 +5,7 @@ import type { LobbySnapshot } from "./lobbySession.ts";
 import { DEFAULT_DEADLINE, DEFAULT_SIDES } from "./lobbySession.ts";
 import { LobbyView } from "./LobbyView.tsx";
 import type { LobbyActions } from "./LobbyView.tsx";
-import { game } from "./test/lobbyRig.ts";
+import { game, openInvite } from "./test/lobbyRig.ts";
 import { button, treeOf } from "./test/screenTree.ts";
 
 type Call = [string, ...unknown[]];
@@ -28,6 +28,9 @@ function spy(): {
     chooseRule: (rule) => void calls.push(["chooseRule", rule]),
     create: () => done("create"),
     copyCode: () => done("copyCode"),
+    copyInvite: (code) => done("copyInvite", code),
+    cancelInvite: (code) => done("cancelInvite", code),
+    refreshInvites: () => done("refreshInvites"),
     join: (code) => done("join", code),
     pickSide: (side) => done("pickSide", side),
     codeChanged: () => void calls.push(["codeChanged"]),
@@ -47,6 +50,7 @@ const BASE: LobbySnapshot = {
   deadline: DEFAULT_DEADLINE,
   create: { busy: false, code: null, refusal: null },
   join: { busy: false, askSide: null, joined: null, refusal: null },
+  invites: { busy: false, list: [], refusal: null, cancelling: null, cancelRefusal: null },
   games: { busy: false, list: [game()], refusal: null },
 };
 const WITH_CODE: LobbySnapshot = { ...BASE, create: { ...BASE.create, code: "ABC123" } };
@@ -110,6 +114,27 @@ describe("Join a game", () => {
     const t = drawn({ ...ASKING, join: { ...ASKING.join, busy: true } }, spy());
     for (const text of ["Join", "Play LIO", "Play SAE"]) expect(button(t, text).disabled).toBe(true);
     expect(t.inputs.find((i) => i.name === "code")?.disabled).toBe(true);
+  });
+});
+
+describe("Open invites", () => {
+  const two = [openInvite(), openInvite({ code: "ZYXW9876" })];
+  const invites = { ...BASE.invites, list: two };
+  it("each invite's Copy and Cancel name its code and act on it alone", () => {
+    expect(pressed({ ...BASE, invites }, "Copy code ZYXW9876")).toEqual([["copyInvite", "ZYXW9876"]]);
+    expect(pressed({ ...BASE, invites }, "Cancel invite ABCD2345")).toEqual([["cancelInvite", "ABCD2345"]]);
+  });
+  it("while one is being cancelled, no other can be, and Copy still works", () => {
+    const t = drawn({ ...BASE, invites: { ...invites, cancelling: "ABCD2345" } }, spy());
+    for (const { code } of two) {
+      expect(button(t, `Cancel invite ${code}`).disabled).toBe(true);
+      expect(button(t, `Copy code ${code}`).disabled).toBe(false);
+    }
+  });
+  it("Try again shows only after a failed read, and reads the invites", () => {
+    expect(drawn(BASE, spy()).buttons.some((b) => b.text === "Try again")).toBe(false);
+    const failed: LobbySnapshot = { ...BASE, invites: { ...BASE.invites, refusal: "network" } };
+    expect(pressed(failed, "Try again")).toEqual([["refreshInvites"]]);
   });
 });
 

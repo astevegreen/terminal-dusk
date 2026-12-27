@@ -1,5 +1,5 @@
-// The online lobby drawn from a lobby snapshot (online/lobbySession.ts): New game, Join a game and My games,
-// plus the account part it is given, Sign out and Back. It uses no hooks, so tests can walk and press it without a browser. The code field
+// The online lobby drawn from a lobby snapshot (online/lobbySession.ts): New game, Join a game, Open invites
+// (OpenInvites.tsx) and My games, plus the account part it is given, Sign out and Back. It uses no hooks, so tests can walk and press it without a browser. The code field
 // is uncontrolled; typing in it only tells the session the code changed.
 import type { FormEvent, ReactNode } from "react";
 import type { DeadlineRule, MatchDeadline } from "@terminal-dusk/host";
@@ -7,6 +7,7 @@ import type { SideMode } from "./lobby.ts";
 import type { LobbyRefusal } from "./lobbyHttp.ts";
 import type { LobbySession, LobbySnapshot } from "./lobbySession.ts";
 import { LOBBY_REFUSAL, SIDE_NAME, gameLine } from "./lobbyText.ts";
+import { OpenInvites } from "./OpenInvites.tsx";
 
 import { SCREEN_THEME } from "../game/themes/eraTheme.ts";
 
@@ -243,6 +244,7 @@ export function LobbyView({
       <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
         <NewGame snapshot={snapshot} actions={actions} />
         <JoinGame snapshot={snapshot} actions={actions} />
+        <OpenInvites invites={snapshot.invites} actions={actions} />
         <MyGames snapshot={snapshot} actions={actions} onOpen={onOpen} />
         {account}
       </div>

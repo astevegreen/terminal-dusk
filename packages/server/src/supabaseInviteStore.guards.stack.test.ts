@@ -28,6 +28,8 @@ function findTogether(inner: InviteStore, count: number): InviteStore {
       return found;
     },
     accept: (code, joiner, write) => inner.accept(code, joiner, write),
+    openOf: (host, now) => inner.openOf(host, now),
+    cancel: (code, host, now) => inner.cancel(code, host, now),
   };
 }
 
@@ -90,7 +92,7 @@ await onLocalStack("SupabaseInviteStore on the local Supabase stack: guards and 
     expect(await storedRows(stack.service, matchId)).toEqual(NOTHING);
   }, 60_000);
 
-  it("a client made with a wrong key makes save, find and accept throw showing no secret, seed, code or key, and O5a answers storageFailed", async () => {
+  it("a client made with a wrong key makes every store call throw showing no secret, seed, code or key, and O5a answers storageFailed", async () => {
     const good = new SupabaseInviteStore(stack.service);
     const code = stack.code();
     expect(await good.save(invite(code))).toBe("saved");
@@ -103,6 +105,8 @@ await onLocalStack("SupabaseInviteStore on the local Supabase stack: guards and 
       () => failing.save(invite()),
       () => failing.find(code),
       () => failing.accept(code, stack.joiner.id, writeOf(start)),
+      () => failing.openOf(stack.host.id, NOW),
+      () => failing.cancel(code, stack.host.id, NOW),
     ]) {
       const failed = await thrown(call);
       expect(failed).toBeInstanceOf(Error);
@@ -123,6 +127,8 @@ await onLocalStack("SupabaseInviteStore on the local Supabase stack: guards and 
       save: (i) => good.save(i),
       find: (c) => good.find(c),
       accept: (c, j, w) => failing.accept(c, j, w),
+      openOf: (h, now) => good.openOf(h, now),
+      cancel: (c, h, now) => good.cancel(c, h, now),
     };
     const before = stack.matchIds.length;
     const joined = await joinInvite(stack.deps("lio", acceptFails), { code, player: stack.joiner.id, now: NOW });

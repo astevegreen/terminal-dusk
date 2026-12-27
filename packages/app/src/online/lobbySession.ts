@@ -1,11 +1,11 @@
 // The state behind the online lobby (docs/architecture.md, Decision 5), built on the lobby client's calls
 // (lobby.ts, myGames.ts): the New game choices, the invite code just created, joining by code (with the side
-// question when the invite lets the joiner pick) and the player's games. The screen only draws its snapshot and
+// question when the invite lets the joiner pick), the player's own open invites and the player's games. The screen only draws its snapshot and
 // calls its methods. The token is fetched for each call and never kept in the snapshot.
 import type { Side } from "@terminal-dusk/engine";
 import type { DeadlineRule, MatchDeadline, Platform } from "@terminal-dusk/host";
-import { createGame, joinGame, previewInvite } from "./lobby.ts";
-import type { Joined, SideMode } from "./lobby.ts";
+import { cancelInvite, createGame, joinGame, openInvites, previewInvite } from "./lobby.ts";
+import type { Joined, OpenInvite, SideMode } from "./lobby.ts";
 import { refuse } from "./lobbyHttp.ts";
 import type { LobbyEndpoint, LobbyRefusal, LobbyResult } from "./lobbyHttp.ts";
 import { myGames } from "./myGames.ts";
@@ -19,6 +19,17 @@ export type LobbySnapshot = {
   create: { busy: boolean; code: string | null; refusal: LobbyRefusal | null };
   /** Join a game: `askSide` is the previewed code while the player is asked LIO or SAE. */
   join: { busy: boolean; askSide: string | null; joined: Joined | null; refusal: LobbyRefusal | null };
+  /**
+   * Open invites: `list` is null until read; a failed read keeps the last list, since its codes still work. `cancelling`
+   * is the code being cancelled, and `cancelRefusal` why the last cancel did nothing.
+   */
+  invites: {
+    busy: boolean;
+    list: OpenInvite[] | null;
+    refusal: LobbyRefusal | null;
+    cancelling: string | null;
+    cancelRefusal: LobbyRefusal | null;
+  };
   /** My games: `list` is null until read, and after a failed read. */
   games: { busy: boolean; list: MyGame[] | null; refusal: LobbyRefusal | null };
 };
@@ -38,7 +49,7 @@ export type LobbyOptions = {
 export type LobbySession = {
   getSnapshot(): LobbySnapshot;
   subscribe(listener: () => void): () => void;
-  /** Reads My games the first time; does nothing afterwards. */
+  /** Reads My games and the open invites the first time; does nothing afterwards. */
   start(): Promise<void>;
   chooseSides(sides: SideMode): void;
   chooseDays(days: MatchDeadline["days"]): void;
@@ -47,13 +58,19 @@ export type LobbySession = {
   create(): Promise<void>;
   /** Copies the invite code just created; does nothing when there is none. */
   copyCode(): Promise<void>;
+  /** Copies the code of an open invite. */
+  copyInvite(code: string): Promise<void>;
+  /** Cancels an open invite, then reads the open invites again. */
+  cancelInvite(code: string): Promise<void>;
+  /** Reads the open invites again. */
+  refreshInvites(): Promise<void>;
   /** Previews `code`, then joins it or asks for a side. */
   join(code: string): Promise<void>;
   /** Joins the previewed code with `side`; does nothing unless the side question is shown. */
   pickSide(side: Side): Promise<void>;
   /** The code field changed: the side question is dropped. */
   codeChanged(): void;
-  /** Reads My games again. */
+  /** Reads My games and the open invites again. */
   refresh(): Promise<void>;
 };
 
@@ -67,13 +84,15 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
   const { endpoint, playerId, platform } = options;
   const listeners = new Set<() => void>();
   let started = false;
-  // Each My games read is numbered; only the newest one started may change the list.
+  // Each My games read is numbered, and each read of the open invites; only the newest one started may change its list.
   let reads = 0;
+  let inviteReads = 0;
   let snapshot: LobbySnapshot = {
     sides: DEFAULT_SIDES,
     deadline: DEFAULT_DEADLINE,
     create: { busy: false, code: null, refusal: null },
     join: { busy: false, askSide: null, joined: null, refusal: null },
+    invites: { busy: false, list: null, refusal: null, cancelling: null, cancelRefusal: null },
     games: { busy: false, list: null, refusal: null },
   };
 
@@ -82,6 +101,8 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
     for (const listener of [...listeners]) listener();
   };
   const setJoin = (change: Partial<LobbySnapshot["join"]>): void => publish({ join: { ...snapshot.join, ...change } });
+  const setInvites = (change: Partial<LobbySnapshot["invites"]>): void =>
+    publish({ invites: { ...snapshot.invites, ...change } });
 
   /**
    * Runs `call` with the player's token. A token that can't be had for now (the refresh failed for a moment) is
@@ -109,6 +130,34 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
     });
   };
 
+  const readInvites = async (): Promise<void> => {
+    const id = ++inviteReads;
+    setInvites({ busy: true });
+    const result = await withToken((token) => openInvites(endpoint, token));
+    if (id !== inviteReads) return;
+    setInvites(
+      result.ok ? { busy: false, list: result.value, refusal: null } : { busy: false, refusal: result.error.code },
+    );
+  };
+
+  const readBoth = async (): Promise<void> => {
+    await Promise.all([readGames(), readInvites()]);
+  };
+
+  /** A read the player asked for: what the last cancel said is old by then. A cancel's own read keeps it. */
+  const asked = (read: () => Promise<void>) => (): Promise<void> => {
+    setInvites({ cancelRefusal: null });
+    return read();
+  };
+
+  const copyText = async (text: string): Promise<void> => {
+    try {
+      await options.copy(text);
+    } catch {
+      // A refused clipboard leaves the code on screen to copy by hand.
+    }
+  };
+
   const finishJoin = async (result: LobbyResult<Joined>): Promise<void> => {
     if (!result.ok) {
       setJoin({ busy: false, askSide: null, refusal: result.error.code });
@@ -132,7 +181,7 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
     async start() {
       if (started) return;
       started = true;
-      await readGames();
+      await readBoth();
     },
 
     chooseSides(sides) {
@@ -155,17 +204,36 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
           ? { busy: false, code: result.value, refusal: null }
           : { busy: false, code: null, refusal: result.error.code },
       });
+      if (result.ok) await readInvites();
     },
 
     async copyCode() {
       const code = snapshot.create.code;
-      if (code === null) return;
-      try {
-        await options.copy(code);
-      } catch {
-        // A refused clipboard leaves the code on screen to copy by hand.
-      }
+      if (code !== null) await copyText(code);
     },
+
+    copyInvite: copyText,
+
+    async cancelInvite(code) {
+      if (snapshot.invites.cancelling !== null) return;
+      setInvites({ cancelling: code, cancelRefusal: null });
+      const result = await withToken((token) => cancelInvite(endpoint, token, code));
+      const refusal = result.ok ? null : result.error.code;
+      if (refusal !== null && refusal !== "inviteStarted" && refusal !== "inviteNotFound") {
+        setInvites({ cancelling: null, cancelRefusal: refusal });
+        return;
+      }
+      // Cancelled, joined or gone: the invite is not open any more, so its code leaves the screen even if the reads fail.
+      const list = snapshot.invites.list?.filter((one) => one.code !== code) ?? null;
+      setInvites({ cancelling: null, cancelRefusal: refusal, list });
+      const { create } = snapshot;
+      if (create.code === code) publish({ create: { ...create, code: null } });
+      // Its place under the 5 is free, so New game no longer says they are all taken.
+      if (create.refusal === "inviteLimit") publish({ create: { ...create, refusal: null } });
+      await (refusal === "inviteStarted" ? readBoth() : readInvites());
+    },
+
+    refreshInvites: asked(readInvites),
 
     async join(code) {
       if (snapshot.join.busy) return;
@@ -196,6 +264,6 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
       setJoin({ askSide: null });
     },
 
-    refresh: readGames,
+    refresh: asked(readBoth),
   };
 }

@@ -17,6 +17,8 @@ const brokenStore = (): InviteStore => ({
   save: () => Promise.reject(new Error("save failed")),
   find: () => Promise.reject(new Error("find failed")),
   accept: () => Promise.reject(new Error("accept failed")),
+  openOf: () => Promise.reject(new Error("list failed")),
+  cancel: () => Promise.reject(new Error("cancel failed")),
 });
 
 describe("createInvite refusals", () => {

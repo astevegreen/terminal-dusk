@@ -1,5 +1,6 @@
 // Private games (docs/architecture.md, Decision 5): a host creates an invite and shares its code, anyone with
-// the code can see how the sides will be assigned, and a second player joins with it, which creates the match.
+// the code can see how the sides will be assigned, and a second player joins with it, which creates the match. The
+// host can list their open invites and cancel one.
 // Plain TypeScript; the Edge Functions (a later task) wrap it. Nothing here logs codes or seeds.
 import { SIDES } from "@terminal-dusk/engine";
 import type { Seed, Side } from "@terminal-dusk/engine";
@@ -8,7 +9,7 @@ import type { HostEffect, HostError, MatchDeadline, Platform, PlayerId } from "@
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { EntitlementStore } from "./entitlementStore.ts";
 import { inviteCode } from "./inviteCode.ts";
-import { isLive } from "./inviteStore.ts";
+import { INVITE_LIFE_MS, isLive } from "./inviteStore.ts";
 import type { Invite, InviteStore, SideMode } from "./inviteStore.ts";
 import type { NotifyStore } from "./notifyStore.ts";
 import { queueAlerts } from "./queueAlerts.ts";
@@ -41,6 +42,7 @@ export type InviteErrorCode =
   | "inviteNotFound"
   | "inviteExpired"
   | "inviteLimit"
+  | "inviteStarted"
   | "ownInvite"
   | "sideRequired"
   | "sideNotChoosable"
@@ -102,10 +104,7 @@ export async function createInvite(
       });
       if (saved === "saved") return { ok: true, value: { code } };
       if (saved === "full")
-        return refuse(
-          "inviteLimit",
-          "You already have 5 open invites. Wait for a friend to join one, or for one to expire.",
-        );
+        return refuse("inviteLimit", "You already have 5 open invites. Cancel one, or wait for a friend to join one.");
     }
     return refuse("storageFailed", "No free invite code was found. Try again.");
   });
@@ -169,6 +168,50 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     if (accepted !== "accepted") return notFound();
     await queueAlerts(deps.notify, matchId, write.record.seq, effects, now);
     return { ok: true, value: { matchId, side: joinerSide, effects } };
+  });
+}
+
+/** One of the host's own open invites. It can be joined until `expiresAt` (not including it). */
+export type OpenInvite = { code: string; sides: SideMode; deadline: MatchDeadline | null; expiresAt: number };
+
+/** The open invites `host` made (not joined, under 7 days old), newest first. Needs no entitlement. */
+export async function openInvites(
+  deps: InviteDeps,
+  host: PlayerId,
+  now: number,
+): Promise<InviteOutcome<{ invites: OpenInvite[] }>> {
+  return guarded(async () => {
+    if (!isPlayer(host)) return refuse("notSignedIn", "Sign in to see your invites.");
+    if (!isTime(now)) return refuse("invalidTime", "The time must be a whole number, 0 or more.");
+    const open = await deps.invites.openOf(host, now);
+    const invites = open.map(({ code, sides, deadline, createdAt }) => ({
+      code,
+      sides,
+      deadline: deadline ?? null,
+      expiresAt: createdAt + INVITE_LIFE_MS,
+    }));
+    return { ok: true, value: { invites } };
+  });
+}
+
+/**
+ * Cancels `host`'s own open invite, so nobody can join it and its place under the 5 is free. If a friend joined first the
+ * match stands: `inviteStarted`. An unknown code, an expired one and another player's all get the same `inviteNotFound`,
+ * so the answer says nothing about other players' invites. Needs no entitlement.
+ */
+export async function cancelInvite(
+  deps: InviteDeps,
+  request: { code: string; host: PlayerId; now: number },
+): Promise<InviteOutcome<{ code: string }>> {
+  return guarded(async () => {
+    const { code, host, now } = request;
+    if (!isPlayer(host)) return refuse("notSignedIn", "Sign in to cancel an invite.");
+    if (!isTime(now)) return refuse("invalidTime", "The time must be a whole number, 0 or more.");
+    if (typeof code !== "string") return notFound();
+    const result = await deps.invites.cancel(code, host, now);
+    if (result === "started")
+      return refuse("inviteStarted", "A friend already joined this invite. The game has started.");
+    return result === "cancelled" ? { ok: true, value: { code } } : notFound();
   });
 }
 
