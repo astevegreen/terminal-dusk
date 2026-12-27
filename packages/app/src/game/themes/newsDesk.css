@@ -72,9 +72,9 @@
   --map-details-edge: #e8eefc;
   --map-battleground: #ffc629;
   --map-touched: #ffc629;
-  --map-touched-glow: rgba(255, 198, 41, 0.45);
   --map-pulse-glow: rgba(255, 198, 41, 0.85);
   --map-focus: #ffffff;
+  --map-country-focus: #ff7af0;
   --map-pick: #ffffff;
   --map-pick-glow: rgba(120, 190, 255, 0.85);
   --map-mark-text: #101620;

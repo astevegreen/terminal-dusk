@@ -97,7 +97,6 @@
   --map-badge-fill: #ffffff;
   --map-battleground: #ffd400;
   --map-touched: #ffd400;
-  --map-touched-glow: rgba(255, 212, 0, 0.45);
   /* The pulse on a touched country (L9, #489): a ring of glow that swells and settles, a few times, then stays as
      the steady highlight above. With reduced motion there is no pulse, only that highlight. */
   --map-pulse-glow: rgba(255, 212, 0, 0.85);
@@ -108,12 +107,12 @@
   --map-home-glow-ring: 16px;
   --map-home-pulse-time: 1.8s;
   --map-focus: #000000;
+  /* The country the keyboard is on: unlike the pick's ring, the touched yellow and both sides' colours. */
+  --map-country-focus: #ff7af0;
   /* Picking a country (L7, #487): a glowing ring round the countries you may pick; the rest faded. */
   --map-pick: #ffffff;
   --map-pick-ring: calc(6 * var(--ui-px));
   --map-pick-glow: rgba(120, 220, 255, 0.85);
-  --map-pick-blur: calc(20 * var(--ui-px));
-  --map-pick-spread: calc(8 * var(--ui-px));
   /* A choice's cost or draw, on the pick colour; and its warning of a crisis (countryFx.css). */
   --map-mark-text: #101620;
   --map-mark-crisis: #b3261e;

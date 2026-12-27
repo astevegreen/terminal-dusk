@@ -216,12 +216,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   Game holds. Now the button says "1991 to 2027" and the text "plays on to 2025" (`OFFER_TEXT`,
   `packages/app/src/tutorial/FullGameOffer.tsx`). Not to be built until the owner has decided what is free and what the
   purchase unlocks. [27 Dec 2026, playtest number 4]
-- The keyboard's place on the map must look unlike the glow of the countries to pick, in all three era looks, and its box
-  must lie on top (`packages/app/src/game/map/markers.css`). [27 Dec 2026, playtest number 1]
 - In the tutorial's turn 1, LIO must not lose the Credibility step when the coach allowed only placing on every spend
   (`packages/engine/src/credibilityTurn.ts`, `packages/app/src/tutorial/`). [27 Dec 2026, playtest number 2]
-- The glow and the yellow last-move mark must not cover a neighbouring country's box (`packages/app/src/game/map/markers.css`).
-  [27 Dec 2026, playtest number 5]
 - Placing from the List must keep the scroll position and the keyboard's country (`packages/app/src/game/MapView.tsx`).
   [27 Dec 2026, playtest number 7]
 - The List's end must leave room for the lasting chips on a wide screen (`packages/app/src/game/gameScreen.css`).
