@@ -16,6 +16,7 @@ import type { Timers } from "../online/timers.ts";
 import { Chevron } from "./icons.tsx";
 import { BeatLine } from "./movePlayer/beatLine.tsx";
 import { usePanels } from "./panels.tsx";
+import { WithIntervene } from "./playedCard.tsx";
 import type { Walking } from "./regions.tsx";
 import "./thinBanner.css";
 
@@ -118,10 +119,17 @@ export function ThinBanner({
     <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
       {alert}
       {question}
+      {/* Gone once "Intervene" is tapped: it has done its work, and the map has its full height for the country's tap. */}
       {owed !== null && (
-        <p className="game-owed" data-testid="credibility-warning">
-          {owed}
-        </p>
+        <WithIntervene>
+          {(intervene) =>
+            intervene.on ? null : (
+              <p className="game-owed" data-testid="credibility-warning">
+                {owed}
+              </p>
+            )
+          }
+        </WithIntervene>
       )}
       {typeof refusal === "string" && <output role="alert">{refusalLine(refusal)}</output>}
       {/* While a move plays, the event playing now and Skip take the newest line's place (#885). */}

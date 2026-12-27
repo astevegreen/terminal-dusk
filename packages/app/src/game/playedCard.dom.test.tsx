@@ -184,6 +184,27 @@ describe("Intervene", () => {
     expect(prompt()).not.toContain("Tap a glowing country on the map.");
   });
 
+  it("takes the Credibility warning away while it is on, so the map keeps its height for the tap", async () => {
+    const frame = frameWith(menu);
+    const pub = frame.view.public;
+    const credibility = { bands: [{ from: 0, required: 1 }], gap: 1 };
+    const owing = {
+      ...pub,
+      map: { ...pub.map!, credibility },
+      playsMade: 2 * pub.playsPerTurn - 1,
+      escalation: 0,
+      credibility: { lio: 0, sae: 0 },
+      influence: pub.map!.countries.map((c) => ({ country: c.id, lio: 1, sae: 1 })),
+    };
+    await show({ ...frame, view: { ...frame.view, public: owing } });
+    const warning = (): Element | null => page.querySelector('[data-testid="credibility-warning"]');
+    expect(warning()?.textContent).toContain("Last card:");
+    await click(button(openCard(), "Intervene"));
+    expect(warning()).toBeNull();
+    await click(button(tab(), "Cancel"));
+    expect(warning()).not.toBeNull();
+  });
+
   it("says in List view, with the card in play shown, to tap an Intervene button in the list", async () => {
     await show(frameWith(menu));
     await click(button(openCard(), "Intervene"));
