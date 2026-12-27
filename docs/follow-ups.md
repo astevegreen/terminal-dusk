@@ -213,6 +213,16 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   Game holds. Now the button says "1991 to 2027" and the text "plays on to 2025" (`OFFER_TEXT`,
   `packages/app/src/tutorial/FullGameOffer.tsx`). Not to be built until the owner has decided what is free and what the
   purchase unlocks. [27 Dec 2026, playtest number 4]
+- On the tutorial's turn 1 the Credibility warning (`packages/app/src/game/credibilityWarning.ts`) can say a step will be
+  lost though the coach left no intervention open, which costs nothing (`leftNoIntervention`,
+  `packages/app/src/tutorial/tutorialMatch.ts`). That function also looks at every card, not the one played, when a card
+  is played for its event. [27 Dec 2026, Gemini audit of #1338]
+- When the server refuses a sign-in made on the sign-in-to-buy page itself, the page stays on "signed in" with no word
+  why and no Sign out, and Back then goes home instead of to the offer (`packages/app/src/purchases/SignInToBuy.tsx`,
+  `refused` is read once; `openSignIn` in `packages/app/src/App.tsx`). [27 Dec 2026, Gemini audit of #1338]
+- A finished AI game's last save and its removal (`saveAiGame`, `clearAiGame`, `packages/app/src/vsAi/sessionOptions.ts`)
+  don't wait for each other: on a slow store the removal could land first and leave the seen game under Continue.
+  [27 Dec 2026, Gemini audit of #1338]
 
 ## Tests and tooling
 
