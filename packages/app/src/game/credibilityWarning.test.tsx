@@ -1,6 +1,6 @@
 // The warning before a side's last card of a turn that Credibility is still owed (27 Dec 2026 playtest, number 9): its
 // words, when it shows, and its place in the thin banner of any game a player answers in.
-import type { AnswerValue, Decision, PublicState, Side, Step } from "@terminal-dusk/engine";
+import type { AnswerValue, Decision, Side } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -27,26 +27,12 @@ type Shape = {
   /** The sides that had a chance to intervene earlier this turn. */
   target?: Side[];
   excused?: Side[];
-  /** The blocks of the card in play. */
-  stack?: PublicState["stack"];
-  /** The cards in force that react. */
-  triggers?: PublicState["triggers"];
 };
 
 /** A frame waiting for `side`'s play, two plays a side, on a map asking 2 points (none from Escalation 5). */
 function shaped(shape: Shape = {}): Frame {
   const { side = "lio", kind = "playCardAs", playsMade = side === "lio" ? 2 : 3, spent = 0, escalation = 2 } = shape;
-  const {
-    open = true,
-    target = [],
-    excused = [],
-    hand = 3,
-    points = 3,
-    marker,
-    offered,
-    stack = [],
-    triggers = [],
-  } = shape;
+  const { open = true, target = [], excused = [], hand = 3, points = 3, marker, offered } = shape;
   const cards = Array.from({ length: hand ?? 0 }, (_, i) => `c${i}`);
   const steps = [1, 2, 3, 4].map((n) => ({ name: `Step ${n}`, cost: 2 }));
   const base = baseFrame();
@@ -75,8 +61,6 @@ function shaped(shape: Shape = {}): Frame {
               techRace: { marker, attempted: [], reached: [], bonus: [], ...(offered ? { extraPlay: offered } : {}) },
             }),
         influence: pub.map!.countries.map((c) => ({ country: c.id, lio: open ? 1 : 0, sae: open ? 1 : 0 })),
-        stack,
-        triggers,
         playsPerTurn: 2,
         playsMade,
         escalation,
@@ -111,52 +95,10 @@ describe("the warning before the last card of a turn", () => {
     );
   });
 
-  it("says the step will be lost when the card in play has too few points", () => {
-    const short = { kind: "chooseAction", playsMade: 3, points: 1 } as const;
-    expect(credibilityWarning(shaped(short))).toBe(
-      "As things stand, SAE gains 1 step (Credibility): 2 more intervention points owed, only 1 to spend.",
+  it("does not call the step lost when the card in play has too few points: more may still come", () => {
+    expect(credibilityWarning(shaped({ kind: "chooseAction", playsMade: 3, points: 1 }))).toBe(
+      "Last card: spend 2 more points on interventions, or SAE gains 1 step (Credibility).",
     );
-    expect(credibilityWarning(shaped({ ...short, points: 2 }))).toContain("Last card:");
-  });
-
-  it("does not call the step lost while the card in play may still give the side points", () => {
-    const spend = (side: Side): Step => ({ op: "spendPoints", side, amount: 1 });
-    const yes = { op: "yes", var: "x" } as const;
-    const told = (steps: Step[], next = 0): string | null =>
-      credibilityWarning(
-        shaped({ kind: "chooseAction", playsMade: 3, points: 1, stack: [{ kind: "program", vars: [], steps, next }] }),
-      );
-    // A rival's card, event first: the event's point now, the card's own after it, even when the event branched.
-    expect(told([spend("lio"), spend("lio")])).toContain("Last card:");
-    expect(told([spend("lio"), { op: "if", cond: yes, then: [], else: [spend("lio")] }])).toContain("Last card:");
-    const branch = { kind: "if", vars: [], steps: [spend("lio")], next: 0 } as const;
-    const outer = { kind: "program", vars: [], steps: [{ op: "if", cond: yes, then: [] }, spend("lio")], next: 0 };
-    const stack = [outer, branch] as PublicState["stack"];
-    expect(credibilityWarning(shaped({ kind: "chooseAction", playsMade: 3, points: 1, stack }))).toContain(
-      "Last card:",
-    );
-    // Nothing more for this side: points already spent, the rival's, or ones that only place influence.
-    expect(told([spend("lio"), spend("lio")], 1)).toContain("only 1 to spend");
-    expect(told([spend("lio"), spend("sae")])).toContain("only 1 to spend");
-    const placing: Step = { op: "spendPoints", side: "lio", amount: 3, placeOnly: true };
-    expect(told([spend("lio"), placing])).toContain("only 1 to spend");
-    // A loop comes round again until its last item.
-    const looped = (index: number): string | null => {
-      const steps = [spend("lio")];
-      const loop = { kind: "forEach" as const, bind: "c", items: ["a", "b"], index, vars: [], steps, next: 0 };
-      return credibilityWarning(shaped({ kind: "chooseAction", playsMade: 3, points: 1, stack: [loop] }));
-    };
-    expect(looped(0)).toContain("Last card:");
-    expect(looped(1)).toContain("only 1 to spend");
-    // A card in force that gives the side points once a card is played; one at the turn's end comes too late to count.
-    const reacting = (hook: "cardPlayed" | "turnEnd", side: Side): string | null => {
-      const expires = { kind: "turnEnd", turn: 1 } as const;
-      const triggers = [{ source: "c", hook, do: [spend(side)], expires }];
-      return credibilityWarning(shaped({ kind: "chooseAction", playsMade: 3, points: 1, triggers }));
-    };
-    expect(reacting("cardPlayed", "lio")).toContain("Last card:");
-    expect(reacting("cardPlayed", "sae")).toContain("only 1 to spend");
-    expect(reacting("turnEnd", "lio")).toContain("only 1 to spend");
   });
 
   it("counts Hypersonics' extra play: said before it, and the last card is the extra one", () => {

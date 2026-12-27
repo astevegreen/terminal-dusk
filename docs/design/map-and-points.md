@@ -216,9 +216,10 @@ on scoring's numbers and the map; its tech race links are below.
     - Nothing is shown when a side is excused: no gap, and the track does not move.
   - **The warning** (27 Dec 2026 playtest). Before a side's last card of a turn, while it is still short and could
     lose the step, the thin banner says how many points are missing and what falling short costs. A side that has an
-    extra play to come (`tech-race.md`) is told that both are its last. When the step will be lost whatever the card
-    does, because no country is open any more or its points are too few with none to come from that card or one in force, it says that instead of asking for an
-    intervention.
+    extra play to come (`tech-race.md`) is told that both are its last. When no
+    country is open any more, it says that the step will be lost as things stand, instead of asking for an
+    intervention. It never calls the step lost because a card's points are too few: its event, or a later play, may
+    still give more.
   - **The numbers** (owner, 11 Dec 2026, in chat: "Approve", after playtest (c); #1099): at Escalation 0-4 a side
     must spend 2 intervention points a turn, and at 5-6 none; a credibility gap moves the track 1 towards the rival.
     They replace table B (owner, 11 Dec 2026: "Table B"; #1071: 3 at 0-2, 2 at 3-4, none at 5-6), whose 3 points in
