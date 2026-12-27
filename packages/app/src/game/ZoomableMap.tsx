@@ -36,6 +36,7 @@ import { NO_OVERLAY, withInfluence } from "./movePlayer/countryBeat.ts";
 import { MoveBeat, MoveTrail, OutlinedCountries } from "./movePlayer/movePlaying.ts";
 import type { MapControl } from "./map/mapControl.ts";
 import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
+import { useListPicks } from "./map/pausedPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
 import type { MapMode } from "./map/MapPanel.tsx";
 import { aimedElsewhere, resolveTap, tappedCountry, targetOf } from "./map/mapTaps.ts";
@@ -60,6 +61,8 @@ type ZoomableMapProps = {
   choices?: readonly Choice[];
   /** Sends a picked country's answer; left out, nothing can be picked. */
   onAnswer?: ((value: AnswerValue) => void) | undefined;
+  /** The player's answer is on its way: the List keeps its buttons, switched off. */
+  sending?: boolean;
   /** False: the side to move's home box does not pulse (a replay, #771). Left out, it does. */
   homePulse?: boolean;
 };
@@ -73,6 +76,7 @@ function ZoomableMapInner({
   startMode = "map",
   choices = NO_CHOICES,
   onAnswer,
+  sending = false,
   homePulse = true,
 }: Readonly<ZoomableMapProps>) {
   const [mode, setMode] = useState<MapMode>(startMode);
@@ -111,6 +115,7 @@ function ZoomableMapInner({
         : { choices: byCountry, answer: (choice) => onAnswer(choice.value) },
     [byCountry, onAnswer],
   );
+  const listPicks = useListPicks(picks, sending || move?.own === true);
   // The latest of what the handlers read, so the handlers stay the same object and the markers' memo holds.
   const latest = useRef({ picks, onAnswer, layout, pub });
   latest.current = { picks, onAnswer, layout, pub };
@@ -319,7 +324,7 @@ function ZoomableMapInner({
       mode={mode}
       zoom={zoom}
       layout={layout}
-      picks={picks}
+      picks={mode === "list" ? listPicks : picks}
       markers={markers}
       details={details}
       pointed={open?.country}

@@ -24,6 +24,9 @@ export const FIRST_CHOICE = '[data-testid="decision"] button, [data-testid="play
 /** The first glowing country, on the drawn map or in the List (L7, #487): where a placing's choices start. Every
  *  country on the drawn map is a button since #772; only a glowing one is a choice. */
 export const MAP_CHOICE = '[data-testid="map-area"] .dm-marker .dm-pick, [data-testid="map-area"] .map-pick';
+/** The List's button the keyboard is on, when it can still be pressed: a placing asks again after each point, and the
+ *  player goes on with the same country (27 Dec 2026 playtest). */
+export const LIST_CHOICE_HELD = '[data-testid="map-area"] .map-pick:focus:not(:disabled, [aria-disabled="true"])';
 /** The hand strip's chip the keyboard is on (L6, #486): where a card decision's choices start, as they are on the
  *  cards. */
 export const STRIP_CHIP = '[data-testid="hand"] .strip-chip[tabindex="0"]';
@@ -33,7 +36,8 @@ export const ANY_CHIP = '[data-testid="hand"] .strip-chip';
 /**
  * The effect: applies the rule, focuses the first choice inside `root` when it says so (the decision banner's first
  * button; or, when it has none, the first glowing country, as for a placing; or the hand strip's chip, as for a
- * play), and returns the id to remember for the next check. A glowing country is focused without scrolling: the
+ * play), and returns the id to remember for the next check. A keyboard already on a country the new decision offers in
+ * the List stays there. A glowing country is focused without scrolling: the
  * browser must never scroll the map area, which only the one CSS transform moves (Decision 6).
  */
 export function applyDecisionFocus(
@@ -44,7 +48,7 @@ export function applyDecisionFocus(
 ): DecisionId | null {
   if (shouldFocusDecision(previousId, decision, canAnswer)) {
     const banner = root?.querySelector(FIRST_CHOICE);
-    const country = banner ? null : root?.querySelector(MAP_CHOICE);
+    const country = banner ? null : (root?.querySelector(LIST_CHOICE_HELD) ?? root?.querySelector(MAP_CHOICE));
     if (banner) banner.focus();
     else if (country) country.focus({ preventScroll: true });
     else (root?.querySelector(STRIP_CHIP) ?? root?.querySelector(ANY_CHIP))?.focus();

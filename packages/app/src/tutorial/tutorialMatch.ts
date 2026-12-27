@@ -29,6 +29,8 @@ import type { MatchTransport, SubmitResult } from "../transport/matchTransport.t
 export type TutorialCoaching = {
   text: string | null;
   why: string | null;
+  /** The words to show instead while the List is open, for a step that speaks of the drawn map; null for any other. */
+  inList: { text: string; why: string | null } | null;
   chapter: string | null;
   box: { number: number; of: number } | null;
   tip: boolean;
@@ -50,6 +52,7 @@ export type TutorialCoaching = {
 export const NO_COACHING: TutorialCoaching = {
   text: null,
   why: null,
+  inList: null,
   chapter: null,
   box: null,
   tip: false,
@@ -102,6 +105,7 @@ export function createTutorialMatch(
     coaching = {
       text: output.coaching,
       why: output.why,
+      inList: output.inList,
       chapter: output.chapter?.title ?? null,
       box: output.box,
       tip: output.tip !== null,

@@ -9,6 +9,8 @@ export type MapPicks = {
   choices: ReadonlyMap<CountryId, Choice>;
   /** The List answers at once: its buttons are always large enough. */
   answer: (choice: Choice) => void;
+  /** The List's buttons stay in place but switched off (pausedPicks.ts). */
+  paused?: true;
 };
 
 /**

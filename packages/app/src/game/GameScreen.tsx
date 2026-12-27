@@ -193,7 +193,9 @@ function GameScreenView({
               choices={choices}
               none={NO_CHOICES}
               hideUntilIntervene={played !== undefined && waiting?.kind === "chooseAction"}
-              render={(shown) => <MapArea frame={frame} choices={shown} onAnswer={onAnswer} homePulse={turnCues} />}
+              render={(shown) => (
+                <MapArea frame={frame} choices={shown} onAnswer={onAnswer} sending={sending} homePulse={turnCues} />
+              )}
             />
             {/* An era's scoring walks region by region over the map (#777; ScoringHold holds the frame). */}
             <ScoringPanels />

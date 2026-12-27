@@ -13,6 +13,7 @@ import {
   applyDecisionFocus,
   shouldFocusDecision,
 } from "./decisionFocus.tsx";
+import { LIST_CHOICE_HELD } from "./decisionFocusRule.ts";
 import type { FocusRoot } from "./decisionFocus.tsx";
 import { GameScreen } from "./GameScreen.tsx";
 import type { GameScreenProps } from "./GameScreen.tsx";
@@ -154,7 +155,7 @@ describe("focus for a decision whose choices are on the cards", () => {
       },
     };
     applyDecisionFocus(null, decision("d1"), true, root);
-    expect(seen).toEqual([FIRST_CHOICE, MAP_CHOICE, STRIP_CHIP]);
+    expect(seen).toEqual([FIRST_CHOICE, LIST_CHOICE_HELD, MAP_CHOICE, STRIP_CHIP]);
     expect(focused).toBe(STRIP_CHIP);
   });
   it("goes to the first chip when the keyboard's place in the strip is on a pile's button (#774)", () => {
@@ -168,7 +169,7 @@ describe("focus for a decision whose choices are on the cards", () => {
       },
     };
     applyDecisionFocus(null, decision("d1"), true, root);
-    expect(seen).toEqual([FIRST_CHOICE, MAP_CHOICE, STRIP_CHIP, ANY_CHIP]);
+    expect(seen).toEqual([FIRST_CHOICE, LIST_CHOICE_HELD, MAP_CHOICE, STRIP_CHIP, ANY_CHIP]);
     expect(focused).toBe(ANY_CHIP);
   });
 });
@@ -192,7 +193,7 @@ describe("focus for a decision whose choices are countries (L7, #487)", () => {
       },
     };
     applyDecisionFocus(null, decision("d1"), true, root);
-    expect(seen).toEqual([FIRST_CHOICE, MAP_CHOICE]);
+    expect(seen).toEqual([FIRST_CHOICE, LIST_CHOICE_HELD, MAP_CHOICE]);
     expect(focused).toBe(MAP_CHOICE);
     // Without scrolling: only the map's one CSS transform may move the map area (Decision 6).
     expect(options).toEqual({ preventScroll: true });

@@ -35,6 +35,8 @@ export type TutorialOutput = {
   coaching: string | null;
   /** The fuller words behind "Why?", filled the same way, or null when there are none. */
   why: string | null;
+  /** Both again for a player who has the List open instead of the drawn map, or null when the words fit both. */
+  inList: { text: string; why: string | null } | null;
   /** The chapter being taught, or null among the tips and once the coaching is over. */
   chapter: { id: string; title: string } | null;
   /** Which of the lesson's boxes shows ("3 of 9"), or null when none does. */
@@ -117,6 +119,7 @@ function showStep(r: TutorialRunner, frame: Frame): TutorialRunner {
 const SILENT = {
   coaching: null,
   why: null,
+  inList: null,
   chapter: null,
   box: null,
   tip: null,
@@ -154,6 +157,7 @@ function outputOf(r: TutorialRunner, frame: Frame): TutorialOutput {
     ...named,
     coaching: filled.text,
     why: filled.why,
+    inList: filled.inList ?? null,
     box: { number: r.chapter + 1, of: r.lesson.chapters.length },
     tip: null,
     style: step.style,
@@ -187,8 +191,8 @@ function final(runner: TutorialRunner, frame: Frame): TutorialOutput {
   if (r.coachingOver || r.active || r.tips !== null) return ended;
   const shown = showStep(r, frame);
   if (!shown.active) return ended;
-  const { coaching, why, chapter, box, style, piece } = outputOf(shown, frame);
-  return { ...ended, coaching, why, chapter, box, style, piece };
+  const { coaching, why, inList, chapter, box, style, piece } = outputOf(shown, frame);
+  return { ...ended, coaching, why, inList, chapter, box, style, piece };
 }
 
 /**

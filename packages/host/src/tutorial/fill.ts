@@ -10,17 +10,22 @@ import * as live from "./livePoints.ts";
 import type { Matcher } from "./matching.ts";
 
 /** A line as a lesson gives it: its words and, for a step, its variants. */
-export type Line = {
-  say: Say;
-  why?: Say;
-  variants?: readonly { if: readonly Condition[]; say: Say; why?: Say; allow?: readonly Matcher[] }[];
+export type Line = Words & {
+  variants?: readonly (Words & { if: readonly Condition[]; allow?: readonly Matcher[] })[];
 };
+/** Words and fuller words, with those for the List where the words speak of the drawn map. */
+type Words = { say: Say; why?: Say; inList?: { say: Say; why?: Say } };
 /** One line, or several shown together (Decision (architect), #701). */
 type Say = string | readonly string[];
 
+type FilledWords = { text: string; why: string | null };
 /** The variant chosen (its index, or null for the line's own words), its filled text and fuller words (`why`, null when
- *  it has none), and its own allow, if any. */
-export type Filled = { variant: number | null; text: string; why: string | null; allow?: readonly Matcher[] };
+ *  it has none), the same for the List when it has its own, and its own allow, if any. */
+export type Filled = FilledWords & {
+  variant: number | null;
+  inList?: FilledWords;
+  allow?: readonly Matcher[];
+};
 
 /** Era 1's turns: a game no longer than this ends when Era 1 does (docs/design/eras.md). */
 const ERA_1_TURNS = 3;
@@ -180,11 +185,16 @@ export function fillLine(line: Line, frame: Frame, ruleset: Ruleset): Filled {
   const variants = line.variants ?? [];
   const index = variants.findIndex((v) => allHold(v.if, frame, ruleset));
   const chosen = index < 0 ? undefined : variants[index]!;
+  const { say, inList } = chosen ?? line;
   const why = chosen?.why ?? line.why;
+  const fill = (words: Say, fuller: Say | undefined): FilledWords => ({
+    text: fillSay(words, frame, ruleset),
+    why: fuller === undefined ? null : fillSay(fuller, frame, ruleset),
+  });
   return {
     variant: chosen === undefined ? null : index,
-    text: fillSay((chosen ?? line).say, frame, ruleset),
-    why: why === undefined ? null : fillSay(why, frame, ruleset),
+    ...fill(say, why),
+    ...(inList === undefined ? {} : { inList: fill(inList.say, inList.why ?? why) }),
     ...(chosen?.allow === undefined ? {} : { allow: chosen.allow }),
   };
 }

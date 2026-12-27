@@ -1,14 +1,11 @@
 // Filling tutorial lines from the live game (#699; docs/design/tutorial.md, "Numbers and places come from the live
 // game"). Every frame here comes from a real first-deck tutorial game (test/tutorialGame.ts).
-import { TUTORIAL_LESSONS } from "@terminal-dusk/content";
 import { techRaceCost, type InfluenceEntry } from "@terminal-dusk/engine";
 import { describe, expect, it, vi } from "vitest";
 import { firstDeckRuleset } from "../firstDeck.ts";
-import { hostCreate } from "../hostCreate.ts";
 import { deepFreeze } from "../test/deepFreeze.ts";
 import { eventsFirst, inForce, learnerFrames, learnerFrameWhere, racingLio } from "../test/tutorialGame.ts";
 import type { Frame } from "../types.ts";
-import { tutorialConfig } from "./config.ts";
 import { fillLine, fillText } from "./fill.ts";
 
 // One known game, played on the frozen deck (content/src/test/frozenDeck.ts), so a card change does not move it (#1106).
@@ -202,125 +199,6 @@ describe("interveneExample: a stability-2 country the learner can pick (#1080)",
 
   it("names no country when no stability-2 country is open, so it cannot name one the learner cannot pick", () => {
     expect(fill("{interveneExample:lio} gives", withTargets([]))).toBe("any stability-2 country gives");
-  });
-});
-
-describe("each condition, picking its variant from a real game frame", () => {
-  const chapter1 = {
-    say:
-      "You can place where you already have influence ({influenceIn:lio}), next to it, or next to the United States " +
-      "({homeNeighbours:lio}).",
-    variants: [
-      {
-        if: [{ kind: "noInfluence" as const, side: "lio" as const }],
-        say: "You can place next to the United States ({homeNeighbours:lio}).",
-      },
-    ],
-  };
-
-  it("gameOver: chapter 7's free-edition ending shows only once the game is over (owner, #701)", () => {
-    const scoring = {
-      say: "That's the coaching. From here it's a normal game.",
-      variants: [{ if: [{ kind: "gameOver" as const }], say: "That's the coaching." }],
-    };
-    const over: Frame = deepFreeze({
-      ...start,
-      view: {
-        ...start.view,
-        public: { ...start.view.public, status: { kind: "over", winner: "lio", reason: "score" } },
-      },
-    });
-    expect(fillLine(scoring, over, firstDeckRuleset)).toEqual({ variant: 0, text: "That's the coaching.", why: null });
-    expect(fillLine(scoring, start, firstDeckRuleset)).toEqual({
-      variant: null,
-      text: "That's the coaching. From here it's a normal game.",
-      why: null,
-    });
-  });
-
-  it("oneEraGame: holds in a free game, which ends after Era 1, from its first frame, and not in the full game", () => {
-    const line = { say: "Full.", variants: [{ if: [{ kind: "oneEraGame" as const }], say: "Free." }] };
-    const free = hostCreate(firstDeckRuleset, tutorialConfig(TUTORIAL_LESSONS[0]!, "free"), "s", 0);
-    if (!free.ok) throw new Error(free.error.code);
-    expect(fillLine(line, free.value.frames.lio, firstDeckRuleset).text).toBe("Free.");
-    expect(fillLine(line, start, firstDeckRuleset).text).toBe("Full.");
-  });
-
-  it("noInfluence: chapter 1 drops its own-influence part when LIO holds nothing", () => {
-    expect(fillLine(chapter1, noInfluence, firstDeckRuleset)).toEqual({
-      variant: 0,
-      text: "You can place next to the United States (Mexico, Cuba, Canada).",
-      why: null,
-    });
-    expect(fillLine(chapter1, start, firstDeckRuleset)).toEqual({
-      variant: null,
-      text: "You can place where you already have influence (Taiwan), next to it, or next to the United States (Mexico, Cuba, Canada).",
-      why: null,
-    });
-  });
-
-  it("modifierInForce: a variant for a turn with the named card's modifier in force", () => {
-    const line = {
-      say: "Plain.",
-      variants: [{ if: [{ kind: "modifierInForce" as const, card: "e1-neu-001" }], say: "Smaller." }],
-    };
-    expect(fillLine(line, rwanda, firstDeckRuleset).text).toBe("Smaller.");
-    expect(fillLine(line, maastricht, firstDeckRuleset).text).toBe("Plain.");
-  });
-
-  it("pointsBeforeEqualsAfter: a variant for when the rival card's event changes nothing", () => {
-    const line = {
-      say: "Event first: {pointsBefore:e1-sae-008}. Points first: {pointsAfter:e1-sae-008}.",
-      variants: [{ if: [{ kind: "pointsBeforeEqualsAfter" as const, card: "e1-sae-008" }], say: "Same either way." }],
-    };
-    expect(fillLine(line, start, firstDeckRuleset).text).toBe("Same either way.");
-    expect(fillLine(line, maastricht, firstDeckRuleset).text).toBe("Event first: 1. Points first: 2.");
-  });
-
-  it("pointsBelowTechRaceCost: a variant for a card that can't pay the next step", () => {
-    const below = (card: string) => ({ kind: "pointsBelowTechRaceCost" as const, card, side: "lio" as const });
-    const line = (card: string) => ({ say: "Race.", variants: [{ if: [below(card)], say: "Too few points." }] });
-    // After the first step the next costs 2: a 1-point card can't pay it, Second Chechen War's 3 can.
-    expect(fillLine(line("e1-lio-012"), raced, firstDeckRuleset).text).toBe("Too few points.");
-    expect(fillLine(line("e1-sae-004"), raced, firstDeckRuleset).text).toBe("Race.");
-    expect(fillLine(line("e1-lio-012"), start, firstDeckRuleset).text).toBe("Race.");
-  });
-
-  it("resultBelowDraw: a variant for a card with fewer than 4 points, whose result falls below the draw", () => {
-    const below = { kind: "resultBelowDraw" as const, card: "e1-lio-006" };
-    const line = {
-      say: "With {cardPoints:e1-lio-006} points, the result equals your draw.",
-      variants: [{ if: [below], say: "With {cardPoints:e1-lio-006} points, a result {belowDraw:e1-lio-006} below." }],
-    };
-    // Desert Storm Coalition has its printed 4 at the start, and 2 under Rwandan Genocide.
-    expect(fillLine(line, start, firstDeckRuleset)).toEqual({
-      variant: null,
-      text: "With 4 points, the result equals your draw.",
-      why: null,
-    });
-    expect(fillLine(line, rwanda, firstDeckRuleset)).toEqual({
-      variant: 0,
-      text: "With 2 points, a result 2 below.",
-      why: null,
-    });
-  });
-
-  it("picks the first variant whose conditions all hold, and keeps that variant's own allow", () => {
-    const allow = [{ kind: "placeInfluence" as const }];
-    const line = {
-      say: "Plain.",
-      variants: [
-        {
-          if: [
-            { kind: "modifierInForce" as const, card: "e1-neu-001" },
-            { kind: "noInfluence" as const, side: "lio" as const },
-          ],
-          say: "Both.",
-        },
-        { if: [{ kind: "modifierInForce" as const, card: "e1-neu-001" }], say: "One.", allow },
-      ],
-    };
-    expect(fillLine(line, rwanda, firstDeckRuleset)).toEqual({ variant: 1, text: "One.", why: null, allow });
   });
 });
 

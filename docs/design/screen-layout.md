@@ -335,7 +335,12 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
   move of the rival's own (its lead card, or its next card). Where nothing tells which card did something, the recap names none ("For SAE: Poland +1."). On a phone it
   stands in the empty strip at the map's left, under the map tools, and scrolls inside itself when long: it covers no
   country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card, or with the folded card, the answers and
-  the lasting chips all showing, it stands in the chips' row instead, one line high and scrolling while any chip shows. On a large screen it stands in the map's top right corner beside the map tools.
+  the lasting chips all showing, it stands in the chips' row instead, one line high and scrolling while any chip shows. On a large screen it stands beside the map
+  tools: over the whole map it keeps to their row, low and wide, so no region's name or home box is under it, and
+  zoomed in it stands in the top right corner below the region header, where the zoom keeps clear of it. With the List
+  open it shares a row above the List with the lasting chips, as on a phone (27 Dec 2026 playtest).
+- After each point the List stays where it is: its buttons stay in place, switched off, until the point has landed, and
+  the keyboard stays on the country just used while it can still be chosen (27 Dec 2026 playtest).
 - Several of the rival's moves before you answer are told in one recap, their lines in the order they happened: its
   lead card that resolves just before yours, or reactions at a turn's end, then what it does next. "Show again" plays
   them all, and lines you have tapped away do not come back with a later move (Decision (architect), #1106).

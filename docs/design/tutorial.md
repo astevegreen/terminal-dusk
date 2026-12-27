@@ -284,6 +284,28 @@ Each shows once, from turn 2.
 - "That's the coaching. From here it's a normal game."
 - In the free edition the game is over by then, so it drops its second sentence (owner, 28 Nov 2026).
 
+### With the List open
+
+The List shows no glowing country, middle number or yellow mark, so boxes 3, 5 and 6 have words of their own while it is
+open (27 Dec 2026 playtest; Claude's words, not the owner's). Only the lines that change are listed.
+
+Box 3:
+
+- "Tap a Place button to add 1 influence in its country. The number beside a name is how far ahead one side is there."
+- Why? "Each influence costs 1 point and goes in your own opening countries. You control a country when your influence
+  there is at least its stability, and at least SAE's influence plus its stability. Press a region's name to see each
+  country's stability and both sides' influence."
+
+Box 5:
+
+- "You have 1 point. Press Place influence, then a Place button. For the rest of this turn, your plays are worth 1
+  more."
+
+Box 6, and when these points win no battleground:
+
+- "2 more influence makes Mexico yours. It is a battleground: worth extra when regions score."
+- "Some countries are battlegrounds: worth extra when regions score."
+
 ## How we know it works
 
 The 15 testers of round 5 play again. The target: at least 10 of them get past turn 2 (3 did in round 5), and fewer than

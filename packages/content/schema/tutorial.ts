@@ -133,6 +133,12 @@ const matcher = z.strictObject({
 const says = z.union([lineText, z.array(lineText).min(1)]);
 
 /**
+ * The words to show instead while the player has the List open, for words that speak of the drawn map (a glowing
+ * country, the middle number). Its `why` left out, the step's or variant's own `why` serves both.
+ */
+const inList = z.strictObject({ say: says, why: says.exactOptional() });
+
+/**
  * Another full text for a step, used when every condition in `if` holds in the live game. A coach step's variant may
  * carry its own `allow`, used instead of the step's; a hint's may not. Its own `why` replaces the step's too.
  */
@@ -140,6 +146,7 @@ const variant = z.strictObject({
   if: z.array(condition).min(1),
   say: says,
   why: says.exactOptional(),
+  inList: inList.exactOptional(),
   allow: z.array(matcher).min(1).exactOptional(),
 });
 
@@ -171,6 +178,7 @@ const step = z
     when: trigger,
     say: says,
     why: says.exactOptional(),
+    inList: inList.exactOptional(),
     okGoesOn: z.literal(true).exactOptional(),
     live: z.literal(true).exactOptional(),
     style: z.enum(["coach", "hint"]).default("coach"),

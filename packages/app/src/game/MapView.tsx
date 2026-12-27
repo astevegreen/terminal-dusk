@@ -40,24 +40,25 @@ const countriesIn = (map: GameMap, region: Region): Country[] => map.countries.f
 /**
  * A country you may pick now (L7, #487): a button named after the choice, which answers at once. One that cannot be
  * taken stays focusable, marked `aria-disabled`, sends nothing, and says why under its name when there is a reason
- * (#916).
+ * (#916). While the picks are paused every one is like that, so the keyboard keeps its place.
  */
 function PickButton({ picks, country }: Readonly<{ picks: MapPicks | undefined; country: Country }>) {
   const choice = picks?.choices.get(country.id);
   if (picks === undefined || choice === undefined) return null;
   const why = choice.why;
   const off = choice.disabled === true;
+  const paused = picks.paused === true;
   return (
     <button
       type="button"
       className="map-pick"
       style={TAP}
       data-choice={choice.text}
-      disabled={off && why === undefined}
-      aria-disabled={off && why !== undefined ? true : undefined}
+      disabled={off && why === undefined && !paused}
+      aria-disabled={paused || (off && why !== undefined) ? true : undefined}
       title={why ?? choice.note?.says}
       onClick={() => {
-        if (!off) picks.answer(choice);
+        if (!off && !paused) picks.answer(choice);
       }}
     >
       {choice.text}

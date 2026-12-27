@@ -15,6 +15,7 @@ import { ChipRow } from "./chipRow.tsx";
 import { chipsOf } from "./lastingChips.ts";
 import { MoveBeat, MoveSummary } from "./movePlayer/movePlaying.ts";
 import "./lastingChips.css";
+import "./notesRow.css";
 
 /** One number for each beat, so a card that fires twice in a row pulses twice (the chip is drawn again). */
 const beatIds = new WeakMap<object, number>();

@@ -218,10 +218,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   purchase unlocks. [27 Dec 2026, playtest number 4]
 - In the tutorial's turn 1, LIO must not lose the Credibility step when the coach allowed only placing on every spend
   (`packages/engine/src/credibilityTurn.ts`, `packages/app/src/tutorial/`). [27 Dec 2026, playtest number 2]
-- Placing from the List must keep the scroll position and the keyboard's country (`packages/app/src/game/MapView.tsx`).
-  [27 Dec 2026, playtest number 7]
-- The List's end must leave room for the lasting chips on a wide screen (`packages/app/src/game/gameScreen.css`).
-  [27 Dec 2026, playtest number 8]
 - Every game must warn, before a side's last card of a turn, that Credibility is still owed and what falling short costs
   (`packages/app/src/game/regions.tsx`). [27 Dec 2026, playtest number 9]
 - The region bar and the era scoring must say "controls no country", not "not present"
@@ -232,10 +228,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   [27 Dec 2026, playtest pictures S3]
 - The chosen options of a new online game and of a ranked search must look chosen
   (`packages/app/src/online/LobbyView.tsx`, `RankedView.tsx`). [27 Dec 2026, playtest pictures S7]
-- The summary of the rival's move must not cover map labels or List rows on a large screen
-  (`packages/app/src/game/lastingChips.css`). [27 Dec 2026, playtest pictures S10]
-- The tutorial's coach must speak of the List's Place buttons while the List is open
-  (`packages/content/tutorial/first-game.json`). [27 Dec 2026, playtest pictures S11]
 - The scoring card's Worth line must name the point for each battleground held (`packages/app/src/game/scoringCard.tsx`).
   [27 Dec 2026, playtest pictures S12]
 - The scoring card's buttons must look like the game's other buttons; confirm first (`packages/app/src/game/scoringWalk.css`).

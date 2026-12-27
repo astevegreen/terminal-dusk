@@ -12,6 +12,7 @@ import { useCoachLayout } from "./coachLayout.ts";
 import { pieceName } from "./coachTarget.ts";
 import { CoachingPanel } from "./CoachingPanel.tsx";
 import { useHeldCoaching } from "./heldCoaching.ts";
+import { useScreenFlags } from "../screenFlags.tsx";
 import type { TutorialCoaching } from "./tutorialMatch.ts";
 import "./tutorial.css";
 
@@ -42,9 +43,12 @@ const TIP = "Tip";
 
 type WordsProps = Readonly<{ coaching: TutorialCoaching; gameOver: boolean; about: string | null; whyOpen: boolean }>;
 
-/** The box's or the tip's words, or the end line once the coaching is over with nothing more to say. */
+/** The box's or the tip's words (the List's own while it is open), or the end line once the coaching is over with
+ *  nothing more to say. */
 function CoachWords({ coaching, gameOver, about, whyOpen }: WordsProps) {
-  const { text, over, tip, chapter, box, style, why } = coaching;
+  const { over, tip, chapter, box, style } = coaching;
+  const { list } = useScreenFlags();
+  const { text, why } = (list ? coaching.inList : null) ?? coaching;
   if (over && text === null)
     return <CoachingPanel text={gameOver ? COACHING_OVER_GAME_ENDED : COACHING_OVER} title={null} style="hint" />;
   return (

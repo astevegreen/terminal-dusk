@@ -30,6 +30,8 @@ export type NotesPage = {
   setInForce: (inForce: InForce) => void;
   /** A placing that offers every country, SAE in control of each, so each box carries a mark (plaqueRows.e2e.ts). */
   setPicking: () => void;
+  /** One point placed in the last country, and the same placing asked again (listView.e2e.ts). */
+  placeAgain: () => void;
 };
 
 /** The cards of the modifiers and of the waiting reactions, the lasting markers, and the era. */
@@ -157,6 +159,12 @@ const page: NotesPage = {
         influence: map.countries.map((c) => ({ country: c.id, lio: 1, sae: 9 })),
       }),
       picking,
+    ),
+  placeAgain: () =>
+    bring(
+      [{ kind: "influencePlaced", visibility: "public", side: "lio", country: map.countries.at(-1)!.id, cost: 2 }],
+      (pub) => pub,
+      { ...picking, id: "notes-place-2" },
     ),
 };
 
