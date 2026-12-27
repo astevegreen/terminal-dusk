@@ -116,22 +116,30 @@ test("the country the keyboard is on wears dashes of their own colour, in front 
     page.evaluate(() => document.activeElement?.closest<HTMLElement>(".dm-marker")?.dataset["country"]);
   for (let i = 0; i < 90 && (await there()) !== "france"; i++) await page.keyboard.press("Tab"); // NOSONAR: one Tab at a time
   expect(await there()).toBe("france");
-  // The dashes go round this one country: the button they are drawn on is no larger than its plaque or badge.
+  // The dashes go round this one country: the frame they are drawn on (inside a badge's larger button) is no larger than
+  // its plaque or badge, and the button stays a tap target.
   const sizes = await france.evaluate((marker) => {
     const drawn = [...marker.querySelectorAll(".dm-plaque, .dm-badge")].map((el) => el.getBoundingClientRect());
     const box = drawn.find((r) => r.width > 0)!;
-    const ring = document.activeElement!.getBoundingClientRect();
-    return { wider: ring.width - box.width, taller: ring.height - box.height };
+    const button = document.activeElement!.getBoundingClientRect();
+    const frame = getComputedStyle(document.activeElement!, "::before");
+    const inside = frame.content !== "none";
+    const scale = button.width / (document.activeElement as HTMLElement).offsetWidth;
+    const width = inside ? Number.parseFloat(frame.width) * scale : button.width;
+    const height = inside ? Number.parseFloat(frame.height) * scale : button.height;
+    return { wider: width - box.width, taller: height - box.height, tap: Math.min(button.width, button.height) };
   });
   // A large screen's plaque is 36 px tall in a 44 px tap area.
   expect(sizes.wider).toBeLessThanOrEqual(2);
   expect(sizes.taller).toBeLessThanOrEqual(10);
+  expect(sizes.tap).toBeGreaterThanOrEqual(44);
   for (const theme of THEMES) {
     await page.evaluate((name) => {
       for (const el of document.querySelectorAll<HTMLElement>("[data-theme]")) el.dataset["theme"] = name;
     }, theme);
     const look = await france.evaluate((marker) => {
-      const css = getComputedStyle(document.activeElement!);
+      const inside = getComputedStyle(document.activeElement!, "::before");
+      const css = inside.content === "none" ? getComputedStyle(document.activeElement!) : inside;
       const layers = [...document.querySelectorAll(".dm-marker")]
         .filter((m) => m !== marker)
         .map((m) => Number(getComputedStyle(m).zIndex));

@@ -291,22 +291,24 @@
   z-index: 5;
 }
 .dm-pick:focus-visible,
-.dm-tap:focus-visible {
+.dm-tap:focus-visible,
+.dm-world[data-form="badge"] :is(.dm-pick, .dm-tap):focus-visible::before {
   outline: calc(4 * var(--ui-px)) dashed var(--map-country-focus);
   outline-offset: calc(2 * var(--ui-px));
   /* The dashes' halo: under them, in the 2 px gap before them and just outside, so they show on any part of the picture. */
   box-shadow: 0 0 0 calc(calc(6 * var(--ui-px)) + var(--map-halo-width)) var(--map-halo);
 }
-/* A badge's tap area reaches over its neighbours, so there the button draws in to the badge and the dashes go round that
-   one country; what a finger can tap stays as large. */
+/* A badge's tap area reaches over its neighbours, so there the dashes go round a frame of the badge's size inside the
+   button, which itself stays as large to tap. */
 .dm-world[data-form="badge"] :is(.dm-pick, .dm-tap):focus-visible {
-  inset: calc((var(--dm-h) - var(--dm-badge-h)) / 2) calc((var(--dm-w) - var(--dm-badge-w)) / 2);
-  border-radius: calc(var(--dm-badge-h) / 2);
+  outline: none;
+  box-shadow: none;
 }
 .dm-world[data-form="badge"] :is(.dm-pick, .dm-tap):focus-visible::before {
   content: "";
   position: absolute;
-  inset: calc((var(--dm-badge-h) - var(--dm-h)) / 2) calc((var(--dm-badge-w) - var(--dm-w)) / 2);
+  inset: calc((var(--dm-h) - var(--dm-badge-h)) / 2) calc((var(--dm-w) - var(--dm-badge-w)) / 2);
+  border-radius: calc(var(--dm-badge-h) / 2);
 }
 
 /* A tapped country's details box: anchored at the country, at its screen size, beside its plaque. */

@@ -33,9 +33,12 @@ export async function watchFocus(page: Page): Promise<void> {
         return Array.from(labels ?? []).some((l) => (l.textContent ?? "").trim() !== "");
       };
       const hasRing = (el: Element): boolean => {
-        const css = getComputedStyle(el);
-        const outline = css.outlineStyle !== "none" && Number.parseFloat(css.outlineWidth) > 0;
-        return outline || css.boxShadow !== "none";
+        // On the control itself, or on the frame drawn inside it, as on a country's badge (map/markers.css).
+        return [getComputedStyle(el), getComputedStyle(el, "::before")].some((css, at) => {
+          if (at === 1 && css.content === "none") return false;
+          const outline = css.outlineStyle !== "none" && Number.parseFloat(css.outlineWidth) > 0;
+          return outline || css.boxShadow !== "none";
+        });
       };
       document.addEventListener(
         "focusin",
