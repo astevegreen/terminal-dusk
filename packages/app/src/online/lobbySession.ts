@@ -144,6 +144,12 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
     await Promise.all([readGames(), readInvites()]);
   };
 
+  /** A read the player asked for: what the last cancel said is old by then. A cancel's own read keeps it. */
+  const asked = (read: () => Promise<void>) => (): Promise<void> => {
+    setInvites({ cancelRefusal: null });
+    return read();
+  };
+
   const copyText = async (text: string): Promise<void> => {
     try {
       await options.copy(text);
@@ -220,11 +226,14 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
       // Cancelled, joined or gone: the invite is not open any more, so its code leaves the screen even if the reads fail.
       const list = snapshot.invites.list?.filter((one) => one.code !== code) ?? null;
       setInvites({ cancelling: null, cancelRefusal: refusal, list });
-      if (snapshot.create.code === code) publish({ create: { ...snapshot.create, code: null } });
+      const { create } = snapshot;
+      if (create.code === code) publish({ create: { ...create, code: null } });
+      // Its place under the 5 is free, so New game no longer says they are all taken.
+      if (create.refusal === "inviteLimit") publish({ create: { ...create, refusal: null } });
       await (refusal === "inviteStarted" ? readBoth() : readInvites());
     },
 
-    refreshInvites: readInvites,
+    refreshInvites: asked(readInvites),
 
     async join(code) {
       if (snapshot.join.busy) return;
@@ -255,6 +264,6 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
       setJoin({ askSide: null });
     },
 
-    refresh: readBoth,
+    refresh: asked(readBoth),
   };
 }

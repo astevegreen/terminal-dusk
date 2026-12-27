@@ -26,6 +26,21 @@ async function rigWith(...invites: OpenInvite[]): Promise<LobbyRig> {
   await r.lobby.start();
   return r;
 }
+/** Holds the reply to the next request until `release` is called; the requests after it are answered at once. */
+function holdNext(r: LobbyRig): () => void {
+  let release = (): void => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const { fetch } = r.fake.endpoint;
+  let first = true;
+  r.fake.endpoint.fetch = async (url, init) => {
+    const wait = first;
+    first = false;
+    const reply = await fetch(url, init);
+    if (wait) await held;
+    return reply;
+  };
+  return () => release();
+}
 const state = (r: LobbyRig) => r.lobby.getSnapshot().invites;
 const page = (r: LobbyRig): string =>
   renderToString(
@@ -177,17 +192,7 @@ describe("a failed read", () => {
 
   it("only the newest read changes the list", async () => {
     const r = await rigWith();
-    let release = (): void => {};
-    const held = new Promise<void>((resolve) => (release = resolve));
-    const { fetch } = r.fake.endpoint;
-    let first = true;
-    r.fake.endpoint.fetch = async (url, init) => {
-      const wait = first;
-      first = false;
-      const reply = await fetch(url, init);
-      if (wait) await held;
-      return reply;
-    };
+    const release = holdNext(r);
     r.fake.answerList(listed(A));
     const older = r.lobby.refreshInvites();
     r.fake.answerList(listed(B));
@@ -222,6 +227,42 @@ describe("cancel", () => {
     r.fake.answerList("throw");
     await r.lobby.cancelInvite(A.code);
     expect(state(r)).toMatchObject({ list: [B], refusal: "network" });
+  });
+
+  it("is not undone by an older read that answers late, even when the read after it fails", async () => {
+    const r = await rigWith(A, B);
+    const release = holdNext(r);
+    r.fake.answerList(listed(A, B));
+    const older = r.lobby.refreshInvites();
+    r.fake.answerNext({ status: 200, body: { ok: true } });
+    r.fake.answerList("throw");
+    await r.lobby.cancelInvite(A.code);
+    release();
+    await older;
+    expect(state(r).list).toEqual([B]);
+  });
+
+  it("clears New game's word that all 5 places are taken", async () => {
+    const r = await rigWith(A, B);
+    r.fake.answerNext(refusedWith(409, "inviteLimit"));
+    await r.lobby.create();
+    expect(page(r)).toContain(LOBBY_REFUSAL.inviteLimit);
+    r.fake.answerNext({ status: 200, body: { ok: true } });
+    r.fake.answerList(listed(B));
+    await r.lobby.cancelInvite(A.code);
+    expect(page(r)).not.toContain(LOBBY_REFUSAL.inviteLimit);
+  });
+
+  it.each(["refresh", "refreshInvites"] as const)("a failed one's message goes at the next %s", async (read) => {
+    const r = await rigWith(A);
+    r.fake.answerNext("throw");
+    await r.lobby.cancelInvite(A.code);
+    expect(part(r)).toContain(LOBBY_REFUSAL.network);
+    if (read === "refresh") r.fake.answerNext({ status: 200, body: [] });
+    r.fake.answerList(listed());
+    await r.lobby[read]();
+    expect(part(r)).not.toContain(LOBBY_REFUSAL.network);
+    expect(part(r)).toContain(NO_INVITES);
   });
 
   it("that lost to a friend's join says the game has started and shows it under My games", async () => {
