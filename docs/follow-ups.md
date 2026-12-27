@@ -216,10 +216,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   Game holds. Now the button says "1991 to 2027" and the text "plays on to 2025" (`OFFER_TEXT`,
   `packages/app/src/tutorial/FullGameOffer.tsx`). Not to be built until the owner has decided what is free and what the
   purchase unlocks. [27 Dec 2026, playtest number 4]
-- In the tutorial's turn 1, LIO must not lose the Credibility step when the coach allowed only placing on every spend
-  (`packages/engine/src/credibilityTurn.ts`, `packages/app/src/tutorial/`). [27 Dec 2026, playtest number 2]
-- Every game must warn, before a side's last card of a turn, that Credibility is still owed and what falling short costs
-  (`packages/app/src/game/regions.tsx`). [27 Dec 2026, playtest number 9]
 - The region bar and the era scoring must say "controls no country", not "not present"
   (`packages/app/src/game/map/RegionLabel.tsx`, `scoringWalk.ts`). [27 Dec 2026, playtest pictures S1]
 - The Escalation track must light as many squares as its number (`packages/app/src/game/tracks.tsx`).

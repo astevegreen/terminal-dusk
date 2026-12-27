@@ -19,6 +19,7 @@ import "./handStrip.css";
 import "./decisionBanner.css";
 import { firstDeckArt } from "./cardArt.ts";
 import { mapChoices, reasonsFor } from "./choiceReasons.ts";
+import { credibilityWarning } from "./credibilityWarning.ts";
 import { chipsOf } from "./handCards.tsx";
 import { handPointsOf } from "./handPoints.ts";
 import { Abilities } from "./abilities.tsx";
@@ -163,6 +164,7 @@ function GameScreenView({
               question={
                 sending ? <p className="game-waiting">{SENDING_TEXT}</p> : waitingPrompt(data, onAnswer, "thin")
               }
+              owed={waiting === null || sending ? null : credibilityWarning(frame)}
               refusal={refusal}
               alert={alert}
               result={pub.status.kind === "over" ? gameOverText(pub.status, frame.viewer) : null}

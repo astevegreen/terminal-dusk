@@ -39,6 +39,14 @@
   font-style: italic;
   font-weight: normal;
 }
+/* What the player still owes before the turn's end (credibilityWarning.ts): a line of its own under the question. */
+.game > .game-prompt > .game-owed {
+  font-weight: normal;
+}
+.game > .game-prompt > .game-owed::before {
+  content: "! " / "";
+  font-weight: bold;
+}
 /* The newest log line. Its button is a tap target tall: the line shows at the foot, in the banner's row, and the rest
    reaches up over the middle of the status strip, where nothing is tappable. The banner is narrow enough then to keep
    clear of the menu. Its look is the --game-ticker-* settings. */

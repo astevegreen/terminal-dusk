@@ -79,6 +79,8 @@ type ThinBannerProps = {
   log: readonly LogLine[];
   /** The waiting decision's question, or null when this screen has none to answer. */
   question: ReactNode;
+  /** What the player still owes before the turn's end (credibilityWarning.ts); null or left out, nothing. */
+  owed?: string | null;
   refusal?: string | null | undefined;
   /** The page's own warning, such as the AI's refused answer. */
   alert?: ReactNode;
@@ -103,6 +105,7 @@ function after(result: string | null, waiting: string | null): ReactNode {
 export function ThinBanner({
   log,
   question,
+  owed = null,
   refusal,
   alert,
   result,
@@ -115,6 +118,11 @@ export function ThinBanner({
     <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
       {alert}
       {question}
+      {owed !== null && (
+        <p className="game-owed" data-testid="credibility-warning">
+          {owed}
+        </p>
+      )}
       {typeof refusal === "string" && <output role="alert">{refusalLine(refusal)}</output>}
       {/* While a move plays, the event playing now and Skip take the newest line's place (#885). */}
       <BeatLine>

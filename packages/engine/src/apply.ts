@@ -41,7 +41,7 @@ export function apply(ruleset: Ruleset, state: GameState, answer: Answer): Appli
   const next = copyState(state);
   next.meta.seq += 1;
   // Credibility's record of the turn (#1140): read before the answer changes anything.
-  noteAnswer(next, answer.side, answer.standIn === true);
+  noteAnswer(next, answer.side, { standIn: answer.standIn === true, coached: answer.coached === true });
   const events: GameEvent[] = [];
   let closing: Closing = { who: answer.side, value };
   if (decision.simultaneousGroup !== undefined) {
