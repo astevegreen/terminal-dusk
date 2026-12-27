@@ -16,6 +16,7 @@ describe("@terminal-dusk/engine entry point", () => {
       "eventsFor",
       "hiddenPart",
       "insideSpendLimit",
+      "interveneTargets",
       "interventionPreview",
       "isBattleground",
       "isRegionClosed",

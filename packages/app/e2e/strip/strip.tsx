@@ -15,8 +15,8 @@ export type StripChange = {
   /** The era the game shows, which picks the theme (#783: the map's text is checked in each era's theme). */
   era?: EraId;
   /** LIO's last card of the turn waits with no intervention point spent (27 Dec 2026 playtest): a country is "open" to
-   *  intervene in, or every one is "shut". */
-  owed?: "open" | "shut";
+   *  intervene in, or every one is "shut"; "extra" is "open" with Hypersonics' extra play to come. */
+  owed?: "open" | "shut" | "extra";
   /** LIO's hand emptied, its count too (#785: an empty hand, which no Era 1 game reaches). */
   emptyHand?: boolean;
   /** The deck's count (#785: an empty deck, which no Era 1 game reaches). */
@@ -45,11 +45,14 @@ const view = mountVsAiPage();
 const start = view.start;
 
 /** LIO's last card of the turn, a rival's, just played, with its Credibility still owed. */
-function owing(countries: "open" | "shut"): Frame {
+function owing(countries: "open" | "shut" | "extra"): Frame {
   const pub = start.view.public;
-  const influence = countries === "open" ? 1 : 0;
+  const influence = countries === "shut" ? 0 : 1;
+  const step = pub.map?.techRace?.escalateAt;
+  if (countries === "extra" && (step === undefined || pub.techRace === undefined)) throw new Error("no tech race");
   const now: PublicState = {
     ...pub,
+    ...(countries === "extra" ? { techRace: { ...pub.techRace!, marker: -step! } } : {}),
     playsMade: 2 * pub.playsPerTurn - 1,
     influence: (pub.map?.countries ?? []).map((c) => ({ country: c.id, lio: influence, sae: influence })),
     credibility: { lio: 0, sae: 0 },

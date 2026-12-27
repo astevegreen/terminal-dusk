@@ -12,6 +12,8 @@ import { change, openStripPage } from "./stripPage.ts";
 const ERAS = ["era-1", "era-2", "era-3"] as const;
 const LONGEST = "LIO holds every battleground, 00 · SAE controls no country, 00 · closed";
 
+const OWED = { open: "Last card:", shut: "no country open", extra: "the extra play are your last" } as const;
+
 const sizes = (page: Page): Size[] => {
   const own = sizesFor(page);
   return own.length > 1 ? [{ width: 1200, height: 800 }, ...own] : own;
@@ -87,10 +89,10 @@ test("the warning that Credibility is still owed shows whole under the question,
   page,
 }, testInfo) => {
   await everywhere(page, async (where, size, era) => {
-    for (const owed of ["open", "shut"] as const) {
+    for (const owed of ["open", "shut", "extra"] as const) {
       await change(page, { owed, era: era as (typeof ERAS)[number] });
       const warning = page.getByTestId("credibility-warning");
-      await expect(warning).toContainText(owed === "open" ? "Last card:" : "no country open");
+      await expect(warning).toContainText(OWED[owed]);
       await expect(warning, where).toBeInViewport({ ratio: 1 });
       const banner = await box(page.getByTestId("prompt"));
       const own = await box(warning);
