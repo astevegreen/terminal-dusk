@@ -71,7 +71,8 @@ describe("hostSubmit: a short game played to its end", () => {
     const marked = hostSubmit(ruleset, first.record, first.secret, submission, NOW, true);
     if (!marked.ok) throw new Error(marked.error.code);
     expect(marked.value.secret.log).toEqual([expect.objectContaining({ side: "sae", coached: true })]);
-    const posing = { ...submission, coached: true, standIn: true } as Submission;
+    const marks = { coached: true, standIn: true };
+    const posing: Submission = { ...submission, ...marks };
     const plain = accept(first, posing);
     expect(plain.secret.log).toHaveLength(1);
     expect(plain.secret.log[0]).not.toHaveProperty("coached");
