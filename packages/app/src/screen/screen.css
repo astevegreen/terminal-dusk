@@ -24,9 +24,9 @@ body:has(> #root > .screen) {
   color: var(--game-fg);
   font-family: var(--game-font);
 }
-/* The page's own lines around a game: the loading line and its buttons, Test mode's controls, the Full Game offer. The
+/* The page's own lines around a game: the loading line and its buttons, Test mode's controls. The
    game itself and the box that wraps it are left alone, so no in-game piece changes. */
-:is(.screen, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer) :is(button, summary, input) {
+:is(.screen, .game-page > :not(.game):not(:has(> .game))) :is(button, summary, input) {
   box-sizing: border-box;
   border: 1px solid var(--game-edge);
   background: var(--game-button-bg);
@@ -35,15 +35,14 @@ body:has(> #root > .screen) {
   font-size: inherit;
   line-height: inherit;
 }
-:is(.screen, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer) :is(button, summary) {
+:is(.screen, .game-page > :not(.game):not(:has(> .game))) :is(button, summary) {
   cursor: pointer;
 }
-:is(.screen, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer) button:disabled {
+:is(.screen, .game-page > :not(.game):not(:has(> .game))) button:disabled {
   color: var(--game-disabled-fg);
   cursor: default;
 }
-:is(.screen, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
-  :is(button, summary, input):focus-visible {
+:is(.screen, .game-page > :not(.game):not(:has(> .game))) :is(button, summary, input):focus-visible {
   outline: 2px solid var(--game-fg);
   outline-offset: 1px;
 }

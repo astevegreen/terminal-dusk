@@ -13,7 +13,6 @@ const real = TUTORIAL_LESSONS.find((l) => l.id === "first-game")!;
 const start = (): TutorialSession =>
   createTutorialSession({
     lesson: real,
-    edition: "free",
     clock: () => 1_700_000_000_000,
     newSeed: () => "tutorial-coach-seed",
     newAiSeed: () => 5,
@@ -139,7 +138,6 @@ describe("the tutorial's AI (#1090)", () => {
     const makeAi = vi.fn(standInAi().makeAi);
     const started = createTutorialSession({
       lesson: real,
-      edition: "free",
       clock: () => 1_700_000_000_000,
       newSeed: () => "tutorial-style-seed",
       newAiSeed: () => 5,

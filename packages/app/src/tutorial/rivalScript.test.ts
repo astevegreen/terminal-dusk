@@ -10,7 +10,6 @@ const real = TUTORIAL_LESSONS.find((l) => l.id === "first-game")!;
 const start = (makeAi: MakeAi) =>
   createTutorialSession({
     lesson: real,
-    edition: "free",
     clock: () => 1_700_000_000_000,
     newSeed: () => "tutorial-lead-seed",
     newAiSeed: () => 5,

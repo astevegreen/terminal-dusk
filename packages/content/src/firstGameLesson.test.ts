@@ -169,12 +169,12 @@ describe("its words", () => {
 });
 
 describe("what it teaches", () => {
-  it("ends a free game after Era 1 in the first box's fuller words, and is otherwise the same (owner, 23 Dec 2026)", () => {
-    const free = step("goal").variants!;
-    expect(free.map((v) => v.if)).toEqual([[{ kind: "oneEraGame" }]]);
-    expect(free[0]!.say).toBe(step("goal").say);
-    expect([free[0]!.why].flat()[1]).toContain("this game ends after Era 1 scores");
+  it("tells everybody the game runs to 2025, and nobody that it ends after Era 1 (owner, 27 Dec 2026)", () => {
     expect([step("goal").why].flat()[1]).toContain("after 2025 scores");
+    expect(step("goal").variants).toBeUndefined();
+    const all = [...steps, ...variants, ...tips].flatMap(linesOf).join(" ");
+    for (const old of ["ends after Era 1", "The full game", "free game"]) expect(all).not.toContain(old);
+    expect(variants.flatMap((v) => v.if).filter((c) => c.kind === "oneEraGame")).toEqual([]);
   });
 
   it("says at the bid that the card bid sits out until its deck reshuffles (owner, 19 Dec 2026)", () => {

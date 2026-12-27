@@ -40,20 +40,6 @@
           "why": [
             "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian Entente: Russia and China as one side.",
             "You win at once by reaching your end of the score track. Otherwise, after 2025 scores, the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw."
-          ],
-          "variants": [
-            {
-              "if": [
-                {
-                  "kind": "oneEraGame"
-                }
-              ],
-              "say": "You lead LIO, the US-led bloc, against SAE: Russia and China. Control countries to pull the score your way.",
-              "why": [
-                "You lead LIO, the Liberal International Order: the US-led bloc. Your rival is SAE, the Strategic Authoritarian Entente: Russia and China as one side.",
-                "You win at once by reaching your end of the score track. Otherwise, this game ends after Era 1 scores: the side the track leans towards wins. If it's even, the side ahead on the tech race wins, and if that's even too, it's a draw. The full game runs to 2025."
-              ]
-            }
           ]
         }
       ]

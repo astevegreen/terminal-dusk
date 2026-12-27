@@ -1,14 +1,13 @@
 // Which of a tutorial line's variants the live game picks, and the words it then fills (docs/design/tutorial.md,
 // "When the game differs"). The slots are in fill.test.ts. Every frame is from a real first-deck tutorial game.
-import { TUTORIAL_LESSONS } from "@terminal-dusk/content";
 import { techRaceCost, type InfluenceEntry } from "@terminal-dusk/engine";
 import { describe, expect, it, vi } from "vitest";
-import { firstDeckRuleset } from "../firstDeck.ts";
+import { era1FreeConfig, firstDeckRuleset } from "../firstDeck.ts";
+import { sixRegionMap } from "../homeData.ts";
 import { hostCreate } from "../hostCreate.ts";
 import { deepFreeze } from "../test/deepFreeze.ts";
 import { eventsFirst, inForce, learnerFrames, learnerFrameWhere, racingLio } from "../test/tutorialGame.ts";
 import type { Frame } from "../types.ts";
-import { tutorialConfig } from "./config.ts";
 import { fillLine } from "./fill.ts";
 
 // One known game, played on the frozen deck (content/src/test/frozenDeck.ts), so a card change does not move it (#1106).
@@ -63,7 +62,7 @@ describe("each condition, picking its variant from a real game frame", () => {
     ],
   };
 
-  it("gameOver: chapter 7's free-edition ending shows only once the game is over (owner, #701)", () => {
+  it("gameOver: the last line's shorter ending shows only once the game is over (owner, #701)", () => {
     const scoring = {
       say: "That's the coaching. From here it's a normal game.",
       variants: [{ if: [{ kind: "gameOver" as const }], say: "That's the coaching." }],
@@ -83,11 +82,13 @@ describe("each condition, picking its variant from a real game frame", () => {
     });
   });
 
-  it("oneEraGame: holds in a free game, which ends after Era 1, from its first frame, and not in the full game", () => {
-    const line = { say: "Full.", variants: [{ if: [{ kind: "oneEraGame" as const }], say: "Free." }] };
-    const free = hostCreate(firstDeckRuleset, tutorialConfig(TUTORIAL_LESSONS[0]!, "free"), "s", 0);
-    if (!free.ok) throw new Error(free.error.code);
-    expect(fillLine(line, free.value.frames.lio, firstDeckRuleset).text).toBe("Free.");
+  it("oneEraGame: holds in a game that ends after Era 1, from its first frame, and not in the full game", () => {
+    const line = { say: "Full.", variants: [{ if: [{ kind: "oneEraGame" as const }], say: "Short." }] };
+    const config = era1FreeConfig();
+    const onMap = { ...config, setup: { ...config.setup, map: sixRegionMap() } };
+    const short = hostCreate(firstDeckRuleset, onMap, "s", 0);
+    if (!short.ok) throw new Error(short.error.code);
+    expect(fillLine(line, short.value.frames.lio, firstDeckRuleset).text).toBe("Short.");
     expect(fillLine(line, start, firstDeckRuleset).text).toBe("Full.");
   });
 

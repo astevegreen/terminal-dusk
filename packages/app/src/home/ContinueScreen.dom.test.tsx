@@ -5,6 +5,7 @@
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
 import { playerGames } from "../App.tsx";
+import type { AiEntry } from "../playerGames.ts";
 import { appGames } from "../appGames.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import type { SignIn, SignInSnapshot } from "../online/signIn.ts";
@@ -16,6 +17,7 @@ import { SAVED_AI_GAME_KEY, saveAiGame } from "../vsAi/savedGame.ts";
 import { readSavedGame } from "../vsAi/test/readSavedGame.ts";
 import type { SavedAiGame } from "../vsAi/savedGame.ts";
 import { ContinueScreen, entryOfSave } from "./ContinueScreen.tsx";
+import type { PlayerAiGames } from "./ContinueScreen.tsx";
 import { AI_OTHER_RULES, NOTHING_TO_CONTINUE, ONLINE_FAILED, ONLINE_SIGNED_OUT } from "./ContinueView.tsx";
 
 const { screen, render, press, button } = testScreen();
@@ -30,8 +32,9 @@ const SAVED: SavedAiGame = {
   aiSeed: 1,
   moves: [],
 };
-const owner = playerGames(appGames, true);
-const free = playerGames(appGames, false);
+const all = playerGames(appGames);
+/** A build without the 1991 to 2027 game. */
+const without = { ...all, vsAiFuture: undefined };
 
 function signedIn(): SignIn {
   const snapshot: SignInSnapshot = { kind: "signedIn", userId: PLAYER, busy: false, refusal: null };
@@ -67,8 +70,7 @@ async function mount(
     store?: ReturnType<typeof memoryStore>;
     online?: OnlineSetup;
     signIn?: SignIn;
-    games?: typeof owner;
-    clearUnopenable?: boolean;
+    games?: PlayerAiGames<AiEntry>;
   } = {},
 ): Promise<Opened> {
   const opened: Opened = { online: [], ai: [], back: 0 };
@@ -77,8 +79,7 @@ async function mount(
       store={options.store}
       online={options.online}
       signIn={options.signIn}
-      games={options.games ?? owner}
-      {...(options.clearUnopenable === undefined ? {} : { clearUnopenable: options.clearUnopenable })}
+      games={options.games ?? all}
       onOpenOnline={(id) => opened.online.push(id)}
       onContinueAi={(saved, entry) => opened.ai.push([saved, entry])}
       onBack={() => opened.back++}
@@ -123,26 +124,18 @@ describe("the unfinished game against the AI", () => {
     expect(opened.ai[0]?.[0].game).toBe("futureGame");
   });
 
-  it("is not offered, and its save is cleared, when this player is no longer given that game", async () => {
+  it("is not offered, and its save is cleared, when the app no longer has that game", async () => {
     const store = memoryStore();
     await saveAiGame(store, SAVED);
-    await mount({ store, games: free });
+    await mount({ store, games: without });
     expect(screen.textContent).toContain(NOTHING_TO_CONTINUE);
     expect(await readSavedGame(store)).toBeNull();
   });
 
-  it("keeps the save, and offers nothing, while what the player owns is not known (W2)", async () => {
-    const store = memoryStore();
-    await saveAiGame(store, SAVED);
-    await mount({ store, games: free, clearUnopenable: false });
-    expect(screen.textContent).toContain(NOTHING_TO_CONTINUE);
-    expect(await readSavedGame(store)).toEqual(SAVED);
-  });
-
-  it("a free player's saved free game opens on the free game's entry", () => {
-    expect(entryOfSave({ ...SAVED, game: "freeMapGame" }, free)).toBe("vsAi");
-    expect(entryOfSave({ ...SAVED, game: "freeMapGame" }, owner)).toBe("vsAiFree");
-    expect(entryOfSave({ ...SAVED, game: "mapGame" }, owner)).toBe("vsAi");
+  it("opens each game on its own entry, the short game's under the key it has always had", () => {
+    expect(entryOfSave({ ...SAVED, game: "freeMapGame" }, all)).toBe("vsAiFree");
+    expect(entryOfSave({ ...SAVED, game: "mapGame" }, all)).toBe("vsAi");
+    expect(entryOfSave({ ...SAVED, game: "futureGame" }, all)).toBe("vsAiFuture");
   });
 });
 
@@ -163,8 +156,8 @@ describe("a game against the AI saved before the rules changed", () => {
     expect(await store.get(SAVED_AI_GAME_KEY)).toBe(JSON.stringify(OLD));
   });
 
-  it("says so, and keeps the save, for a player who is not given that game too", async () => {
-    const { store } = await stored({ games: free });
+  it("says so, and keeps the save, when the app no longer has that game too", async () => {
+    const { store } = await stored({ games: without });
     expect(screen.textContent).toContain(AI_OTHER_RULES);
     expect(await store.get(SAVED_AI_GAME_KEY)).not.toBeNull();
   });

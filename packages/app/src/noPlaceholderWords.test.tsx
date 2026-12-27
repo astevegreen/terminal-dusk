@@ -3,7 +3,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { appGames } from "./appGames.ts";
-import { FullGameOffer, OFFER_TEXT, OFFER_TITLE } from "./tutorial/FullGameOffer.tsx";
+import { FullGameOffer, OFFER_TEXT, OFFER_TITLE } from "./home/FullGameOffer.tsx";
 
 const DEVELOPER_WORDS = /placeholder|six-region|stabilities|starting influence/i;
 
@@ -13,8 +13,8 @@ describe("the side picker's notes (#912)", () => {
     expect(game.note).not.toMatch(DEVELOPER_WORDS);
   });
 
-  it("the free game's note names the free game, its era with the years, and its 3 turns", () => {
-    expect(appGames.freeMapGame.note).toBe("The free game: The Thaw (Era 1, 1991–2001) only, 3 turns");
+  it("the short game's note names a short game, its era with the years, and its 3 turns", () => {
+    expect(appGames.freeMapGame.note).toBe("A short game: The Thaw (Era 1, 1991–2001) only, 3 turns");
   });
 
   it("Play against the AI's note is the base game's", () => {

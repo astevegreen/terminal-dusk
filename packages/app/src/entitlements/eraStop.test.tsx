@@ -1,11 +1,11 @@
-// Who stops at the end of Era 1 in a game against the AI (#686): a player without a `web` entitlement, in every one,
-// with the Full Game offer; an owner plays on and never sees the offer. The matches are the app's own (appGames.ts),
-// answered by a scripted human against the stand-in AI. The same is checked in a browser by e2e/eraStop.e2e.ts.
+// Nobody is stopped at the end of Era 1 in a game against the AI: every era is free (owner, 27 Dec 2026), so a player
+// who owns nothing plays on, with no Full Game offer. The matches are the app's own (appGames.ts), answered by a
+// scripted human against the stand-in AI. The same is checked in a browser by e2e/eraStop.e2e.ts.
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { App, playerGames } from "../App.tsx";
 import { appGames } from "../appGames.ts";
-import { OFFER_TEXT } from "../tutorial/FullGameOffer.tsx";
+import { OFFER_TEXT } from "../home/FullGameOffer.tsx";
 import { createVsAiSession } from "../vsAi/session.ts";
 import type { VsAiSession } from "../vsAi/session.ts";
 import { flush, playOut, pressFirst } from "../vsAi/test/scriptedHuman.ts";
@@ -43,60 +43,22 @@ async function playPast(session: VsAiSession, standIn: StandIn, turn: number): P
 
 const SCREENS = ["vsAi", "vsAiFuture"] as const;
 
-describe("a free player's games against the AI (#686)", () => {
-  const games = playerGames(appGames, false);
-
-  it.each(SCREENS)(
-    '"%s" ends after Era 1 with the Full Game offer and its disabled buy button',
-    async (screen) => {
-      const game = games[screen]!;
-      const { session, standIn } = start(game);
-      await playOut(session, standIn);
-      expect(session.getSnapshot().aiRefusal).toBeNull();
-      expect(pub(session).status.kind).toBe("over");
-      expect(pub(session).turn).toBeLessThanOrEqual(3);
-      const out = draw(session, game);
-      expect(out).toContain("Game over: ");
-      expect(out).toContain(OFFER_TEXT);
-      expect(out).toMatch(/<button[^>]*disabled=""[^>]*>Get the Full Game<\/button>/);
-      session.stop();
-    },
-    GAME_LIMIT,
-  );
-
-  it.each(SCREENS)('"%s" starts the engine\'s free game: 3 turns, and its note says so', async (screen) => {
-    const game = games[screen]!;
-    expect(renderToString(<SidePicker onPick={() => {}} note={game.note} />)).toContain("only, 3 turns");
-    const { session } = start(game);
-    await flush();
-    expect(pub(session).turns).toBe(3);
-    // Every one is on the six-region map (#767).
-    expect(pub(session).map?.regions).toHaveLength(6);
-    session.stop();
-  });
-
-  it('"vsAiFree" follows #668: the free game with the offer', () => {
-    expect(games.vsAiFree?.note).toBe(appGames.freeMapGame.note);
-    expect(games.vsAiFree?.offerFullGame).toBe(true);
-  });
-});
-
-describe("an owner's games against the AI (#686)", () => {
-  const games = playerGames(appGames, true);
+describe("every player's games against the AI", () => {
+  const games = playerGames(appGames);
 
   it.each(SCREENS)(
     '"%s" runs past Era 1 with no offer',
     async (screen) => {
       const game = games[screen]!;
-      expect(game.offerFullGame).toBeFalsy();
-      // This checks the offer and entitlements, not the AI's strength: since #1090/#1104 Easy beats the press-first
-      // human outright before turn 4, so the stand-in plays the tutorial's gentler Easy.
+      // This checks where the game ends, not the AI's strength: since #1090/#1104 Easy beats the press-first human
+      // outright before turn 4, so the stand-in plays the tutorial's gentler Easy.
       const { session, standIn } = start(game, true);
       await flush();
       expect(pub(session).turns).toBeGreaterThan(3);
+      // Every one is on the six-region map (#767).
+      expect(pub(session).map?.regions).toHaveLength(6);
       await playPast(session, standIn, 3);
       expect(session.getSnapshot().aiRefusal).toBeNull();
-      // Past turn 3, unless somebody won outright first, which no free game's end is.
       expect(pub(session).turn).toBeGreaterThan(3);
       expect(draw(session, game)).not.toContain(OFFER_TEXT);
       session.stop();
@@ -104,14 +66,22 @@ describe("an owner's games against the AI (#686)", () => {
     GAME_LIMIT,
   );
 
-  it('"vsAiFree" stays the Era 1 game (#668) and shows an owner no offer', async () => {
+  it.each(SCREENS)('the side picker of "%s" says what the whole game is, and names no Full Game', (screen) => {
+    const page = renderToString(<SidePicker onPick={() => {}} note={games[screen]!.note} />);
+    expect(page).toMatch(/1[01] turns/);
+    expect(page).not.toMatch(/Full Game|free game/i);
+  });
+
+  it('"vsAiFree" stays the short game: Era 1 only, 3 turns (#668), and ends with no offer', async () => {
     const game = games.vsAiFree!;
     expect(game.note).toBe(appGames.freeMapGame.note);
-    expect(game.offerFullGame).toBeFalsy();
     const { session, standIn } = start(game);
     await playOut(session, standIn);
     expect(pub(session).status.kind).toBe("over");
-    expect(draw(session, game)).not.toContain(OFFER_TEXT);
+    expect(pub(session).turns).toBe(3);
+    const out = draw(session, game);
+    expect(out).toContain("Game over: ");
+    expect(out).not.toContain(OFFER_TEXT);
     session.stop();
   });
 });

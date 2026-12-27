@@ -123,12 +123,8 @@
   min-width: 0;
   overflow-y: auto;
 }
-.codex-era,
-.codex-note {
+.codex-era {
   margin: 0 0 calc(4 * var(--ui-px));
-}
-.codex-note {
-  font-weight: bold;
 }
 .codex .codex-face {
   box-sizing: border-box;

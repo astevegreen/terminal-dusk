@@ -32,11 +32,7 @@ const SAVED: SavedAiGame = {
 
 async function show(
   saved: SavedAiGame | null,
-  {
-    canOpen = true,
-    known = true,
-    store = memoryStore(),
-  }: { canOpen?: boolean; known?: boolean; store?: KeyValueStore } = {},
+  { canOpen = true, store = memoryStore() }: { canOpen?: boolean; store?: KeyValueStore } = {},
 ) {
   if (saved) await saveAiGame(store, saved);
   const onPick = vi.fn();
@@ -46,7 +42,7 @@ async function show(
       onPick={onPick}
       store={store}
       rules={firstDeckRuleset.id}
-      continuing={{ canOpen: () => canOpen, known, open }}
+      continuing={{ canOpen: () => canOpen, open }}
     />,
   );
   await settle();
@@ -56,7 +52,7 @@ async function show(
 describe("the side picker and the saved game", () => {
   it("names the saved game and opens it from its button", async () => {
     const { open, onPick } = await show(SAVED);
-    expect(screen.textContent).toContain("You have a saved game: The free game. You play SAE. AI difficulty: Hard.");
+    expect(screen.textContent).toContain("You have a saved game: The short game. You play SAE. AI difficulty: Hard.");
     await press(CONTINUE_SAVED);
     expect(open).toHaveBeenCalledWith(SAVED);
     expect(onPick).not.toHaveBeenCalled();
@@ -83,7 +79,7 @@ describe("the side picker and the saved game", () => {
     expect(onPick).toHaveBeenCalledWith("lio");
   });
 
-  it("says nothing and asks nothing with no save, one from other rules, or one this player can't open", async () => {
+  it("says nothing and asks nothing with no save, one from other rules, or one whose game the app no longer has", async () => {
     for (const [saved, canOpen] of [
       [null, true],
       [{ ...SAVED, ruleset: "some-other-rules" }, true],
@@ -94,14 +90,6 @@ describe("the side picker and the saved game", () => {
       await press("Play as SAE");
       expect(onPick).toHaveBeenCalledWith("sae");
     }
-  });
-
-  it("still asks, with no Continue button, while it is not known what the player owns", async () => {
-    const { onPick } = await show(SAVED, { canOpen: false, known: false });
-    expect(button(CONTINUE_SAVED)).toBeUndefined();
-    await press("Play as SAE");
-    expect(onPick).not.toHaveBeenCalled();
-    expect(button(START_NEW)).toBeDefined();
   });
 
   it("starts the picked side once a slow or failing store has answered", async () => {

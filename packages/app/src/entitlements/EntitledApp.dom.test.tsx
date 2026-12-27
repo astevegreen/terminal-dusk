@@ -6,34 +6,31 @@ import { act } from "react";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { appGames } from "../appGames.ts";
-import { playerGames } from "../App.tsx";
-import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
-import { FULL_GAME_TAG } from "../home/HomeScreen.tsx";
+import { ERA_1_SHORT_BUTTON } from "@terminal-dusk/host/first-deck";
+import { OFFER_BUTTON } from "../home/HomeScreen.tsx";
 import { SESSION_KEY } from "../online/signIn.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import { STORED } from "../online/test/signInRig.ts";
 import { memoryStore } from "../platform/storage.ts";
 import { settle, testScreen } from "../test/screen.ts";
 import type { VsAiSession } from "../vsAi/session.ts";
-import { playOut } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
-import { OFFER_TEXT } from "../tutorial/FullGameOffer.tsx";
+import { OFFER_TEXT } from "../home/FullGameOffer.tsx";
 import { saveAiGame } from "../vsAi/savedGame.ts";
 import { readSavedGame } from "../vsAi/test/readSavedGame.ts";
 import type { SavedAiGame } from "../vsAi/savedGame.ts";
-import { VsAiScreen } from "../vsAi/VsAiScreen.tsx";
-import type { VsAiGame } from "../vsAi/VsAiScreen.tsx";
 import { EntitledApp } from "./EntitledApp.tsx";
 import { CHECKING, CHECK_FAILED, RETRY } from "./EntitlementNotice.tsx";
 import { WEB_ROW, fakeEntitlements } from "./test/fakeEntitlements.ts";
-import { VsAiScreen as LazyVsAiScreen, TutorialScreen, OnlineScreen } from "../lazyScreens.tsx";
+import { VsAiScreen, TutorialScreen, OnlineScreen } from "../lazyScreens.tsx";
 import { preloadOnly } from "../test/preloadOnly.ts";
 
 // Only the screens these tests open are fetched (#1184), so they check at once.
-beforeAll(() => preloadOnly(LazyVsAiScreen, TutorialScreen, OnlineScreen));
+beforeAll(() => preloadOnly(VsAiScreen, TutorialScreen, OnlineScreen));
 
 /** Every vs-AI session the screens have made, in order. The sessions are the real ones. */
 const made = vi.hoisted((): VsAiSession[] => []);
+vi.mock("../vsAi/workerAi.ts", () => ({ createWorkerAi: standInAi({ hold: true }).makeAi }));
 vi.mock("../vsAi/session.ts", async () => {
   const actual = await vi.importActual<typeof import("../vsAi/session.ts")>("../vsAi/session.ts");
   return {
@@ -50,7 +47,7 @@ const NOW = STORED.expiresAt - 3_600_000;
 const clock = (): number => NOW;
 const newSeed = (): string => "s";
 const newAiSeed = (): number => 1;
-const { screen, render, press } = testScreen();
+const { screen, render, press, button } = testScreen();
 
 beforeEach(() => {
   made.length = 0;
@@ -75,38 +72,37 @@ async function mount(
   return fake;
 }
 
-const FREE_NOTE = "only, 3 turns";
+const offerEntry = (): HTMLButtonElement | undefined => button(OFFER_BUTTON);
 
 describe("the app with real entitlements (#686)", () => {
-  it("makes no network request for a signed-out player, who is free", async () => {
+  it("makes no network request for a signed-out player, who is offered the Full Game", async () => {
     const fake = await mount(false);
     expect(screen.textContent).not.toContain(CHECKING);
-    await press(ERA_1_FREE_BUTTON);
-    expect(screen.textContent).toContain(FREE_NOTE);
+    expect(offerEntry()).toBeDefined();
+    await press("Play against the AI");
+    expect(screen.textContent).toContain(appGames.mapGame.note);
     expect(fake.requests).toEqual([]);
   });
 
-  it("with no online setup, the player is free", async () => {
+  it("with no online setup, the player is offered the Full Game", async () => {
     await render(<EntitledApp clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} {...appGames} />);
-    await press(ERA_1_FREE_BUTTON);
-    expect(screen.textContent).toContain(FREE_NOTE);
+    expect(offerEntry()).toBeDefined();
   });
 
-  it("an owner on this platform gets each game in full", async () => {
+  it("an owner on this platform is not offered it, and plays the same games", async () => {
     const fake = fakeEntitlements();
     fake.answerNext({ status: 200, body: [WEB_ROW] });
     await mount(true, fake);
+    expect(offerEntry()).toBeUndefined();
     await press("Play against the AI");
     expect(screen.textContent).toContain(appGames.mapGame.note);
-    expect(screen.textContent).not.toContain(FREE_NOTE);
   });
 
-  it("an entitlement for another platform leaves a web player free", async () => {
+  it("an entitlement for another platform leaves a web player without the Full Game", async () => {
     const fake = fakeEntitlements();
     fake.answerNext({ status: 200, body: [{ platform: "steam", source: "steam" }] });
     await mount(true, fake);
-    await press(ERA_1_FREE_BUTTON);
-    expect(screen.textContent).toContain(FREE_NOTE);
+    expect(offerEntry()).toBeDefined();
   });
 
   it("says it is checking while the rows load", async () => {
@@ -116,60 +112,51 @@ describe("the app with real entitlements (#686)", () => {
     expect(screen.textContent).toContain(CHECKING);
   });
 
-  it("shows no readable Full Game tag until the check answers, so an owner never sees the free player's", async () => {
+  it("offers the Full Game only once the check says the player does not own it", async () => {
+    const fake = fakeEntitlements();
+    const release = fake.hold();
+    await mount(true, fake);
+    expect(offerEntry()).toBeUndefined();
+    release();
+    await settle();
+    expect(offerEntry()).toBeDefined();
+  });
+
+  it("never offers it to an owner, before or after the check answers", async () => {
     const fake = fakeEntitlements();
     fake.answerNext({ status: 200, body: [WEB_ROW] });
     const release = fake.hold();
     await mount(true, fake);
-    // The tags keep their place, hidden and unread, so nothing moves when the answer comes.
-    const tags = (): HTMLElement[] => [...screen.querySelectorAll<HTMLElement>(".home-tag")];
-    expect(tags()).toHaveLength(2);
-    for (const tag of tags()) {
-      expect(tag.className).toContain("home-tag-pending");
-      expect(tag.getAttribute("aria-hidden")).toBe("true");
-    }
+    expect(offerEntry()).toBeUndefined();
     release();
     await settle();
-    expect(tags()).toHaveLength(0);
-  });
-
-  it("shows the tags plainly once the check says the player is free", async () => {
-    const fake = fakeEntitlements();
-    const release = fake.hold();
-    await mount(true, fake);
-    expect(screen.querySelector(".home-tag-pending")).not.toBeNull();
-    release();
-    await settle();
-    const tags = [...screen.querySelectorAll<HTMLElement>(".home-tag")];
-    expect(tags).toHaveLength(2);
-    expect(tags.some((tag) => tag.className.includes("pending") || tag.hasAttribute("aria-hidden"))).toBe(false);
+    expect(offerEntry()).toBeUndefined();
   });
 
   it("shows a failed check in words, on the home screen and the side picker, and Try again reads again", async () => {
     const fake = fakeEntitlements();
     fake.answerNext("throw");
     await mount(true, fake);
-    expect(screen.textContent).toContain(CHECK_FAILED);
-    await press(ERA_1_FREE_BUTTON);
+    expect(screen.textContent).toContain(`${CHECK_FAILED} AI games still play.`);
+    await press(ERA_1_SHORT_BUTTON);
     expect(screen.textContent).toContain(CHECK_FAILED);
     fake.answerNext({ status: 200, body: [WEB_ROW] });
     await press(RETRY);
     expect(screen.textContent).not.toContain(CHECK_FAILED);
     await press("Back");
-    await press("Play against the AI");
-    expect(screen.textContent).toContain(appGames.mapGame.note);
+    expect(offerEntry()).toBeUndefined();
   });
 
-  it("shows a failed check on the Full Game offer a free player's tap opens (#1103)", async () => {
+  it("shows a failed check on the Full Game offer too (#1103)", async () => {
     const fake = fakeEntitlements();
     fake.answerNext("throw");
     await mount(true, fake);
-    await press(`Play against the AI ${FULL_GAME_TAG}`);
+    await press(OFFER_BUTTON);
     expect(screen.querySelector('section[aria-label="The Full Game"]')).not.toBeNull();
     expect(screen.textContent).toContain(CHECK_FAILED);
   });
 
-  it("reads the rows after a sign-in on the online screen, so the next game is the owner's", async () => {
+  it("reads the rows after a sign-in on the online screen, so an owner is no longer offered the Full Game", async () => {
     const fake = await mount(false);
     await press("Play online");
     const type = async (value: string): Promise<void> => {
@@ -189,23 +176,11 @@ describe("the app with real entitlements (#686)", () => {
     await type("123456");
     expect(fake.reads()).toHaveLength(1);
     await press("Back");
-    await press("Play against the AI");
-    expect(screen.textContent).toContain(appGames.mapGame.note);
+    expect(offerEntry()).toBeUndefined();
   });
 });
 
-/** The result shows after the last era's scoring walk (#785): Escape skips the walk, then closes its total. */
-async function walkScoring(): Promise<void> {
-  for (
-    let i = 0;
-    i < 12 &&
-    screen.querySelector('[data-testid="scoring-card"], [data-testid="scoring-total"], [data-testid="reveal-panel"]');
-    i++
-  )
-    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
-}
-
-describe("a saved Full Game against the AI survives an unknown or failed ownership check (W2)", () => {
+describe("a saved game against the AI, whatever the check of ownership says (W2)", () => {
   const SAVED: SavedAiGame = {
     v: 1,
     ruleset: firstDeckRuleset.id,
@@ -216,81 +191,44 @@ describe("a saved Full Game against the AI survives an unknown or failed ownersh
     aiSeed: 1,
     moves: [],
   };
-  const tapContinue = async (fake: ReturnType<typeof fakeEntitlements>, store = memoryStore()) => {
-    await saveAiGame(store, SAVED);
-    await mount(true, fake, store);
-    await press("Continue game");
-    await settle();
-    return store;
-  };
+  type Fake = ReturnType<typeof fakeEntitlements>;
 
-  it("while the check is still running, tapping Continue game leaves the save", async () => {
+  it.each<[string, boolean, (fake: Fake) => unknown]>([
+    ["while the check is still running", true, (fake) => fake.hold()],
+    ["after the check failed", true, (fake) => fake.answerNext("throw")],
+    ["once the check says the player owns nothing", true, (fake) => fake.answerNext({ status: 200, body: [] })],
+    ["for a signed-out player", false, () => {}],
+    ["for an owner", true, (fake) => fake.answerNext({ status: 200, body: [WEB_ROW] })],
+  ])("%s, it is kept and Continue opens it", async (_when, signedIn, prepare) => {
     const fake = fakeEntitlements();
-    fake.hold();
-    const store = await tapContinue(fake);
-    expect(await readSavedGame(store)).toEqual(SAVED);
-  });
-
-  it("after the check failed, tapping Continue game leaves the save", async () => {
-    const fake = fakeEntitlements();
-    fake.answerNext("throw");
-    const store = await tapContinue(fake);
-    expect(await readSavedGame(store)).toEqual(SAVED);
-  });
-
-  it("once the check says the player is free, the save they cannot open is cleared", async () => {
-    const fake = fakeEntitlements();
-    fake.answerNext({ status: 200, body: [] });
-    const store = await tapContinue(fake);
-    expect(await readSavedGame(store)).toBeNull();
-  });
-
-  it("a signed-out player's Full Game save is kept, as their ownership is not known", async () => {
+    prepare(fake);
     const store = memoryStore();
     await saveAiGame(store, SAVED);
-    await mount(false, fakeEntitlements(), store);
+    await mount(signedIn, fake, store);
     await press("Continue game");
     await settle();
     expect(await readSavedGame(store)).toEqual(SAVED);
-  });
-
-  it("an owner's save is kept", async () => {
-    const fake = fakeEntitlements();
-    fake.answerNext({ status: 200, body: [WEB_ROW] });
-    const store = await tapContinue(fake);
-    expect(await readSavedGame(store)).toEqual(SAVED);
+    await press("Continue");
+    expect(made).toHaveLength(1);
+    expect(screen.textContent).toContain("You play SAE");
   });
 });
 
 describe("an answer that arrives while a game runs (#686)", () => {
-  const picker = async (game: VsAiGame, ai = standInAi()) => {
-    await render(<VsAiScreen clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} makeAi={ai.makeAi} game={game} />);
-    return ai;
-  };
-  const free = playerGames(appGames, false).vsAi!;
-  const full = playerGames(appGames, true).vsAi!;
-
-  it("never restarts it, and a player now known to own the game sees no offer at its end", async () => {
-    const ai = await picker(free);
+  it("never restarts it", async () => {
+    const fake = fakeEntitlements();
+    fake.answerNext({ status: 200, body: [WEB_ROW] });
+    const release = fake.hold();
+    await mount(true, fake);
+    await press("Play against the AI");
     await press("Play as LIO");
     expect(made).toHaveLength(1);
-    await picker(full, ai);
+    const running = made[0]!.getSnapshot().frame!.view.public.turns;
+    expect(running).toBeGreaterThan(3);
+    release();
+    await settle();
     expect(made).toHaveLength(1);
-    await act(() => playOut(made[0]!, ai));
-    await walkScoring();
-    expect(screen.textContent).toContain("Game over: ");
-    expect(screen.textContent).not.toContain(OFFER_TEXT);
-    // New game then starts the game this player now has.
-    await press("New game");
-    expect(screen.textContent).toContain(full.note);
-  }, 60_000);
-
-  it("a full game keeps running, with no offer, when the player stops being an owner (sign-out)", async () => {
-    const ai = await picker(full);
-    await press("Play as LIO");
-    await picker(free, ai);
-    expect(made).toHaveLength(1);
-    expect(made[0]!.getSnapshot().frame!.view.public.turns).toBeGreaterThan(3);
+    expect(screen.textContent).toContain("You play LIO");
     expect(screen.textContent).not.toContain(OFFER_TEXT);
   });
 });

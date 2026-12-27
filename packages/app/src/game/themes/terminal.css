@@ -173,7 +173,7 @@
    furniture's settings above. */
 :root
   [data-theme="terminal"]
-  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
+  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)))
   :is(button, summary, input) {
   border-radius: 0;
 }

@@ -24,7 +24,6 @@ import { createVsAiSession } from "../vsAi/session.ts";
 import { playOut } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { SidePicker, VsAiView } from "../vsAi/VsAiScreen.tsx";
-import { FullGameOffer } from "../tutorial/FullGameOffer.tsx";
 
 /** The theme the page's own root (the first <main>) carries, or undefined when it carries none. */
 const rootTheme = (html: string): string | undefined => /^<main[^>]*\sdata-theme="([^"]+)"/.exec(html)?.[1];
@@ -142,11 +141,8 @@ describe("the page around a game follows the game's era", () => {
       expect(coached.indexOf('class="tutorial-coach"')).toBeGreaterThan(coached.indexOf("<main"));
     }
     await playOut(session, standIn);
-    const ended = renderToString(
-      <VsAiView snapshot={session.getSnapshot()} session={session} onNewGame={none} offer={<FullGameOffer />} />,
-    );
+    const ended = renderToString(<VsAiView snapshot={session.getSnapshot()} session={session} onNewGame={none} />);
     expect(rootTheme(ended)).toBe("terminal");
-    expect(ended.indexOf('class="full-game-offer"')).toBeGreaterThan(ended.indexOf("<main"));
   });
 
   it("online, including the loading line before the first frame", async () => {

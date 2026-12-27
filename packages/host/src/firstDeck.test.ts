@@ -1,7 +1,7 @@
 import { SIDES, apply, legalAnswers } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import {
-  ERA_1_FREE_BUTTON,
+  ERA_1_SHORT_BUTTON,
   FIRST_DECK_NOTE,
   firstDeckCardArt,
   firstDeckCardName,
@@ -148,8 +148,8 @@ describe("first-deck era names", () => {
   it("titles an era without its years", () => {
     expect(firstDeckEraTitle("era-3")).toBe("The Fracture (Era 3)");
   });
-  it("offers the free game by Era 1's title", () => {
-    expect(ERA_1_FREE_BUTTON).toBe("Play the free game: The Thaw (Era 1)");
+  it("offers the short game by Era 1's title, not as the free one: every game is free (owner, 27 Dec 2026)", () => {
+    expect(ERA_1_SHORT_BUTTON).toBe("Play a short game: The Thaw (Era 1)");
   });
   it("gives back an era id it has no name for, even one named like an object property", () => {
     for (const read of [firstDeckEraName, firstDeckEraTitle]) {

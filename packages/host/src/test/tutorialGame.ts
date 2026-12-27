@@ -43,7 +43,7 @@ export function* learnerFrames(
   lesson: Lesson = PLACEHOLDER_LESSON,
   seed = "s",
 ): Generator<Frame> {
-  const created = hostCreate(firstDeckRuleset, tutorialConfig(lesson, "full"), seed, 0);
+  const created = hostCreate(firstDeckRuleset, tutorialConfig(lesson), seed, 0);
   if (!created.ok) throw new Error(created.error.code);
   let host = created.value;
   for (let i = 0; i < limit; i++) {

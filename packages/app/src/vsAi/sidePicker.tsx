@@ -13,7 +13,7 @@ export const PRACTICE_NOTE = "Practice game with developer test cards";
 export type SavedGameNote = {
   text: string;
   /** Null while it is not known whether this player may open it. */
-  onContinue: (() => void) | null;
+  onContinue: () => void;
   /** Set once a side was picked that would replace it: the picker then asks first. */
   asking: { onReplace: () => void; onKeep: () => void } | null;
 };

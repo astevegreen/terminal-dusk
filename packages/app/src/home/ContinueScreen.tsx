@@ -15,12 +15,12 @@ import type { ContinueAi, ContinueOnline } from "./ContinueView.tsx";
 
 export { SAVED_GAME_NAME };
 
-/** The screens' games against the AI for this player, by the home entry that opens each (App's playerGames). */
+/** The screens' games against the AI, by the home entry that opens each (App's playerGames). */
 export type PlayerAiGames<K extends string> = Readonly<Record<K, VsAiGame | undefined>>;
 
 /**
- * The entry whose game a save belongs to, or null when this player is no longer given that game (what they own
- * changed, or the app no longer has it): such a save is not offered, as a running game is never swapped (#686).
+ * The entry whose game a save belongs to, or null when the app no longer has that game: such a save is not offered, as
+ * a running game is never swapped (#686).
  */
 export function entryOfSave<K extends string>(saved: SavedAiGame, games: PlayerAiGames<K>): K | null {
   const entries = Object.entries(games) as [K, VsAiGame | undefined][];
@@ -72,13 +72,12 @@ function useOnlineGames(online: OnlineSetup | undefined, signIn: SignIn | undefi
 type Found<K extends string> = { saved: SavedAiGame; entry: K } | typeof OTHER_RULES | null;
 
 /**
- * The saved game against the AI, read once; one whose game this player is not given is cleared. A save from other rules
+ * The saved game against the AI, read once; one whose game the app no longer has is cleared. A save from other rules
  * than this build's is only named: it stays until `remove` or a new game.
  */
 function useSavedGame<K extends string>(
   store: KeyValueStore | undefined,
   games: PlayerAiGames<K>,
-  clearUnopenable: boolean,
 ): [Found<K>, remove: () => void] {
   const [found, setFound] = useState<Found<K>>(null);
   useEffect(() => {
@@ -95,9 +94,7 @@ function useSavedGame<K extends string>(
       }
       const entry = entryOfSave(saved, games);
       if (entry === null) {
-        // Cleared only when it is known this player is not given that game: while what they own is unread, or the
-        // read failed, a paying player's save must survive.
-        if (clearUnopenable) await clearAiGame(store);
+        await clearAiGame(store);
         return;
       }
       if (live) setFound({ saved, entry });
@@ -105,7 +102,7 @@ function useSavedGame<K extends string>(
     return () => {
       live = false;
     };
-  }, [store, games, clearUnopenable]);
+  }, [store, games]);
   const remove = (): void => {
     if (store) void clearAiGame(store);
     setFound(null);
@@ -118,7 +115,6 @@ export function ContinueScreen<K extends string>({
   online,
   signIn,
   games,
-  clearUnopenable = true,
   onOpenOnline,
   onContinueAi,
   onBack,
@@ -126,18 +122,15 @@ export function ContinueScreen<K extends string>({
   store?: KeyValueStore | undefined;
   online?: OnlineSetup | undefined;
   signIn?: SignIn | undefined;
-  /** This player's games against the AI by home entry (App's playerGames), memoised by the caller. */
+  /** The games against the AI by home entry (App's playerGames), memoised by the caller. */
   games: PlayerAiGames<K>;
-  /** False while what the player owns is unknown (still checking, or the check failed): a save that `games` has no
-   *  entry for is then kept, not cleared. Left out, it is known. */
-  clearUnopenable?: boolean;
   onOpenOnline: (matchId: string) => void;
   /** Opens the saved game on the entry whose game it is. */
   onContinueAi: (saved: SavedAiGame, entry: K) => void;
   onBack: () => void;
 }>) {
   const onlineGames = useOnlineGames(online, signIn);
-  const [found, removeSaved] = useSavedGame(store, games, clearUnopenable);
+  const [found, removeSaved] = useSavedGame(store, games);
   const back = useRef<HTMLButtonElement>(null);
   const game = found === OTHER_RULES ? null : found;
   const ai: ContinueAi | null = game

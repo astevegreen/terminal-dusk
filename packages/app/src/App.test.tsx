@@ -7,7 +7,7 @@ import {
   firstDeckConfig,
   firstDeckRuleset,
 } from "@terminal-dusk/host/first-deck";
-import { App, onlineRoute, tutorialRoute } from "./App.tsx";
+import { App, onlineRoute } from "./App.tsx";
 import { Home } from "./home/HomeScreen.tsx";
 import { button, treeOf } from "./online/test/screenTree.ts";
 import { OnlineScreen, WatchRoute } from "./lazyScreens.tsx";
@@ -33,7 +33,7 @@ describe("the home screen", () => {
     expect(tree.buttons.map((b) => b.text)).toEqual([
       "Play against the AI",
       "Play 1991 to 2027",
-      "Play the free game: The Thaw (Era 1)",
+      "Play a short game: The Thaw (Era 1)",
       "Tutorial",
       "Continue game",
       "Play online",
@@ -44,21 +44,9 @@ describe("the home screen", () => {
     ]);
     button(tree, "Play against the AI").press();
     button(tree, "Play 1991 to 2027").press();
-    button(tree, "Play the free game: The Thaw (Era 1)").press();
+    button(tree, "Play a short game: The Thaw (Era 1)").press();
     button(tree, "Tutorial").press();
     expect(picked).toEqual(["vsAi", "vsAiFuture", "vsAiFree", "tutorial"]);
-  });
-});
-
-describe("the tutorial route (#647)", () => {
-  const seeds = { clock: () => 0, newSeed: () => "s", newAiSeed: () => 1 };
-  it("opens the free edition when the App is given no entitlements", () => {
-    expect(tutorialRoute(seeds).props.edition).toBe("free");
-  });
-  it("opens the full edition for an entitlement on the App's platform, and the free one for another platform's", () => {
-    const owned = [{ platform: "web" as const, source: "checkout" }];
-    expect(tutorialRoute({ ...seeds, entitlements: { owned, platform: "web" } }).props.edition).toBe("full");
-    expect(tutorialRoute({ ...seeds, entitlements: { owned, platform: "ios" } }).props.edition).toBe("free");
   });
 });
 

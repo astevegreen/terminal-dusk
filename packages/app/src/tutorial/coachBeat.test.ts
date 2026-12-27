@@ -48,7 +48,6 @@ const lesson: Lesson = {
 function start(beatMs: number, timers = fakeTimers()): { started: TutorialSession; timers: typeof timers } {
   const started = createTutorialSession({
     lesson,
-    edition: "free",
     clock: () => 1_700_000_000_000,
     newSeed: () => "tutorial-coach-seed",
     newAiSeed: () => 5,

@@ -5,7 +5,7 @@ import type { Side } from "@terminal-dusk/engine";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { pointsOf } from "../displayText.ts";
-import { FullGameOffer } from "../tutorial/FullGameOffer.tsx";
+import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 import type { AiTier, MakeAi } from "./aiOpponent.ts";
 import { DEFAULT_TIER } from "./difficulty.tsx";
 import type { KeyValueStore } from "../platform/storage.ts";
@@ -14,7 +14,6 @@ import { vsAiOptions } from "./sessionOptions.ts";
 import { exposeForPlaytest } from "./playtestProbe.ts";
 import { createVsAiSession } from "./session.ts";
 import type { VsAiSession } from "./session.ts";
-import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 import { StartingGame } from "./startingGame.tsx";
 import { SidePage } from "./sidePage.tsx";
 import type { Continuing } from "./sidePage.tsx";
@@ -51,10 +50,10 @@ export function Game({
   game?: VsAiGame | undefined;
 }>) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot);
-  // The free game, the one that ends with the Full Game offer, plays with the network off and asks for nothing (#668;
-  // freeGameOffer.e2e.ts counts every request), so its map keeps the first picture, as the tutorial's does (#878).
+  // The short game plays with the network off and asks for nothing (#668; freeGameOffer.e2e.ts counts every request), so
+  // its map keeps the first picture, as the tutorial's does (#878).
   return (
-    <SharpTilesWanted value={!game?.offerFullGame}>
+    <SharpTilesWanted value={!game?.firstPictureOnly}>
       <VsAiView
         snapshot={snapshot}
         session={session}
@@ -65,7 +64,6 @@ export function Game({
         affiliation={game?.cardAffiliation}
         rules={game?.cardRules}
         points={game ? pointsOf(game.ruleset) : undefined}
-        offer={game?.offerFullGame ? <FullGameOffer /> : undefined}
         onHome={onHome}
         confirmHome={confirmHome}
       />
@@ -117,7 +115,7 @@ export type VsAiScreenProps = {
   confirmHome?: boolean;
   /** Where an unfinished game is kept (Platform.storage) when the game has a `saveKey`; left out, nothing is kept. */
   store?: KeyValueStore;
-  /** Opens the device's saved game from the side picker, for the games this player is given (Continue game). */
+  /** Opens the device's saved game from the side picker (Continue game). */
   continuing?: Continuing;
   /** A saved game to open where it stands, in place of the side picker (Continue game). `game` must be its game. */
   resume?: SavedAiGame;
@@ -143,8 +141,7 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
   // The saved game opens first; New game afterwards goes to the side picker as ever.
   const [resume, setResume] = useState(props.resume);
   // The side, the game and the difficulty as they were when the side was picked: a running game is never swapped or
-  // restarted when what the player owns changes (#686), or when the saved difficulty is read late (#508); the next
-  // game is the new one.
+  // restarted when the saved difficulty is read late (#508); the next game is the new one.
   const [chosen, setChosen] = useState<{ side: Side; game: VsAiGame | undefined; tier: AiTier } | null>(
     resume ? { side: resume.human, game, tier: resume.tier } : null,
   );
@@ -172,11 +169,9 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
       />
     );
   }
-  // The offer is for a free player's game, and goes as soon as the player is an owner.
-  const shown = played && { ...played, offerFullGame: played.offerFullGame && game?.offerFullGame };
   const newGame = (): void => {
     setResume(undefined);
     setChosen(null);
   };
-  return <Playing start={start} onNewGame={newGame} onHome={onHome} confirmHome={confirmHome} game={shown} />;
+  return <Playing start={start} onNewGame={newGame} onHome={onHome} confirmHome={confirmHome} game={played} />;
 }

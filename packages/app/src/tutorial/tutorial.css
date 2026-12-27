@@ -107,37 +107,6 @@
 .game-page > .tutorial-ring[hidden] {
   display: none;
 }
-/* The Full Game offer at a free tutorial's end (#647): one row under the game, beside Watch replay and New game, so the
-   map keeps most of a phone's height. Placeholder look only. */
-.game-page > .full-game-offer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
-}
-.full-game-offer > * {
-  margin: 0;
-}
-/* The offer's buttons and its summary carry an inline 44 px minimum (and the summary's line); a stylesheet beats an inline
-   style only with !important: the minimum times the screen's scale, so they grow with the offer's words. */
-.full-game-offer :is(button, summary) {
-  min-width: calc(44 * var(--ui-px)) !important;
-  min-height: calc(44 * var(--ui-px)) !important;
-}
-.full-game-offer input {
-  min-height: calc(44 * var(--ui-px)) !important;
-}
-.full-game-offer summary {
-  line-height: calc(44 * var(--ui-px)) !important;
-}
-.full-game-offer h2 {
-  font-size: var(--type-base);
-}
-.full-game-offer .tutorial-label {
-  font-weight: bold;
-  text-transform: uppercase;
-  font-size: var(--type-2xs);
-}
 /* The box's title, with its place among the lesson's ("3 of 9") at the far end of the same line. */
 .tutorial-coach .coaching-chapter {
   display: flex;

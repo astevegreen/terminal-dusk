@@ -12,7 +12,6 @@ import {
   type Frame,
   type HostError,
   type Lesson,
-  type TutorialEdition,
   type TutorialOutput,
   type TutorialPiece,
   type Unavailable,
@@ -87,7 +86,6 @@ function stepName({ runner, coaching, chapter, tip, coachingOver }: TutorialOutp
 
 export function createTutorialMatch(
   lesson: Lesson,
-  edition: TutorialEdition,
   seed: Seed,
   clock: () => number,
   archiveWith?: ArchiveWith,
@@ -96,7 +94,7 @@ export function createTutorialMatch(
     side === LEARNER && stepped !== null && answer.expectedSeq === stepped.seq && leftNoIntervention(answer.value);
   const made = createLocalMatch(
     firstDeckRuleset,
-    tutorialConfig(lesson, edition),
+    tutorialConfig(lesson),
     seed,
     clock,
     archiveWith,

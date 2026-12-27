@@ -12,7 +12,7 @@ const sayOf = (lesson: Lesson, chapter: number): string =>
   [lesson.chapters[chapter]!.steps[0]!.say].flat().join("\n\n");
 
 function make(lesson: Lesson): TutorialMatch {
-  const made = createTutorialMatch(lesson, "full", SEED, clock);
+  const made = createTutorialMatch(lesson, SEED, clock);
   if (!made.ok) throw new Error(made.error.code);
   return made.value;
 }

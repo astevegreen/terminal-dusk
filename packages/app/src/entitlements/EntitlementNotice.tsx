@@ -3,7 +3,8 @@
 import type { EntitlementSnapshot } from "./session.ts";
 
 export const CHECKING = "Checking whether you own the Full Game…";
-export const CHECK_FAILED = "Couldn't check whether you own the Full Game.";
+/** With either sentence after it, three short lines: more would make the home panel scroll on a phone (home.e2e.ts). */
+export const CHECK_FAILED = "Couldn't check if you own the Full Game.";
 export const RETRY = "Try again";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
@@ -23,7 +24,7 @@ export function EntitlementNotice({
   return (
     <div role="alert">
       <p>
-        {CHECK_FAILED} {known ? "Using the last answer." : "Until it can, games against the AI stop after Era 1."}
+        {CHECK_FAILED} {known ? "Using the last answer." : "AI games still play."}
       </p>
       <button type="button" style={TAP} onClick={onRetry}>
         {RETRY}

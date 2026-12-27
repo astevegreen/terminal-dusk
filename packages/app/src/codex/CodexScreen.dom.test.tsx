@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// The Codex (#1106): every card, by era and side, to read only. A free player reads Era 2, Era 3 and future cards too,
-// with a "Full Game" note on those (owner, 24 Dec 2026), and nothing on the screen plays a card or starts a game.
+// The Codex (#1106): every card, by era and side, to read only. Every card reads the same for everybody:
+// they are all in games everybody can play (owner, 27 Dec 2026). Nothing on the screen plays a card or starts a game.
 import { firstDeckCardDetails } from "@terminal-dusk/host/card-details";
 import { firstDeckCardName, firstDeckEraEvents, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it, vi } from "vitest";
@@ -18,14 +18,10 @@ const inEra = (era: string) =>
 const listed = (): HTMLButtonElement[] => [...screen.querySelectorAll<HTMLButtonElement>(".codex-card")];
 const names = (): string[] => listed().map((b) => b.querySelector(".strip-chip-name")!.textContent);
 const shownName = (): string => screen.querySelector(".codex-face .hand-card-name")!.textContent;
-const note = (): Element | null => screen.querySelector(".codex-note");
 const radio = (era: string): HTMLInputElement => screen.querySelector(`input[value="${era}"]`)!;
 const choose = (era: string): Promise<void> => acted(() => radio(era).click());
 
-const open = (props: { owns?: boolean; checking?: boolean; onBack?: () => void } = {}): Promise<void> =>
-  render(
-    <CodexScreen owns={props.owns ?? false} checking={props.checking ?? false} onBack={props.onBack ?? (() => {})} />,
-  );
+const open = (onBack: () => void = () => {}): Promise<void> => render(<CodexScreen onBack={onBack} />);
 
 describe("the Codex", () => {
   it("opens on Era 1 with its cards under their sides, and the first one's face", async () => {
@@ -72,27 +68,17 @@ describe("the Codex", () => {
     expect(listed()[1]!.tabIndex).toBe(0);
   });
 
-  it("notes Full Game on a free player's later cards, and not on Era 1's", async () => {
+  it("says of no card that it belongs to the Full Game", async () => {
     await open();
-    expect(note()).toBeNull();
-    for (const era of ERAS.slice(1)) {
+    for (const era of ERAS) {
       await choose(era);
-      expect(note()?.textContent, era).toContain("Full Game");
-    }
-  });
-
-  it("notes nothing for an owner, or before what the player owns is known", async () => {
-    for (const props of [{ owns: true }, { checking: true }]) {
-      await open(props);
-      await choose("era-2");
-      expect(note()).toBeNull();
-      await choose("era-1");
+      expect(screen.textContent, era).not.toContain("Full Game");
     }
   });
 
   it("offers no way to play a card or start a game: Back and the cards are its only buttons", async () => {
     const onBack = vi.fn();
-    await open({ onBack });
+    await open(onBack);
     await choose("era-3");
     const others = [...screen.querySelectorAll("button")].filter((b) => !b.classList.contains("codex-card"));
     expect(others.map((b) => b.textContent)).toEqual(["Back"]);

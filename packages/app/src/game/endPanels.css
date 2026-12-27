@@ -19,8 +19,8 @@
   border-radius: calc(6 * var(--ui-px));
   background: var(--game-bar-bg);
   color: var(--game-fg);
-  /* It fits at rest; the Full Game offer's gift code area (#929) can make it taller than a phone's screen, and then
-     the panel scrolls inside itself with its top first, rather than cutting its top and its result off. */
+  /* It fits at rest; should it ever be taller than a phone's screen (#929), it scrolls inside itself with its top
+     first, rather than cutting its top and its result off. */
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -40,8 +40,8 @@
   min-width: calc(44 * var(--ui-px));
   padding: 0 calc(12 * var(--ui-px));
 }
-/* The panels' own controls wear the era's button, so a disabled one (the Full Game offer's buy button where nothing is
-   sold) stays readable over the map (#912): the contrast list's button on a bar and on a panel. */
+/* The panels' own controls wear the era's button, so a disabled one stays readable over the map (#912): the contrast
+   list's button on a bar and on a panel. */
 .game .end-panel :is(button, summary, input) {
   box-sizing: border-box;
   border: 1px solid var(--game-edge);
@@ -98,21 +98,6 @@
   padding: 0 calc(8 * var(--ui-px)) 0 0;
   text-align: left;
   line-height: 1.25;
-}
-/* The offer is a box of its own in the side column, on the panel's solid backing, so the map does not show through
-   its words and it reads apart from the result beside it (#912). */
-.game .end-over-side .full-game-offer {
-  display: block;
-  min-width: 0;
-  padding: calc(4 * var(--ui-px)) calc(6 * var(--ui-px));
-  border: 1px solid var(--game-edge);
-  border-radius: calc(4 * var(--ui-px));
-  background: var(--game-panel-bg);
-  font-size: var(--type-xs);
-  overflow-wrap: anywhere;
-}
-.game .end-over-side .full-game-offer > * {
-  margin: 0 0 calc(2 * var(--ui-px));
 }
 @media (max-width: 480px) {
   .game .end-over {

@@ -162,8 +162,9 @@ export const CONDITIONS = [
  *   the draw, that is the points are below 4.
  * - resultAboveDraw: the same result falls above the draw, that is the points are above 4.
  * - onePoint: the named card gives the learner exactly 1 point now.
- * - gameOver: the game is over, as a free game is once Era 1 scores.
- * - oneEraGame: the game ends when Era 1 does, as a free game does (the first box's "this game ends after Era 1").
+ * - gameOver: the game is over, as a win on the score track ends it at any time.
+ * - oneEraGame: the game ends when Era 1 does. No lesson uses it since every tutorial plays on past Era 1 (owner, 27
+ *   Dec 2026); it stays so that a lesson recorded before then still loads.
  * - nothingInReach: the points being spent win no battleground, neither the named country nor another (box 6).
  * - offers: the decision offers the action, so a tip never names one the learner can't take.
  * - regionClosed: Escalation has closed at least one region.

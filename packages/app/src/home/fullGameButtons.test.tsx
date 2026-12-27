@@ -1,91 +1,47 @@
-// For a free player, the home buttons that belong to the Full Game say so before they are tapped, and the side picker
-// they open says the game is the free one instead (#913). The free player still gets the free game on every button
-// (#686); an owner of the Full Game sees no change.
-import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
+// The home panel sells nothing on its game buttons: every entry reads and opens the same for everybody (owner, 27 Dec
+// 2026). The way to the purchase is one entry of its own, "The Full Game", last, for a player who does not own it.
+import { ERA_1_SHORT_BUTTON } from "@terminal-dusk/host/first-deck";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { playerGames } from "../App.tsx";
-import { appGames } from "../appGames.ts";
-import { SidePicker } from "../vsAi/VsAiScreen.tsx";
-import { treeOf } from "../online/test/screenTree.ts";
-import { FULL_GAME_TAG, Home } from "./HomeScreen.tsx";
+import { button, treeOf } from "../online/test/screenTree.ts";
+import { Home, OFFER_BUTTON } from "./HomeScreen.tsx";
 
-const FULL_GAME_BUTTONS = ["Play against the AI", "Play 1991 to 2027"];
-/** Each home button's words, its tag's included, as the page reads them. */
-const entries = (owns?: boolean): string[] => {
-  const out = renderToString(<Home onPick={() => {}} {...(owns === undefined ? {} : { owns })} />);
-  const buttons = out.split("</button>").slice(0, -1);
-  return buttons.map((part) =>
-    part
-      .slice(part.indexOf(">", part.lastIndexOf("<button")) + 1)
-      .replaceAll('<span class="home-tag">', "")
-      .replaceAll("</span>", "")
-      .replaceAll("<!-- -->", ""),
-  );
-};
-const sidePicker = (note: string): string => renderToString(<SidePicker onPick={() => {}} note={note} />);
+const AI_ENTRIES = ["Play against the AI", "Play 1991 to 2027", ERA_1_SHORT_BUTTON];
+const texts = (props: { owns?: boolean; checking?: boolean }): string[] =>
+  treeOf(<Home onPick={() => {}} {...props} />).buttons.map((b) => b.text);
 
-describe("the side picker's note for a free player (#913)", () => {
-  const games = playerGames(appGames, false);
-  const freeNote = appGames.freeMapGame.note;
-
-  it('says "Play 1991 to 2027" is part of the Full Game and this is the free game', () => {
-    const note = games.vsAiFuture!.note;
-    expect(freeNote).toMatch(/^The free game: /);
-    expect(note).toBe(`The 1991 to 2027 game is part of the Full Game. This is t${freeNote.slice(1)}`);
-    expect(sidePicker(note)).toContain("The 1991 to 2027 game is part of the Full Game.");
+describe("the home panel's Full Game entry", () => {
+  it("is the last entry, for a player who does not own the game, and opens the offer", () => {
+    expect(OFFER_BUTTON).toBe("The Full Game");
+    expect(texts({ owns: false }).at(-1)).toBe(OFFER_BUTTON);
+    const picked: string[] = [];
+    button(treeOf(<Home onPick={(screen) => picked.push(screen)} owns={false} />), OFFER_BUTTON).press();
+    expect(picked).toEqual(["offer"]);
   });
 
-  it('says "Play against the AI" is part of the Full Game and this is the free game', () => {
-    const note = games.vsAi!.note;
-    expect(note).toMatch(/^The base game, all three eras, is part of the Full Game\. This is the free game: /);
-    expect(note).toContain(freeNote.replace(/^The free game: /, ""));
+  it("is not there for an owner, nor for a caller that does not say", () => {
+    expect(texts({ owns: true })).not.toContain(OFFER_BUTTON);
+    expect(texts({})).not.toContain(OFFER_BUTTON);
   });
 
-  it("still plays the free game on both (#686), and the free game's own button keeps its note", () => {
-    expect(games.vsAi!.makeMatch).toBe(games.vsAiFree!.makeMatch);
-    expect(games.vsAiFuture!.makeMatch).toBe(games.vsAiFree!.makeMatch);
-    expect(games.vsAiFree!.note).toBe(freeNote);
-    expect([games.vsAi!.offerFullGame, games.vsAiFuture!.offerFullGame]).toEqual([true, true]);
-  });
-
-  it("an owner's notes are unchanged", () => {
-    const owned = playerGames(appGames, true);
-    expect([owned.vsAi!.note, owned.vsAiFuture!.note, owned.vsAiFree!.note]).toEqual([
-      appGames.mapGame.note,
-      appGames.futureGame.note,
-      appGames.freeMapGame.note,
-    ]);
+  it("is not there while the check runs, and its row is kept so nothing moves when the answer comes", () => {
+    expect(texts({ owns: false, checking: true })).not.toContain(OFFER_BUTTON);
+    for (const props of [{ owns: false, checking: true }, { owns: true }])
+      expect(renderToString(<Home onPick={() => {}} {...props} />)).toContain('class="home-offer-room"');
   });
 });
 
-describe("the home panel's Full Game tags (#913)", () => {
-  it("a free player sees the Full Game's two entries tagged, and the free game's not", () => {
-    const texts = entries(false);
-    for (const name of FULL_GAME_BUTTONS) expect(texts).toContain(`${name} ${FULL_GAME_TAG}`);
-    expect(texts).toContain(ERA_1_FREE_BUTTON);
-    expect(texts.filter((text) => text.includes(FULL_GAME_TAG))).toHaveLength(2);
-    const out = renderToString(<Home onPick={() => {}} owns={false} />);
-    expect(out.match(/class="home-tag"/g)).toHaveLength(2);
-    // Both are drawn locked, the free game's button is not (#1103); the app opens the offer on a tap (homeRoute test).
-    expect(out.match(/class="home-locked"/g)).toHaveLength(2);
-    expect(out).not.toMatch(/home-locked"[^>]*>Play the free game/);
+describe("the home panel's games against the AI", () => {
+  it.each([
+    ["a free player", { owns: false }],
+    ["an owner", { owns: true }],
+    ["a player still being checked", { owns: false, checking: true }],
+  ])("are plain and unlocked for %s", (_who, props) => {
+    expect(texts(props).slice(0, 3)).toEqual(AI_ENTRIES);
     const picked: string[] = [];
-    const tree = treeOf(<Home onPick={(screen) => picked.push(screen)} owns={false} />);
-    for (const name of FULL_GAME_BUTTONS) tree.buttons.find((b) => b.text === name)!.press();
-    expect(picked).toEqual(["vsAi", "vsAiFuture"]);
-  });
-
-  it("an owner sees no locked entry, and neither does a free player while the check is running", () => {
-    expect(renderToString(<Home onPick={() => {}} owns />)).not.toContain("home-locked");
-    expect(renderToString(<Home onPick={() => {}} owns={false} checking />)).not.toContain("home-locked");
-  });
-
-  it("an owner, and a caller that does not say, sees no tag", () => {
-    for (const owns of [true, undefined]) {
-      const texts = entries(owns);
-      expect(texts.some((text) => text.includes(FULL_GAME_TAG))).toBe(false);
-      for (const name of FULL_GAME_BUTTONS) expect(texts).toContain(name);
-    }
+    const tree = treeOf(<Home onPick={(screen) => picked.push(screen)} {...props} />);
+    for (const name of AI_ENTRIES) button(tree, name).press();
+    expect(picked).toEqual(["vsAi", "vsAiFuture", "vsAiFree"]);
+    expect(renderToString(<Home onPick={() => {}} {...props} />)).not.toMatch(/home-tag|home-locked/);
   });
 });

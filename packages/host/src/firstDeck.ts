@@ -28,9 +28,9 @@ const ERA_1 = firstDeckEraTitle("era-1");
 const ERA_2 = firstDeckEraTitle("era-2");
 const ERA_3 = firstDeckEraTitle("era-3");
 
-export { ERA_1_FREE_BUTTON } from "./homeData.ts";
+export { ERA_1_SHORT_BUTTON } from "./homeData.ts";
 export const FIRST_DECK_NOTE = `First deck, the base game: 10 turns. ${ERA_1} starts, ${ERA_2} joins on turn 4, ${ERA_3} on turn 6`;
-export const ERA_1_FREE_NOTE = `The free game: ${firstDeckEraName("era-1")} only, 3 turns`;
+export const ERA_1_SHORT_NOTE = `A short game: ${firstDeckEraName("era-1")} only, 3 turns`;
 export const SCENARIO_2025_2027_NOTE = `The 1991 to 2027 game: 11 turns, the future cards join on turns 10 and 11, ${ERA_3} scores once at the end of 2027`;
 /** "Play against the AI" (the first deck on the six-region map) is the base game to a player: the same note (#912). */
 export const SIX_REGION_MAP_NOTE = FIRST_DECK_NOTE;
@@ -185,8 +185,9 @@ export function firstDeckConfig(): MatchConfig {
 }
 
 /**
- * The free player's game (L12, #575; docs/design/eras.md): the Era 1 draw pile and the free scenario's numbers, so 3
- * turns with no later era entering. Everything else is the first deck's.
+ * The short game, The Thaw (L12, #575; docs/design/eras.md): the Era 1 draw pile and its scenario's numbers, so 3
+ * turns with no later era entering. Everything else is the first deck's. "Free" in these names is history: until 27 Dec
+ * 2026 it was the only game a free player had. The match id and the save key keep it, so saved games still load.
  */
 export function era1FreeConfig(): MatchConfig {
   return {

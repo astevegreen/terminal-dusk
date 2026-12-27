@@ -17,7 +17,7 @@ type Matcher = NonNullable<Lesson["chapters"][number]["steps"][number]["allow"]>
 type Run = { match: TutorialMatch; latest: () => Frame };
 
 function make(lesson: Lesson): TutorialMatch {
-  const made = createTutorialMatch(lesson, "full", "tutorial-match-1", clock);
+  const made = createTutorialMatch(lesson, "tutorial-match-1", clock);
   if (!made.ok) throw new Error(made.error.code);
   return made.value;
 }

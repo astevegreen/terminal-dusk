@@ -5,7 +5,6 @@ import type { CardId } from "@terminal-dusk/engine";
 import { isVoided } from "@terminal-dusk/host";
 import type { Frame } from "@terminal-dusk/host";
 import { memo, useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import { SIDE_NAME, scoreShort, statusReasonText, voidedText } from "../displayText.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
@@ -18,7 +17,7 @@ import { chipsOf } from "./handCards.tsx";
 import type { Label } from "./regions.tsx";
 import "./endPanels.css";
 
-/** What a game's end offers besides its result: the screens its buttons open, and the page's own offer. A button whose
+/** What a game's end offers besides its result: the screens its buttons open. A button whose
  *  callback is left out is not drawn. Passing this at all turns both panels on (a replay passes none). */
 export type EndPanelProps = {
   /** See the replay: opens the game's replay. */
@@ -31,8 +30,6 @@ export type EndPanelProps = {
   onResultShown?: (() => void) | undefined;
   /** Said with See the replay: a game against the AI, whose replay is kept nowhere. */
   replayNote?: string | undefined;
-  /** Shown in the game over panel: a free game's Full Game offer (#668). */
-  offer?: ReactNode;
   /** The tutorial draws no Lead cards panel: its coach explains the picks (#1084). */
   withoutOpeningPanel?: boolean | undefined;
 };
@@ -119,7 +116,6 @@ function GameOverPanelInner({
   onHome,
   onResultShown,
   replayNote,
-  offer,
 }: Readonly<{ frame: Frame } & EndPanelProps>) {
   const [memory, setMemory] = useState<ScoringMemory>(NO_MEMORY);
   // Kept as each frame arrives (during the render, the pattern React documents for state that follows props).
@@ -169,7 +165,6 @@ function GameOverPanelInner({
         {known.rows.length === 0 && known.seen && <p>No era was scored.</p>}
       </div>
       <div className="end-over-side">
-        {offer}
         {onReplay && replayNote !== undefined && <p className="end-replay-note">{replayNote}</p>}
         <div className="end-actions">
           {onReplay && (

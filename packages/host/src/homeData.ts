@@ -1,4 +1,4 @@
-// What the home screen needs from the game before any game starts: the six-region map and the free game's button. It
+// What the home screen needs from the game before any game starts: the six-region map and the short game's button. It
 // imports no cards, so the first page load does not carry them (#1031); firstDeck.ts re-exports both for the rest.
 import {
   ERA_CARDS_OF,
@@ -26,8 +26,8 @@ export const firstDeckEraCardsOf = (era: EraId): EraId | undefined =>
 /** The era that the cards of entry `era` are shown under: on their face and in the Codex (#1106). */
 export const firstDeckShownEra = (era: EraId): EraId => firstDeckEraCardsOf(era) ?? era;
 
-/** The home screen's button for the free game (L12). */
-export const ERA_1_FREE_BUTTON = `Play the free game: ${firstDeckEraTitle("era-1")}`;
+/** The home screen's button for the short game (L12): Era 1 alone. Every other game is as free (owner, 27 Dec 2026). */
+export const ERA_1_SHORT_BUTTON = `Play a short game: ${firstDeckEraTitle("era-1")}`;
 
 /** A fresh copy of the six-region map the scenario sets up, starting influence included. */
 export function sixRegionMap(): NonNullable<Setup["map"]> {
