@@ -2,7 +2,7 @@
 // The Shock, The Fracture): the status bar in each era's theme, the log, the home screen and each game's note.
 import type { Frame } from "@terminal-dusk/host";
 import {
-  ERA_1_FREE_NOTE,
+  ERA_1_SHORT_NOTE,
   FIRST_DECK_NOTE,
   SCENARIO_2025_2027_NOTE,
   SIX_REGION_MAP_NOTE,
@@ -57,14 +57,14 @@ describe("the game screen", () => {
   }
 });
 
-describe("the home screen's free game", () => {
-  it("is offered by its era's name and number, and still opens the free game", () => {
+describe("the home screen's short game", () => {
+  it("is offered by its era's name and number, and opens the short game", () => {
     const picked: string[] = [];
     const tree = treeOf(<Home onPick={(screen) => picked.push(screen)} />);
-    button(tree, "Play the free game: The Thaw (Era 1)").press();
+    button(tree, "Play a short game: The Thaw (Era 1)").press();
     expect(picked).toEqual(["vsAiFree"]);
     const out = renderToString(<App clock={() => 0} newSeed={() => "s"} newAiSeed={() => 1} />);
-    expect(out).toContain("Play the free game: The Thaw (Era 1)");
+    expect(out).toContain("Play a short game: The Thaw (Era 1)");
   });
 });
 
@@ -74,7 +74,7 @@ describe("the games' notes", () => {
       "First deck, the base game: 10 turns. The Thaw (Era 1) starts, The Shock (Era 2) joins on turn 4, " +
         "The Fracture (Era 3) on turn 6",
     );
-    expect(ERA_1_FREE_NOTE).toBe("The free game: The Thaw (Era 1, 1991–2001) only, 3 turns");
+    expect(ERA_1_SHORT_NOTE).toBe("A short game: The Thaw (Era 1, 1991–2001) only, 3 turns");
     expect(SCENARIO_2025_2027_NOTE).toBe(
       "The 1991 to 2027 game: 11 turns, the future cards join on turns 10 and 11, " +
         "The Fracture (Era 3) scores once at the end of 2027",
@@ -82,7 +82,7 @@ describe("the games' notes", () => {
   });
 
   it("never show an era's number without its name in front of it", () => {
-    for (const note of [FIRST_DECK_NOTE, ERA_1_FREE_NOTE, SCENARIO_2025_2027_NOTE, SIX_REGION_MAP_NOTE]) {
+    for (const note of [FIRST_DECK_NOTE, ERA_1_SHORT_NOTE, SCENARIO_2025_2027_NOTE, SIX_REGION_MAP_NOTE]) {
       // With every "Name (Era n…" taken out, no era number is left.
       expect(note.replaceAll(/The (Thaw|Shock|Fracture) \(Era \d/g, "")).not.toMatch(/Eras? \d/);
     }

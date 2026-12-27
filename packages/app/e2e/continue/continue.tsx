@@ -54,7 +54,7 @@ createRoot(document.getElementById("root")!).render(
     store={store}
     online={online}
     signIn={signIn}
-    games={playerGames(appGames, true)}
+    games={playerGames(appGames)}
     onOpenOnline={opened}
     onContinueAi={(_saved, entry) => opened(entry)}
     onBack={() => undefined}

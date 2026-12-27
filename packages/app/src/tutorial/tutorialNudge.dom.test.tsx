@@ -23,7 +23,7 @@ vi.mock("./TutorialScreen.tsx", async (original) => ({
 }));
 
 const { screen, render, press, button } = testScreen();
-const FREE = "Play the free game: The Thaw (Era 1)";
+const SHORT = "Play a short game: The Thaw (Era 1)";
 const NUDGE = "Play the tutorial first";
 
 async function open(store?: KeyValueStore): Promise<void> {
@@ -43,14 +43,14 @@ describe("the tutorial nudge", () => {
   it("offers the tutorial above the sides, opens it, and is gone from then on", async () => {
     const store = memoryStore();
     await open(store);
-    await press(FREE);
+    await press(SHORT);
     expect(screen.textContent).toContain("New here?");
     const order = button(NUDGE)!.compareDocumentPosition(button("Play as LIO")!);
     expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(document.activeElement).toBe(button("Play as LIO"));
     await press(NUDGE);
     await press("Leave the tutorial");
-    await press(FREE);
+    await press(SHORT);
     expect(button("Play as LIO")).toBeDefined();
     expect(button(NUDGE)).toBeUndefined();
     expect(await store.get(PLAYED_KEY)).toBe("yes");
@@ -60,7 +60,7 @@ describe("the tutorial nudge", () => {
     const store = memoryStore();
     await store.set(PLAYED_KEY, "yes");
     await open(store);
-    await press(FREE);
+    await press(SHORT);
     expect(button("Play as LIO")).toBeDefined();
     expect(button(NUDGE)).toBeUndefined();
   });
@@ -69,7 +69,7 @@ describe("the tutorial nudge", () => {
     await open(memoryStore());
     await press("Tutorial");
     await press("Leave the tutorial");
-    await press(FREE);
+    await press(SHORT);
     expect(button(NUDGE)).toBeUndefined();
   });
 
@@ -81,13 +81,13 @@ describe("the tutorial nudge", () => {
     late.resolve(null);
     await settle();
     await press("Leave the tutorial");
-    await press(FREE);
+    await press(SHORT);
     expect(button(NUDGE)).toBeUndefined();
   });
 
   it("says nothing where nothing can be kept, or it would come back for ever", async () => {
     await open();
-    await press(FREE);
+    await press(SHORT);
     expect(button("Play as LIO")).toBeDefined();
     expect(button(NUDGE)).toBeUndefined();
   });

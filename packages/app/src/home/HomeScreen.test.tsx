@@ -1,7 +1,7 @@
 // The home screen (#769; docs/design/screen-layout.md, Home menu): the world picture behind one slim panel with today's
 // entries, the AI difficulty and the sound controls. What it looks like at 844x390 and 1280x800 is checked in a browser
 // by e2e/home.e2e.ts.
-import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
+import { ERA_1_SHORT_BUTTON } from "@terminal-dusk/host/first-deck";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SoundSettingsContext } from "../audio/soundControls.tsx";
@@ -16,7 +16,7 @@ import type { Screen } from "./HomeScreen.tsx";
 const ENTRIES: readonly (readonly [string, Screen])[] = [
   ["Play against the AI", "vsAi"],
   ["Play 1991 to 2027", "vsAiFuture"],
-  [ERA_1_FREE_BUTTON, "vsAiFree"],
+  [ERA_1_SHORT_BUTTON, "vsAiFree"],
   ["Tutorial", "tutorial"],
   ["Continue game", "continue"],
   ["Play online", "online"],

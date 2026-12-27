@@ -24,13 +24,6 @@ const fromHome =
     await page.goto("/");
     await page.getByRole("button", { name: entry, exact: true }).click();
   };
-/** A free player's tap on a Full Game entry (#1103), once its offer shows. */
-const offerFromHome =
-  (entry: string) =>
-  async (page: Page): Promise<void> => {
-    await fromHome(entry)(page);
-    await page.getByRole("region", { name: "The Full Game" }).waitFor();
-  };
 const at =
   (path: string) =>
   async (page: Page): Promise<void> => {
@@ -40,25 +33,22 @@ const at =
 /** One row for each value of the `Screen` type. */
 export const SCREEN_ROWS: Record<Screen, Row> = {
   vsAi: {
-    name: "Full Game offer (Play against the AI)",
-    // The home page's player is free, so the Full Game's entries carry its tag (#913) and open its offer (#1103).
-    open: offerFromHome("Play against the AI Full Game"),
-    root: "main.home",
-    panel: ".home-panel",
-    button: ".home-panel > button",
+    name: "side picker (the base game)",
+    open: fromHome("Play against the AI"),
+    root: "main.screen",
+    button: "main.screen button",
   },
   vsAiFree: {
-    name: "side picker (the free game)",
-    open: fromHome("Play the free game: The Thaw (Era 1)"),
+    name: "side picker (the short game)",
+    open: fromHome("Play a short game: The Thaw (Era 1)"),
     root: "main.screen",
     button: "main.screen button",
   },
   vsAiFuture: {
-    name: "Full Game offer (the 2025-2027 game)",
-    open: offerFromHome("Play 1991 to 2027 Full Game"),
-    root: "main.home",
-    panel: ".home-panel",
-    button: ".home-panel > button",
+    name: "side picker (the 1991 to 2027 game)",
+    open: fromHome("Play 1991 to 2027"),
+    root: "main.screen",
+    button: "main.screen button",
   },
   tutorial: {
     name: "tutorial",
@@ -96,6 +86,20 @@ export const SCREEN_ROWS: Record<Screen, Row> = {
     root: "main.screen",
     button: "main.screen button",
   },
+  offer: {
+    // The home page's player owns nothing, so the menu has the entry.
+    name: "Full Game offer",
+    open: async (page) => {
+      await fromHome("The Full Game")(page);
+      // The offer itself: the menu it replaces has the same root and panel.
+      await page.getByRole("region", { name: "The Full Game" }).waitFor();
+      // Off the panel: Back comes up where the entry was tapped, and would wear its hover look.
+      await page.mouse.move(page.viewportSize()!.width - 1, 1);
+    },
+    root: "main.home",
+    panel: ".home-panel",
+    button: ".home-panel > button",
+  },
   testMode: {
     name: "Test mode",
     open: fromHome("Test mode"),
@@ -111,8 +115,7 @@ export const OTHER_ROWS: Row[] = [
     open: at("/"),
     root: "main.home",
     panel: ".home-panel",
-    // A locked entry (#1103) wears the disabled colour, not the button's text colour.
-    button: ".home-panel .home-entries button:not(.home-locked), .home-dev",
+    button: ".home-panel .home-entries button, .home-dev",
   },
   {
     name: "Play online: the lobby",

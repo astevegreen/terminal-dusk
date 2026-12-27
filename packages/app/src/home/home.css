@@ -112,9 +112,14 @@ body:has(> #root > .home) {
   font: 600 var(--home-text-size) / 1.2 var(--game-font);
   cursor: pointer;
 }
-.home-panel button:hover,
+.home-panel button:enabled:hover,
 .home-dev:hover {
   background: var(--screen-chosen-bg);
+}
+/* The offer's buy button, where the Platform sells nothing. */
+.home-panel button:disabled {
+  color: var(--game-disabled-fg);
+  cursor: default;
 }
 /* The screens' components give every tap target an inline 44 px minimum (the same one the phone has), which a stylesheet
    only beats with !important: here it is the minimum times the screen's scale, so a bigger screen has bigger targets. */
@@ -126,8 +131,8 @@ body:has(> #root > .home) {
   outline: calc(2 * var(--ui-px)) solid var(--game-fg);
   outline-offset: 1px;
 }
-/* The entries share rows, two to a row, so they fit a phone's height; the last three (Replays, the Codex and Settings)
-   share one, so the ninth entry costs no row (#1106). */
+/* The entries share rows, two to a row, so they fit a phone's height; Replays, the Codex and Settings share one, so the
+   ninth entry costs no row (#1106). The offer of the Full Game, or the room kept for it, has the last row. */
 .home-entries {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -137,34 +142,37 @@ body:has(> #root > .home) {
   grid-column: span 3;
   text-align: left;
 }
-.home-entries button:nth-last-child(-n + 3) {
+.home-entries button.home-third {
   grid-column: span 2;
 }
-/* A free player's tag on an entry that belongs to the Full Game (#913): a small outlined line under the entry's words.
-   Its button gives up its top and bottom padding, so two lines of words and the tag still fit the 44 px a phone's
-   row has and the panel never grows taller. */
-.home-entries button:has(> .home-tag) {
-  padding-block: 0;
+/* The longest name and the shortest share a row, two thirds to one, so the long one takes two lines on a phone, not
+   three: with the check's words above, the panel has no height to spare there. */
+.home-entries button.home-wide {
+  grid-column: span 4;
 }
-/* A Full Game entry a free player has not got (#1103): its words take the disabled colour, and it still opens. */
-.home-entries button.home-locked {
-  color: var(--game-disabled-fg);
+.home-entries :is(.home-offer, .home-offer-room) {
+  grid-column: 1 / -1;
 }
-.home-tag {
-  display: block;
-  width: fit-content;
-  padding: 0 calc(4 * var(--ui-px));
-  border: 1px solid var(--game-edge);
-  border-radius: var(--home-radius);
-  font-size: var(--type-2xs);
-  font-weight: 400;
-  line-height: 1;
-  white-space: nowrap;
+.home-offer-room {
+  min-height: calc(44 * var(--ui-px));
 }
-/* While the check of what the player owns has not answered, the tag keeps its place and size but cannot be seen or
-   read, so nothing moves when the answer comes. */
-.home-tag-pending {
-  visibility: hidden;
+/* The Full Game offer the last entry opens (FullGameOffer.tsx). */
+.full-game-offer > * {
+  margin: 0;
+}
+.full-game-offer > * + * {
+  margin-top: var(--home-gap);
+}
+/* Its summary carries an inline 44 px line, beaten as the buttons' minimum is (above). */
+.full-game-offer summary {
+  min-height: calc(44 * var(--ui-px)) !important;
+  line-height: calc(44 * var(--ui-px)) !important;
+}
+.full-game-offer input {
+  min-height: calc(44 * var(--ui-px)) !important;
+}
+.full-game-offer h2 {
+  font-size: var(--type-base);
 }
 /* What the app has to say (#686): the words, and beside them the button they come with, such as Try again. */
 .home-notice {

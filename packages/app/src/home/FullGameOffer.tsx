@@ -1,18 +1,20 @@
-// The Full Game offer at the end of a free player's tutorial (#647) and of the free game against the AI (#668): the
-// free game stops after Era 1's scoring, and this says the Full Game plays on, in a player's words (#912). Where the
-// Platform sells the game (#685, Decision 7) the buy button works, the Platform's sentence about the purchase is shown,
-// and Restore purchase and the gift code field are one tap away; elsewhere the button stays disabled.
+// The Full Game offer (#647, #685), which the home menu's "The Full Game" entry opens: what the purchase unlocks today,
+// in a player's words, and nothing that is not built yet (docs/architecture.md, "What can players do before
+// unlocking?"). No game ends with it: every game against the AI is free (owner, 27 Dec 2026). Where the Platform sells
+// the game (Decision 7) the buy button works, the Platform's sentence about the purchase is shown, and Restore purchase
+// and the gift code field are one tap away; elsewhere the button stays disabled.
 import { useContext } from "react";
 import { BuyButton, RestoreAndRedeem } from "../purchases/PurchaseControls.tsx";
 import { PurchaseDeskContext } from "../purchases/desk.ts";
 import { OWNED, RESTORE_OR_REDEEM } from "../purchases/purchaseText.ts";
-import "./tutorial.css";
+import "./home.css";
 
 export { OFFER_BUY } from "../purchases/purchaseText.ts";
 
 /** The offer's heading and words. */
 export const OFFER_TITLE = "The Full Game";
-export const OFFER_TEXT = "The free game ends after Era 1. The Full Game plays on to 2025.";
+export const OFFER_TEXT =
+  "Start online games and play ranked. Every game against the AI is free, in every era, and so is joining a private game you are invited to.";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 

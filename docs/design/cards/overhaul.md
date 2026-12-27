@@ -41,6 +41,7 @@ six are built: their entries are at the end of [era-3.md](era-3.md).
 10. **About half of each era's cards act on named countries or regions.** Era 1 comes first.
     **Changed for Era 3** (owner, 24 Dec 2026): 26 of its 31 cards name countries. The owner was told so and approved all 31.
 11. **Free players may look at the Era 2 and Era 3 cards** in the Codex, but not play them.
+    **Changed 27 Dec 2026** (owner: "let's make the whole game available for free"): they play them too, against the AI.
 
 ## The new roster
 

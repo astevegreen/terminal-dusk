@@ -121,8 +121,7 @@ describe("the era themes", () => {
   it("each reach the screens around a game: their buttons and the settings those screens use (#784)", () => {
     for (const { name, css } of themes) {
       const plain = withoutComments(css);
-      for (const piece of [".screen", ".home-panel", ".game-page > .full-game-offer"])
-        expect(plain, `${name} ${piece}`).toContain(piece);
+      for (const piece of [".screen", ".home-panel"]) expect(plain, `${name} ${piece}`).toContain(piece);
       for (const setting of ["--screen-chosen-bg", "--coach-ring", "--coach-ring-edge"])
         expect(settingsOf(css).has(setting), `${name} ${setting}`).toBe(true);
     }

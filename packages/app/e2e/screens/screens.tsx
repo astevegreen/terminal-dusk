@@ -1,6 +1,6 @@
 // The test page behind screenThemes.e2e.ts (#784): a screen picked by `?view=`: `watchLoading` (the watch screen before
 // its game loads), `emptyReplay` (a replay with no frames: its alert), or `around` (the page drawn around a game, in the
-// era given by `&era=`: a stand-in game, the tutorial coach's markup and the Full Game offer, as the page draws them).
+// era given by `&era=`: a stand-in game, and the tutorial coach's markup, as the page draws it).
 import { createRoot } from "react-dom/client";
 import { themeOfPage } from "../../src/game/themes/eraTheme.ts";
 import { LOADING_SNAPSHOT } from "../../src/online/OnlineGameScreen.tsx";
@@ -8,7 +8,7 @@ import { WatchView } from "../../src/online/watch/WatchView.tsx";
 import { ReplayView } from "../../src/replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../../src/replay/recording.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../../src/testMode/fixture.ts";
-import { FullGameOffer } from "../../src/tutorial/FullGameOffer.tsx";
+import "../../src/tutorial/tutorial.css";
 
 const params = new URLSearchParams(location.search);
 const view = params.get("view") ?? "watchLoading";
@@ -31,7 +31,6 @@ function Around({ era }: Readonly<{ era: "era-1" | "era-2" | "era-3" }>) {
           <button type="button">OK</button>
         </div>
       </section>
-      <FullGameOffer />
     </main>
   );
 }

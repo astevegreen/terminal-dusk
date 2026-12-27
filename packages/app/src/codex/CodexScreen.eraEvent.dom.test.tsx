@@ -13,7 +13,7 @@ const { screen, render } = testScreen();
 const open = (): Promise<void> =>
   render(
     <EraEventsContext.Provider value={[TEST_EVENT]}>
-      <CodexScreen owns checking={false} onBack={() => {}} />
+      <CodexScreen onBack={() => {}} />
     </EraEventsContext.Provider>,
   );
 const listed = (): HTMLButtonElement[] => [...screen.querySelectorAll<HTMLButtonElement>(".codex-card")];
@@ -45,20 +45,6 @@ describe("the Codex and an era's event", () => {
     expect(screen.querySelector(".codex-face img, .codex-face .card-picture")).toBeNull();
     expect(screen.querySelector(".codex-face")!.textContent).not.toContain("neutral");
     expect(entry.querySelector(".strip-chip-points")).toBeNull();
-  });
-
-  it("calls it a Full Game event, not a card, to a free player", async () => {
-    await render(
-      <EraEventsContext.Provider value={[TEST_EVENT]}>
-        <CodexScreen owns={false} checking={false} onBack={() => {}} />
-      </EraEventsContext.Provider>,
-    );
-    const note = (): string | undefined => screen.querySelector(".codex-note")?.textContent;
-    await choose("era-2");
-    // The era's event is listed first, so it is the one open.
-    expect(note()).toBe("Full Game event. You can read it here.");
-    await acted(() => listed()[1]!.click());
-    expect(note()).toBe("Full Game card. You can read it here.");
   });
 
   it("is one stop with the cards for the arrow keys", async () => {

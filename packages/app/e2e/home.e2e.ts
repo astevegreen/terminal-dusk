@@ -8,13 +8,18 @@ import { stripChips } from "./answer.ts";
 import { box, expectNoPageScroll, shoot } from "./measure.ts";
 import { OWNER_PAGE } from "./start.ts";
 
-// The home page's player is free, so the Full Game's two entries carry its tag (#913, fullGameButtons.e2e.ts).
-const AI_ENTRIES = [
-  "Play against the AI Full Game",
-  "Play 1991 to 2027 Full Game",
-  "Play the free game: The Thaw (Era 1)",
+const AI_ENTRIES = ["Play against the AI", "Play 1991 to 2027", "Play a short game: The Thaw (Era 1)"];
+// The home page's player owns nothing, so the menu ends with the Full Game's entry (fullGameButtons.e2e.ts).
+const ENTRIES = [
+  ...AI_ENTRIES,
+  "Tutorial",
+  "Continue game",
+  "Play online",
+  "Replays",
+  "Codex",
+  "Settings",
+  "The Full Game",
 ];
-const ENTRIES = [...AI_ENTRIES, "Tutorial", "Continue game", "Play online", "Replays", "Codex", "Settings"];
 const TIERS = ["Easy", "Medium", "Hard"];
 
 const panel = (page: Page): Locator => page.locator(".home-panel");
@@ -79,7 +84,7 @@ test("one slim panel holds every entry, the difficulty and the sound, with nothi
   await expect(page.getByRole("heading", { name: "Terminal Dusk" })).toBeInViewport({ ratio: 1 });
   await expect(panel(page)).toHaveCount(1);
   await expectSlimPanel(page);
-  // Nine entries and Mute; Test mode is off the panel.
+  // Every entry and Mute; Test mode is off the panel.
   await expectControls(page, ENTRIES.length + 1);
   // The three difficulties are one row.
   const rows = await Promise.all(TIERS.map(async (tier) => (await box(radio(page, tier))).top));
@@ -108,8 +113,7 @@ test("a new player meets Medium (#508)", async ({ page }) => {
   await expect(radio(page, "Hard")).not.toBeChecked();
 });
 
-// The free player's two Full Game entries open the offer instead (fullGameButtons.e2e.ts, #1103).
-for (const name of AI_ENTRIES.slice(2)) {
+for (const [i, name] of AI_ENTRIES.entries()) {
   test(`"${name}" opens the side picker, whose Back returns to the panel`, async ({ page }, testInfo) => {
     await page.goto("/");
     await entry(page, name).click();
@@ -120,7 +124,7 @@ for (const name of AI_ENTRIES.slice(2)) {
     const back = await box(entry(page, "Back"));
     expect(back.height).toBeGreaterThanOrEqual(44);
     expect(back.width).toBeGreaterThanOrEqual(44);
-    await shoot(page, testInfo, "769", "side-picker");
+    await shoot(page, testInfo, "769", `side-picker-${i}`);
     // The nudge to the tutorial (tutorialNudge.tsx) fits here and on a phone held upright.
     const nudge = entry(page, "Play the tutorial first");
     for (const size of [page.viewportSize()!, { width: 375, height: 667 }]) {
@@ -190,8 +194,7 @@ test("the keyboard goes through the entries, the difficulty and the sound in ord
   await expect(panel(page)).toBeVisible();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  // A free player's first entry belongs to the Full Game, so Enter opens its offer (#1103).
-  await expect(page.getByRole("region", { name: "The Full Game" })).toBeVisible();
+  await expect(entry(page, "Play as LIO")).toBeVisible();
 });
 
 // The picture is its own file of script, not part of the first one (#1149): until it arrives the box is there and

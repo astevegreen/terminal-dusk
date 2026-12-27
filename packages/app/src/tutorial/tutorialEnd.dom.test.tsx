@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 // What follows the tutorial game's end (#667): Watch replay and back, New game starting the lesson again at chapter 1,
-// and the full edition's end view; and, before the end, no Lead cards panel over the coach (#1084). The whole screen is mounted in a stand-in page (happy-dom), so its buttons are
+// and no Full Game offer; and, before the end, no Lead cards panel over the coach (#1084). The whole screen is mounted in a stand-in page (happy-dom), so its buttons are
 // really pressed and React does the rest. The game is answered through the screen's own session, and the AI is the
 // stand-in, which needs no Web Worker.
 import { TUTORIAL_LESSONS } from "@terminal-dusk/host";
-import type { TutorialEdition } from "@terminal-dusk/host";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
@@ -12,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NO_OPENING, openingPicks, rememberOpening } from "../game/endPanelData.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import type { StandIn } from "../vsAi/test/standInAi.ts";
-import { OFFER_TEXT } from "./FullGameOffer.tsx";
+import { OFFER_TEXT } from "../home/FullGameOffer.tsx";
 import { playUntil, pub } from "./test/playTutorial.ts";
 import type { TutorialSession } from "./tutorialSession.ts";
 import { COACHING_OVER, COACHING_OVER_GAME_ENDED } from "./TutorialCoach.tsx";
@@ -33,8 +32,7 @@ vi.mock("./tutorialSession.ts", async () => {
 
 const lesson = TUTORIAL_LESSONS[0]!;
 const chapterOne = lesson.chapters[0]!;
-/** These sessions are free ones, so the first box says the game ends after Era 1. */
-const firstWords = [chapterOne.steps[0]!.variants![0]!.say].flat()[0]!;
+const firstWords = [chapterOne.steps[0]!.say].flat()[0]!;
 /** A whole game takes seconds, and several times as long on a loaded machine: the longest took 9 s alone and 26 s beside the other packages. */
 const GAME_LIMIT = 120_000;
 
@@ -93,7 +91,7 @@ async function play(started: TutorialSession, done: (s: TutorialSession) => bool
 }
 
 /** Opens the screen on its own new game. */
-async function openGame(edition: TutorialEdition): Promise<TutorialSession> {
+async function openGame(): Promise<TutorialSession> {
   await act(async () =>
     root.render(
       <TutorialScreen
@@ -102,7 +100,6 @@ async function openGame(edition: TutorialEdition): Promise<TutorialSession> {
         newAiSeed={() => 5}
         makeAi={ai.makeAi}
         lesson={lesson}
-        edition={edition}
       />,
     ),
   );
@@ -111,8 +108,8 @@ async function openGame(edition: TutorialEdition): Promise<TutorialSession> {
 }
 
 /** Opens the screen and plays its game to the end. */
-async function finishedGame(edition: TutorialEdition): Promise<TutorialSession> {
-  const started = await openGame(edition);
+async function finishedGame(): Promise<TutorialSession> {
+  const started = await openGame();
   await play(started, (s) => pub(s).status.kind === "over");
   await walkScoring();
   return started;
@@ -150,7 +147,7 @@ describe("while the tutorial's game runs", () => {
   it(
     "shows the coach and no Lead cards panel once both sides' lead cards are known (#1084)",
     async () => {
-      const started = await openGame("free");
+      const started = await openGame();
       let opening = NO_OPENING;
       await play(started, (s) => {
         opening = rememberOpening(opening, s.session.getSnapshot().frame!);
@@ -167,7 +164,7 @@ describe("after the tutorial's game ends", () => {
   it(
     "Watch replay shows the replay and its controls, and closing it returns to the end view",
     async () => {
-      await finishedGame("free");
+      await finishedGame();
       expectEndView();
 
       await press("See the replay", gameOverPanel());
@@ -185,7 +182,6 @@ describe("after the tutorial's game ends", () => {
 
       await press("Close", replayMenu());
       expectEndView();
-      expect(screen.textContent).toContain(OFFER_TEXT);
       // The same finished game, not a new one.
       expect(made).toHaveLength(1);
       expect(network).not.toHaveBeenCalled();
@@ -196,9 +192,9 @@ describe("after the tutorial's game ends", () => {
   it(
     "New game starts a new session, coached again from chapter 1",
     async () => {
-      const first = await finishedGame("free");
+      const first = await finishedGame();
       expect(lesson.id, "the screen's lesson is the real one").toBe("first-game");
-      // The free game is over, so its last line drops "From here it's a normal game." (owner, 28 Nov 2026, in chat).
+      // The game is over, so its last line drops "From here it's a normal game." (owner, 28 Nov 2026, in chat).
       expect(coachText()).toBe(COACHING_OVER_GAME_ENDED);
       expect(coachText()).not.toContain("normal game");
       expect(coachText()).not.toContain(COACHING_OVER);
@@ -222,10 +218,9 @@ describe("after the tutorial's game ends", () => {
   );
 
   it(
-    "the full edition's end view shows the result, Watch replay and New game, and no Full Game offer",
+    "the game runs past Era 1 and its end view shows no Full Game offer",
     async () => {
-      const started = await finishedGame("full");
-      // Past Era 1, where the free game ends.
+      const started = await finishedGame();
       expect(pub(started).turn).toBeGreaterThan(3);
       expectEndView();
       expect(screen.textContent).not.toContain(OFFER_TEXT);

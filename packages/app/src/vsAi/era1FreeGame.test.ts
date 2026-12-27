@@ -8,7 +8,7 @@ import { standInAi } from "./test/standInAi.ts";
 
 const clock = (): number => 1_700_000_000_000;
 
-describe("the free Era 1 game against the AI (L12)", () => {
+describe("the short Era 1 game against the AI (L12)", () => {
   for (const human of ["lio", "sae"] as const) {
     it(`playing as ${human.toUpperCase()}, a game runs 3 turns on Era 1's cards and ends`, async () => {
       const standIn = standInAi();

@@ -1,5 +1,5 @@
 // What the game screens need of the first deck: the cards as engine rules, their names, the era names and the
-// scenarios: the base game, the free player's Era 1 game and the optional 2025-2027 game.
+// scenarios: the base game, the short Era 1 game and the optional 2025-2027 game.
 export { ERA_1_CARDS, cardDef } from "./era1.ts";
 export type { Card } from "./era1.ts";
 export { ERA_2_CARDS } from "./era2Files.ts";

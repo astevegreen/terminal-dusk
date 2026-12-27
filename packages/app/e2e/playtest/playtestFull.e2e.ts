@@ -34,7 +34,6 @@ for (const { button, note } of GAMES) {
     try {
       expect(await readTruth(page)).toMatchObject({ inGame: false, screen: "home" });
       await page.getByRole("button", { name: button, exact: true }).click();
-      // Until the app has read what the owner owns, the button leads to the free game (start.ts openOwnerGame).
       await expect(page.getByText(note)).toBeVisible();
       await page.getByRole("button", { name: "Play as LIO" }).click();
       await expect.poll(async () => (await readTruth(page)).decisionId ?? null).not.toBeNull();

@@ -46,7 +46,7 @@ const battlegroundsHeld = (state: TestState, side: Side): CountryId[] =>
     .map!.countries.map((c) => c.id)
     .filter((id) => isBattleground(state.public, id) && controller(state.public, id) === side);
 
-/** The tutorial's game (host tutorialConfig, full edition): the six-region map with the lesson's cards on top. */
+/** The tutorial's game (host tutorialConfig): the six-region map with the lesson's cards on top. */
 function tutorialGame(seed: number): TestState {
   const lesson = TUTORIAL_LESSONS[0]!;
   const name = `ai-tutorial-${seed}`;

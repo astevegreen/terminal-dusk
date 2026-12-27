@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-// The App from its home panel (#769), mounted whole in a stand-in page: each entry opens what its button opened, for an
-// owner and for a free player (#686), and the AI difficulty chosen on the panel reaches the game and its Details drawer
+// The App from its home panel (#769), mounted whole in a stand-in page: each entry opens the same game for
+// an owner and for a player who owns nothing (owner, 27 Dec 2026), and the AI difficulty chosen on the panel reaches the game and its Details drawer
 // (#508), also when the game is started from Play online's "Play the AI while you wait".
-import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
+import { ERA_1_SHORT_BUTTON } from "@terminal-dusk/host/first-deck";
 import { act } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App.tsx";
@@ -15,9 +15,9 @@ import { memoryStore } from "../platform/storage.ts";
 import type { KeyValueStore } from "../platform/storage.ts";
 import { settle, testScreen } from "../test/screen.ts";
 import { fakeTimers } from "../transport/test/remoteGame.ts";
-import type { OwnedEntitlements } from "../tutorial/edition.ts";
+import type { OwnedEntitlements } from "../entitlements/owned.ts";
 import { TIER_KEY } from "../vsAi/difficulty.tsx";
-import { FULL_GAME_TAG } from "./HomeScreen.tsx";
+import { OFFER_BUTTON } from "./HomeScreen.tsx";
 import type { VsAiOptions } from "../vsAi/session.ts";
 import { saveAiGame } from "../vsAi/savedGame.ts";
 import { CONTINUE_SAVED } from "../vsAi/sidePicker.tsx";
@@ -39,9 +39,9 @@ vi.mock("../vsAi/session.ts", async () => {
     },
   };
 });
-// The tutorial starts its own game with the worker AI; here only which edition it was opened with matters.
+// The tutorial starts its own game with the worker AI; here only that it opens matters.
 vi.mock("../tutorial/TutorialScreen.tsx", () => ({
-  TutorialScreen: ({ edition }: { edition: string }) => <p>{`The tutorial, ${edition} edition`}</p>,
+  TutorialScreen: () => <p>The tutorial</p>,
 }));
 
 const { screen, render, button, press } = testScreen();
@@ -67,44 +67,36 @@ const chosenTier = (): string | undefined =>
   screen.querySelector<HTMLInputElement>('input[name="ai-difficulty"]:checked')?.value;
 const choose = (name: string): Promise<void> => act(async () => radio(name).click());
 
-const ENTRIES = ["Play against the AI", "Play 1991 to 2027", ERA_1_FREE_BUTTON] as const;
-const FREE_GAME = ENTRIES[2];
-/** The Full Game's two entries as a free player reads them: tagged (#913), and opening the offer (#1103). */
-const FULL_ENTRIES = [
-  [`${ENTRIES[0]} ${FULL_GAME_TAG}`, "The base game, all three eras,"],
-  [`${ENTRIES[1]} ${FULL_GAME_TAG}`, "The 1991 to 2027 game"],
-] as const;
-
+const ENTRIES = ["Play against the AI", "Play 1991 to 2027", ERA_1_SHORT_BUTTON] as const;
+const SHORT_GAME = ENTRIES[2];
 describe("each entry opens what its old button opened (#769)", () => {
-  it("for an owner, every entry opens its own game", async () => {
+  it.each([
+    ["an owner", { entitlements: OWNER }],
+    ["a player who owns nothing", {}],
+  ])("for %s, every entry opens its own game, and the tutorial opens", async (_who, given) => {
     const notes = [appGames.mapGame.note, appGames.futureGame.note, appGames.freeMapGame.note];
     for (const [i, entry] of ENTRIES.entries()) {
-      await mount({ entitlements: OWNER });
+      await mount(given);
       await press(entry);
       expect(screen.querySelector("h1")!.textContent, entry).toBe("Play against the AI");
       expect(screen.querySelector("p")!.textContent, entry).toBe(notes[i]);
+      expect(button("Play as LIO"), entry).toBeDefined();
       await press("Back");
       expect(button("Play online"), "Back returns to the home panel").toBeDefined();
     }
     await press("Tutorial");
-    expect(screen.textContent).toContain("The tutorial, full edition");
+    expect(screen.textContent).toContain("The tutorial");
   });
 
-  it("for a free player, the free game opens the free game and the Full Game's two open its offer (#1103)", async () => {
+  it("The Full Game opens the offer for a player who owns nothing, with Back; an owner has no such entry", async () => {
     await mount();
-    await press(FREE_GAME);
-    expect(screen.querySelector("p")!.textContent).toBe(appGames.freeMapGame.note);
+    await press(OFFER_BUTTON);
+    expect(screen.querySelector('section[aria-label="The Full Game"]')).not.toBeNull();
+    expect(button("Play as LIO"), "no game started").toBeUndefined();
     await press("Back");
-    for (const [entry, name] of FULL_ENTRIES) {
-      await press(entry);
-      expect(screen.textContent, entry).toContain(`${name} is part of the Full Game.`);
-      expect(screen.querySelector('section[aria-label="The Full Game"]'), entry).not.toBeNull();
-      expect(button("Play as LIO"), "no game started").toBeUndefined();
-      await press("Back");
-      expect(button("Play online"), "Back returns to the home panel").toBeDefined();
-    }
-    await press("Tutorial");
-    expect(screen.textContent).toContain("The tutorial, free edition");
+    expect(button("Play online"), "Back returns to the home panel").toBeDefined();
+    await mount({ entitlements: OWNER });
+    expect(button(OFFER_BUTTON)).toBeUndefined();
   });
 
   it("opens Play online and, in the dev server's build, Test mode", async () => {
@@ -117,7 +109,7 @@ describe("each entry opens what its old button opened (#769)", () => {
   });
 });
 
-describe("the free game with a saved game on the device (playtest, 27 Dec 2026)", () => {
+describe("the short game with a saved game on the device (playtest, 27 Dec 2026)", () => {
   it("offers the saved game on the side picker and opens it from there", async () => {
     const store = memoryStore();
     await saveAiGame(store, {
@@ -131,7 +123,7 @@ describe("the free game with a saved game on the device (playtest, 27 Dec 2026)"
       moves: [],
     });
     await mount({ store });
-    await press(FREE_GAME);
+    await press(SHORT_GAME);
     await press(CONTINUE_SAVED);
     expect(made.map((o) => [o.human, o.tier, o.gameSeed])).toEqual([["sae", "easy", "kept-seed"]]);
     expect(button("Play as LIO")).toBeUndefined();
@@ -152,7 +144,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
   it("is Medium for a new player, and Medium reaches the game and the Details drawer", async () => {
     await mount({ store: memoryStore() });
     expect(chosenTier()).toBe("medium");
-    await press(FREE_GAME);
+    await press(SHORT_GAME);
     expect(screen.querySelectorAll('input[name="ai-difficulty"]')).toHaveLength(0);
     expect(button("Play as SAE")).toBeDefined();
     await press("Play as LIO");
@@ -165,7 +157,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     await mount({ store });
     await choose("Hard");
     expect(await store.get(TIER_KEY)).toBe("hard");
-    await press(FREE_GAME);
+    await press(SHORT_GAME);
     await press("Play as SAE");
     expect(made.map((o) => o.tier)).toEqual(["hard"]);
     expect(screen.textContent).toContain("AI difficulty: Hard");
@@ -176,10 +168,10 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     await store.set(TIER_KEY, "easy");
     await mount({ store });
     expect(chosenTier()).toBe("easy");
-    await press(FREE_GAME);
+    await press(SHORT_GAME);
     await press("Back");
     expect(chosenTier()).toBe("easy");
-    await press(FREE_GAME);
+    await press(SHORT_GAME);
     await press("Play as LIO");
     expect(made.map((o) => o.tier)).toEqual(["easy"]);
   });
@@ -187,7 +179,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
   it("reaches the game with no store at all", async () => {
     await mount();
     await choose("Easy");
-    await press(FREE_GAME);
+    await press(SHORT_GAME);
     await press("Play as LIO");
     expect(made.map((o) => o.tier)).toEqual(["easy"]);
   });
@@ -196,7 +188,7 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
     let answer: (saved: string) => void = () => {};
     const slow: KeyValueStore = { ...memoryStore(), get: () => new Promise((resolve) => (answer = resolve)) };
     await mount({ store: slow });
-    await press(FREE_GAME);
+    await press(SHORT_GAME);
     await press("Play as LIO");
     await act(async () => answer("hard"));
     await settle();

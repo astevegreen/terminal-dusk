@@ -1,7 +1,7 @@
 // The tutorial offline (#642, phase 5's gate "the tutorial passes offline"): a guest opens the first lesson, "Your
 // first game" (#701), with the network off and is coached through its first card, with the cards the coach refuses
-// greyed out. A second test plays a free player's tutorial to its end after Era 1 (3 turns): from turn 2 every choice
-// is open and tips show, and at the game's end so do the coach's last words, the result and the Full Game offer (#647). The coach's box leaves the map's tools free to tap (#666); where it sits
+// greyed out. A second test plays the tutorial past Era 1 into turn 4, as every player's goes (owner, 27 Dec
+// 2026): from turn 2 every choice is open and tips show, and no Full Game offer comes. The coach's box leaves the map's tools free to tap (#666); where it sits
 // beside each step's piece is tutorialCoach.e2e.ts (#781). All run on the built app, as players get it (builtApp.ts).
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
@@ -17,7 +17,7 @@ import {
 import { serveBuiltApp } from "./builtApp.ts";
 import { box, expectNoPageScroll, expectTapTargets } from "./measure.ts";
 import { fixRandom, instantMoves } from "./start.ts";
-import { expectFullGameOffer } from "./fullGameOffer.ts";
+import { offerOn } from "./fullGameOffer.ts";
 
 // The first lesson's words (packages/content/tutorial/first-game.json).
 const LEAD_BOX = "The lead card";
@@ -31,8 +31,6 @@ const FIRST_PLAY = "Now play NATO Enlargement 1999 for its points.";
 const ORDER = /^Choose Points first, so you spend \d points now/;
 /** The first tip, as turn 2 starts: from there nothing is limited (owner, 24 Dec 2026). */
 const BASICS = "That's the basics. From here you choose; tips appear when something new happens.";
-/** A free game is over once Era 1 scores, so its last line ends here (owner, 28 Nov 2026, in chat). */
-const LAST = "That's the coaching.";
 
 let app: Awaited<ReturnType<typeof serveBuiltApp>>;
 test.beforeAll(async () => {
@@ -235,11 +233,11 @@ async function expectNothingGreyed(page: Page): Promise<void> {
   }
 }
 
-test("a free player's tutorial ends after Era 1 with the result and the Full Game offer, offline (#647)", async ({
+test("the tutorial plays on past Era 1 for a player who owns nothing, with no Full Game offer, offline (#647)", async ({
   page,
   context,
 }) => {
-  // Three turns on the six-region map, every country tapped through the zoom: as long as the other map games.
+  // More than three turns on the six-region map, every country tapped through the zoom: as long as the other map games.
   test.setTimeout(240_000);
   await fixRandom(page, 647);
   await page.goto(app.url);
@@ -249,25 +247,25 @@ test("a free player's tutorial ends after Era 1 with the result and the Full Gam
   page.on("request", (request) => requests.push(request.url()));
   await page.getByRole("button", { name: "Tutorial" }).click();
 
-  const gameOver = page.getByTestId("status-bar").getByText(/^Game over: /);
+  const status = page.getByTestId("status-bar");
+  const gameOver = status.getByText(/^Game over: /);
+  const turn4 = status.getByText("Turn 4 of 10");
   const coach = page.getByRole("status", { name: "Coach" });
   let basics = false;
-  for (let step = 0; step < 200 && !(await gameOver.isVisible()); step++) {
+  for (let step = 0; step < 300 && !(await turn4.isVisible()); step++) {
     await decisionOrGameOver(page);
-    if (await gameOver.isVisible()) break;
+    if ((await gameOver.isVisible()) || (await turn4.isVisible())) break;
     if (!basics && (await coach.getByText(BASICS, { exact: true }).isVisible())) {
       basics = true;
       await expectNothingGreyed(page);
     }
     await answerOnce(page);
   }
-  await expect(gameOver).toBeVisible();
+  await expect(turn4).toBeVisible();
+  await expect(gameOver).toHaveCount(0);
   expect(basics, "the first tip showed").toBe(true);
-  await expect(coach.locator(".coaching-text")).toHaveText(LAST);
-  await expect(coach).not.toContainText("normal game");
-  await expect(page.getByTestId("status-bar").getByText("Turn 3 of 3")).toBeVisible();
-
-  await expectFullGameOffer(page, false);
+  await expect(offerOn(page)).toHaveCount(0);
+  await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
 
   expect(requests.filter((url) => !url.startsWith("blob:") && !url.startsWith("data:"))).toEqual([]);
 });

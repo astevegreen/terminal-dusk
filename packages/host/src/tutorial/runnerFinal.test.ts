@@ -1,4 +1,4 @@
-// The game's final frame (#701): a free game ends at Era 1's scoring, so the scoring step's event arrives on the
+// The game's final frame (#701): a game can end at Era 1's scoring, so the scoring step's event arrives on the
 // "over" frame. The owner chose "Show it at game end": the step waiting for that frame shows there, and the coaching
 // ends in the same frame.
 import { lessonSchema, type Lesson } from "@terminal-dusk/content";

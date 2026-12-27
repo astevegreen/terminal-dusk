@@ -10,10 +10,7 @@ import { OWNER_PAGE, fixRandom } from "./start.ts";
 /** From the owner's home menu to the game's first question, by keyboard; the side picker opens with focus on its
  *  first side (#1041). */
 async function startByKeyboard(page: Page): Promise<void> {
-  // The owner's page, so the game played to its end is the full one (#686).
   await page.goto(OWNER_PAGE);
-  // Until the check of what the player owns is read, the entry carries a free player's Full Game tag (#913).
-  await expect(page.locator(".home-tag")).toHaveCount(0);
   await tabTo(page, "Play against the AI");
   await page.keyboard.press("Enter");
   await expect(page.getByText(/^First deck, the base game: 10 turns/)).toBeVisible();

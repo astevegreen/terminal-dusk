@@ -10,7 +10,7 @@ const { screen, render } = testScreen();
 it("lists an older future card under the future cards, with no choice of its own", async () => {
   // Allied Drone Wall enters on turn 10, so its era is not the future cards' own.
   expect(firstDeckRuleset.cards.find((c) => c.id === "ef-lio-001")?.era).toBe("future-early");
-  await render(<CodexScreen owns checking={false} onBack={() => {}} />);
+  await render(<CodexScreen onBack={() => {}} />);
   const radios = [...screen.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
   expect(radios.map((r) => r.value)).toEqual(["era-1", "era-2", "era-3", "future"]);
   await acted(() => radios[3]!.click());

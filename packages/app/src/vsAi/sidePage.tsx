@@ -1,6 +1,6 @@
 // The side picker with the device's saved game beside it (playtest, 27 Dec 2026): one save is kept, so the page offers to
 // continue it, and asks before a new game takes its place. Nothing is asked for a save the player has not moved in yet,
-// nor for one that can't be continued (other rules, or a game this player is no longer given).
+// nor for one that can't be continued (other rules, or a game the app no longer has).
 import type { RulesetId, Side } from "@terminal-dusk/engine";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
@@ -13,9 +13,6 @@ import { SidePicker } from "./sidePicker.tsx";
 /** How a saved game is opened from here: App knows which of its screens each belongs to. */
 export type Continuing = Readonly<{
   canOpen: (saved: SavedAiGame) => boolean;
-  /** False while what the player owns is not known: a saved game `canOpen` refuses may yet be theirs, so it is asked
-   *  about all the same. */
-  known: boolean;
   open: (saved: SavedAiGame) => void;
 }>;
 
@@ -49,7 +46,7 @@ function useSaved(
     };
   }, [store, rules]);
   if (continuing === undefined) return null;
-  return saved && continuing.known && !continuing.canOpen(saved) ? null : saved;
+  return saved && !continuing.canOpen(saved) ? null : saved;
 }
 
 export function SidePage({
@@ -85,7 +82,7 @@ export function SidePage({
   const shown = saved
     ? {
         text: savedGameLine(saved),
-        onContinue: continuing?.canOpen(saved) ? () => continuing.open(saved) : null,
+        onContinue: () => continuing?.open(saved),
         asking: asks && wanted !== null ? { onReplace: () => onPick(wanted), onKeep: () => setWanted(null) } : null,
       }
     : null;

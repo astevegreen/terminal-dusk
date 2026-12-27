@@ -17,7 +17,7 @@ const [base, free, future, map] = FIRST_DECK_SETUPS;
 const START = { hands: { lio: [], sae: [] }, deck: ERA_1_CARDS.map((card) => card.id) };
 
 describe("the setups the ruleset id covers", () => {
-  it("are all the base game, the free game and the 2025-2027 game start from", () => {
+  it("are all the base game, the short game and the 2025-2027 game start from", () => {
     expect(firstDeckConfig().setup).toEqual({ ...START, ...base });
     expect(sixRegionMapConfig().setup).toEqual({ ...START, ...base, map });
     expect(era1FreeConfig().setup).toEqual({ ...START, ...free });

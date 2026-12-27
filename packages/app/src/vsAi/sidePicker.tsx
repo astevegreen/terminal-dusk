@@ -12,8 +12,7 @@ export const PRACTICE_NOTE = "Practice game with developer test cards";
 /** The game waiting under Continue game, as the side picker names it. */
 export type SavedGameNote = {
   text: string;
-  /** Null while it is not known whether this player may open it. */
-  onContinue: (() => void) | null;
+  onContinue: () => void;
   /** Set once a side was picked that would replace it: the picker then asks first. */
   asking: { onReplace: () => void; onKeep: () => void } | null;
 };
@@ -68,11 +67,9 @@ export function SidePicker({
       {saved && (
         <section aria-label="Your saved game">
           <p>{saved.text}</p>
-          {saved.onContinue && (
-            <button type="button" style={TAP} onClick={saved.onContinue}>
-              {CONTINUE_SAVED}
-            </button>
-          )}
+          <button type="button" style={TAP} onClick={saved.onContinue}>
+            {CONTINUE_SAVED}
+          </button>
         </section>
       )}
       {SIDES.map((side, i) => (

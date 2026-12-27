@@ -178,7 +178,7 @@ function lastWords(r: TutorialRunner, frame: Frame): TutorialOutput | null {
 }
 
 /**
- * The game's final frame. A free game ends at Era 1's scoring, so the words for it arrive on the "over" frame; the
+ * The game's final frame. A game can end on the frame a step waits for, so its words arrive on the "over" frame; the
  * owner chose to show them there ("Show it at game end", #701). As in any frame, a showing step ends when its `until`
  * is in it; then the next step shows when its `when` is in it. The coaching ends in the same frame, so the line never
  * limits an answer.

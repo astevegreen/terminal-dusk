@@ -263,11 +263,10 @@ describe("the game over panel", () => {
     ]);
   });
 
-  it("draws only the buttons it was given, and the offer when given one", async () => {
-    await show(frameWith(1, { status: over("lio") }), { onNewGame: () => {}, offer: <p>The offer</p> });
+  it("draws only the buttons it was given", async () => {
+    await show(frameWith(1, { status: over("lio") }), { onNewGame: () => {} });
     const names = [...gameOver()!.querySelectorAll("button")].map((b) => b.textContent);
     expect(names).toEqual(["New game"]);
-    expect(gameOver()!.textContent).toContain("The offer");
   });
 
   it("is not there while the game runs", async () => {

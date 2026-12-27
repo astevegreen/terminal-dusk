@@ -38,8 +38,8 @@ export type VsAiGame = {
   /** A card's rules text, shown under its name in the hand; left out, the hand shows names only. */
   cardRules?: CardRules | undefined;
   note: string;
-  /** A free player's game: its end shows the Full Game offer (#668, #686). App sets it, never for an owner. */
-  offerFullGame?: boolean | undefined;
+  /** Set for the short game: its map keeps the first picture, so with the network off it asks for nothing (#668). */
+  firstPictureOnly?: boolean;
   /** Which of the home menu's games this is: set, an unfinished game is kept on the device for Continue game. The
    *  tutorial and Test mode's games have none, so they are never saved. */
   saveKey?: SavedGameKey | undefined;
@@ -58,7 +58,6 @@ export function VsAiView({
   points = fixturePoints,
   unavailable,
   coach,
-  offer,
   onHome,
   confirmHome,
 }: Readonly<{
@@ -69,8 +68,6 @@ export function VsAiView({
   onHome?: (() => void) | undefined;
   /** The menu's Home item asks "Are you sure?" first: the tutorial, whose game is not kept (#1186). */
   confirmHome?: boolean | undefined;
-  /** Shown in the game over panel: a free game's Full Game offer (#668, #779). */
-  offer?: ReactNode;
   note?: string | undefined;
   label?: ((id: CardId) => string) | undefined;
   question?: CardQuestion | undefined;
@@ -159,7 +156,6 @@ export function VsAiView({
             onHome,
             onResultShown: () => session.resultShown(),
             replayNote: REPLAY_NOT_KEPT,
-            offer,
             withoutOpeningPanel: coach !== undefined,
           }}
         />

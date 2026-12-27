@@ -138,6 +138,6 @@ const root = document.getElementById("root");
 if (!root) throw new Error("the test page has no #root element");
 createRoot(root).render(
   <EraEventsContext.Provider value={EVENTS}>
-    {params.get("view") === "codex" ? <CodexScreen owns={false} checking={false} onBack={() => undefined} /> : <Game />}
+    {params.get("view") === "codex" ? <CodexScreen onBack={() => undefined} /> : <Game />}
   </EraEventsContext.Provider>,
 );

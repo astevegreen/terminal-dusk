@@ -1,15 +1,17 @@
-// The app's screens: the home panel on the map (home/HomeScreen.tsx, #769) and what each of its entries opens, which
-// game against the AI a player gets (#686), the AI's difficulty those games start with (#508), and watch links.
+// The app's screens: the home panel on the map (home/HomeScreen.tsx, #769) and what each of its entries opens, the AI's
+// difficulty its games against the AI start with (#508), and watch links.
 import { Suspense, startTransition, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { onlineRoute, testModeRoute, tutorialRoute } from "./appRoutes.tsx";
 import type { TestScreen } from "./appRoutes.tsx";
 import { CodexScreen, ReplaysScreen, SettingsScreen, SignInToBuy, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
-import { FULL_GAME_NAMES, playerGames } from "./playerGames.ts";
+import { playerGames } from "./playerGames.ts";
 import type { AiEntry } from "./playerGames.ts";
+import { ownsGame } from "./entitlements/owned.ts";
+import type { OwnedEntitlements } from "./entitlements/owned.ts";
 import { ContinueScreen, entryOfSave } from "./home/ContinueScreen.tsx";
 import { FullGameOfferScreen } from "./home/FullGameOfferScreen.tsx";
-import { Home, isFullGameEntry } from "./home/HomeScreen.tsx";
+import { Home } from "./home/HomeScreen.tsx";
 import type { Screen } from "./home/HomeScreen.tsx";
 import { replayLoader } from "./online/replayHttp.ts";
 import type { OnlineSetup } from "./online/OnlineScreen.tsx";
@@ -20,8 +22,6 @@ import type { PlatformPurchases } from "./platform/purchases.ts";
 import type { KeyValueStore } from "./platform/storage.ts";
 import { PurchaseDeskContext } from "./purchases/desk.ts";
 import type { SignInReason } from "./purchases/desk.ts";
-import { tutorialEdition } from "./tutorial/edition.ts";
-import type { OwnedEntitlements } from "./tutorial/edition.ts";
 import { TutorialNudge, useTutorialNudge } from "./tutorial/tutorialNudge.tsx";
 import { useAiTier } from "./vsAi/difficulty.tsx";
 import type { SavedAiGame } from "./vsAi/savedGame.ts";
@@ -38,29 +38,28 @@ export type AppProps = {
   game?: VsAiGame;
   /** "Play against the AI": the game on the six-region map (#767); the same as `game` when left out. */
   mapGame?: VsAiGame;
-  /** The free Era 1 game with no map (L12), played when `freeMapGame` is left out; then the same as `game`. */
+  /** The short Era 1 game with no map (L12), played when `freeMapGame` is left out; then the same as `game`. */
   freeGame?: VsAiGame;
   /** The optional 2025-2027 game against the AI (#601); the same as `game` when left out. */
   futureGame?: VsAiGame;
-  /** The free Era 1 game on the six-region map: its own button's game, and every AI button's for a free player (#686,
-   *  #767); the same as `freeGame` when left out. */
+  /** The short Era 1 game on the six-region map (#767); the same as `freeGame` when left out. */
   freeMapGame?: VsAiGame;
   /** Where the AI's difficulty is kept between visits (Platform.storage); left out, it is not kept. */
   store?: KeyValueStore;
   /** Supabase Auth and the session store; left out when this build has no online play set up. */
   online?: OnlineSetup;
-  /** The player's owned copies of the Full Game and the platform they are checked against; left out, the player is
-   *  free (#647). EntitledApp passes what it has read for the signed-in player (#686). */
+  /** The player's owned copies of the Full Game and the platform they are checked against; left out, the player owns
+   *  nothing. EntitledApp passes what it has read for the signed-in player (#686). */
   entitlements?: OwnedEntitlements;
   /** The sign-in session the online screen shares; left out, that screen makes its own. */
   signIn?: SignIn;
   /** What the home screen and the side picker say about the check of `entitlements`. */
   notice?: ReactNode;
-  /** True until the check of what the player owns has first answered: the home screen shows no "Full Game" tags
-   *  yet, so an owner is not shown the free player's. Left out, no check is running. */
+  /** True until the check of what the player owns has first answered: the home menu does not offer the Full Game yet,
+   *  so an owner is not offered it. Left out, no check is running. */
   checking?: boolean;
-  /** False while what the player owns is not known (still checking, or the check failed or they are signed out): a
-   *  saved Full Game is then kept, never cleared as unopenable. Left out, it is known. */
+  /** False while what the player owns is not known (still checking, or the check failed or they are signed out), for
+   *  the sign-in page before a purchase. Left out, it is known. */
   ownershipKnown?: boolean;
   /** The Platform's purchases (#685); left out, nothing is sold and the offer's buy button is off. */
   purchases?: PlatformPurchases;
@@ -108,9 +107,7 @@ export function App({
   gamesPending = false,
 }: Readonly<AppProps>) {
   // "testPlays" and "testHands" are Test mode's own routes (#940, #1106), never entries on the home panel.
-  const [screen, setScreen] = useState<"home" | Screen | TestScreen | "offer" | "signIn">("home");
-  // The Full Game entry a free player tapped, whose offer the "offer" route shows (#1103).
-  const [offerFor, setOfferFor] = useState<"vsAi" | "vsAiFuture">("vsAi");
+  const [screen, setScreen] = useState<"home" | Screen | TestScreen | "signIn">("home");
   // What Continue game opened: an online game's match id, or a saved game against the AI on its entry's screen.
   const [openMatch, setOpenMatch] = useState<string | null>(null);
   // `times` counts the openings, so a game continued from another continued game's screen opens a screen of its own.
@@ -137,24 +134,22 @@ export function App({
     tutorialPlayed();
     startTransition(() => setScreen("tutorial"));
   };
-  const edition = tutorialEdition(entitlements);
-  const owns = edition === "full";
-  // Kept between renders, so a screen is handed a new game only when what the player gets changes.
+  const owns = ownsGame(entitlements);
+  // Kept between renders, so a screen is handed a new game only when the app's games change.
   const aiGames = useMemo(
-    () => playerGames({ game, mapGame, freeGame, futureGame, freeMapGame }, owns),
-    [game, mapGame, freeGame, futureGame, freeMapGame, owns],
+    () => playerGames({ game, mapGame, freeGame, futureGame, freeMapGame }),
+    [game, mapGame, freeGame, futureGame, freeMapGame],
   );
-  // The side picker's way to the saved game, for a game this player is given.
+  // The side picker's way to the saved game.
   const continuing = useMemo(
     () => ({
       canOpen: (saved: SavedAiGame) => entryOfSave(saved, aiGames) !== null,
-      known: ownershipKnown && !checking,
       open: (saved: SavedAiGame) => {
         const entry = entryOfSave(saved, aiGames);
         if (entry !== null) continueAi(saved, entry);
       },
     }),
-    [aiGames, ownershipKnown, checking],
+    [aiGames],
   );
   // The purchase controls on any screen below; a signed-out player is taken to a sign-in page that
   // says what for, and goes on with it (purchases/SignInToBuy.tsx).
@@ -189,7 +184,6 @@ export function App({
       online={online}
       signIn={signIn}
       games={aiGames}
-      clearUnopenable={ownershipKnown && !checking}
       onOpenOnline={(matchId) => {
         setOpenMatch(matchId);
         setScreen("online");
@@ -228,11 +222,7 @@ export function App({
       // A transition, so the home menu, and the keyboard on its entry, stay until a screen fetched on first open
       // (#1031) is ready, never a blank frame with focus on the page (#1041).
       onPick={(next) => {
-        // A free player's tap on a Full Game entry opens the offer, not the free game (#1103).
-        if (!owns && !checking && isFullGameEntry(next)) {
-          setOfferFor(next);
-          startTransition(() => setScreen("offer"));
-        } else if (next === "tutorial") openTutorial();
+        if (next === "tutorial") openTutorial();
         else startTransition(() => setScreen(next));
       }}
       notice={notice}
@@ -262,7 +252,7 @@ export function App({
       );
     }
     // Read only (#1106): it takes no game, so it can neither play a card nor start one.
-    if (which === "codex") return <CodexScreen owns={owns} checking={checking} onBack={goHome} />;
+    if (which === "codex") return <CodexScreen onBack={goHome} />;
     return (
       <SettingsScreen
         tier={tier}
@@ -292,10 +282,9 @@ export function App({
     if (testMode && (screen === "testMode" || screen === "testPlays" || screen === "testHands")) {
       return testModeRoute({ screen, onScreen: setScreen, clock, newSeed, newAiSeed, testPlaysGame, testHandsGame });
     }
-    // The tutorial needs no account or entitlement: a guest plays it (#642), and an owner plays on past Era 1 (#647).
-    if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, entitlements, onHome: goHome });
-    if (screen === "offer")
-      return <FullGameOfferScreen name={FULL_GAME_NAMES[offerFor]} onBack={goHome} notice={notice} />;
+    // The tutorial needs no account or entitlement: a guest plays it (#642).
+    if (screen === "tutorial") return tutorialRoute({ clock, newSeed, newAiSeed, onHome: goHome });
+    if (screen === "offer") return <FullGameOfferScreen onBack={goHome} notice={notice} />;
     if (screen === "signIn" && signIn) {
       return (
         <SignInToBuy
@@ -327,5 +316,5 @@ export function App({
   );
 }
 
-export { FULL_GAME_NAMES, playerGames, vsAiGames } from "./playerGames.ts";
-export { onlineRoute, tutorialRoute } from "./appRoutes.tsx";
+export { playerGames } from "./playerGames.ts";
+export { onlineRoute } from "./appRoutes.tsx";

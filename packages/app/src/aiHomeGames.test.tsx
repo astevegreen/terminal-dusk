@@ -1,11 +1,11 @@
 // Every game a player starts against the AI from the home screen is played on the six-region map (#767;
-// docs/design/screen-layout.md). The games are the app's own (appGames.ts), routed by App's playerGames and vsAiGames,
-// and each is checked by the map in its first frame: what its setup put there, as the screen reads it. The same is
+// docs/design/screen-layout.md). The games are the app's own (appGames.ts), routed by App's playerGames, and
+// each is checked by the map in its first frame: what its setup put there, as the screen reads it. The same is
 // checked in a browser by e2e/aiHomeMap.e2e.ts.
 import { era1FreeConfig, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { Frame } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
-import { playerGames, vsAiGames } from "./App.tsx";
+import { playerGames } from "./App.tsx";
 import { appGames } from "./appGames.ts";
 import { Home } from "./home/HomeScreen.tsx";
 import { button, treeOf } from "./online/test/screenTree.ts";
@@ -41,32 +41,21 @@ function expectSixRegionMap(game: VsAiGame | undefined): void {
 }
 
 describe("the games behind the home screen's AI buttons (#767)", () => {
-  it("vsAiGames puts every screen on the six-region map", () => {
-    const games = vsAiGames(appGames);
+  it("playerGames puts every screen on the six-region map", () => {
+    const games = playerGames(appGames);
     expect(Object.keys(games)).toEqual(SCREENS);
     for (const screen of SCREENS) expectSixRegionMap(games[screen]);
   });
 
-  it.each([
-    ["an owner", true],
-    ["a free player", false],
-  ])("playerGames puts every screen of %s on the six-region map", (_who, owns) => {
-    const games = playerGames(appGames, owns);
-    expect(Object.keys(games)).toEqual(SCREENS);
-    for (const screen of SCREENS) expectSixRegionMap(games[screen]);
-  });
-
-  it('"vsAi" takes the six-region game and "vsAiFree" the free game on the map', () => {
-    const games = vsAiGames(appGames);
+  it('"vsAi" takes the six-region game and "vsAiFree" the short game on the map', () => {
+    const games = playerGames(appGames);
     expect(games.vsAi?.note).toBe(appGames.mapGame.note);
     expect(games.vsAiFree?.note).toBe(appGames.freeMapGame.note);
     expect(games.vsAiFuture?.note).toBe(appGames.futureGame.note);
   });
 
-  it("the free game keeps Era 1's cards, its 3 turns and its offer, and gains the map", async () => {
-    const free = playerGames(appGames, false).vsAiFree!;
-    expect(free.offerFullGame).toBe(true);
-    const onMap = await dealtOf(free);
+  it("the short game keeps Era 1's cards and its 3 turns, and gains the map", async () => {
+    const onMap = await dealtOf(playerGames(appGames).vsAiFree!);
     const plain = startOf(appGames.freeGame);
     expect(onMap.public.turns).toBe(3);
     // The same seed deals the same hand: the same cards, shuffled and dealt the same way, with only the map added

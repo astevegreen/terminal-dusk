@@ -3,9 +3,9 @@
 // Play online, Replays, the Codex, Settings, the AI's difficulty (#508) and the sound controls (#646). The AI games, the tutorial
 // and test mode need no account; only Play online asks to sign in. Developer test mode is a button of its own in the
 // map's top-right corner, off the panel, and shows only where the app turns it on: the dev server, never a release
-// build (#911). For a free player, the entries that belong to the Full Game carry a "Full Game"
-// tag and are drawn locked; tapping one opens the Full Game offer (#913, #1103). No hooks, so tests can walk it without a browser.
-import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/home";
+// build (#911). Every entry opens for everybody; a player who does not own the Full Game has one more, last, that opens
+// its offer (owner, 27 Dec 2026). No hooks, so tests can walk it without a browser.
+import { ERA_1_SHORT_BUTTON } from "@terminal-dusk/host/home";
 import type { ReactNode } from "react";
 import { HomeSound } from "../audio/soundControls.tsx";
 import type { AiTier } from "../vsAi/aiOpponent.ts";
@@ -26,6 +26,7 @@ export type Screen =
   | "replays"
   | "codex"
   | "settings"
+  | "offer"
   | "testMode";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
@@ -34,7 +35,7 @@ const TAP = { minHeight: 44, minWidth: 44 } as const;
 const ENTRIES: readonly (readonly [Screen, string])[] = [
   ["vsAi", "Play against the AI"],
   ["vsAiFuture", "Play 1991 to 2027"],
-  ["vsAiFree", ERA_1_FREE_BUTTON],
+  ["vsAiFree", ERA_1_SHORT_BUTTON],
   ["tutorial", "Tutorial"],
   ["continue", "Continue game"],
   ["online", "Play online"],
@@ -43,12 +44,16 @@ const ENTRIES: readonly (readonly [Screen, string])[] = [
   ["settings", "Settings"],
 ];
 
-/** The entries that belong to the Full Game: a free player sees them tagged and locked, and they open the offer (#1103). */
-const FULL_GAME: ReadonlySet<Screen> = new Set<Screen>(["vsAi", "vsAiFuture"]);
-/** Whether a home entry belongs to the Full Game. */
-export const isFullGameEntry = (screen: Screen): screen is "vsAi" | "vsAiFuture" => FULL_GAME.has(screen);
-/** The tag on a Full Game entry for a free player; it is read with the entry's words (#913). */
-export const FULL_GAME_TAG = "Full Game";
+/** The entries that take a third of their row, or two thirds (home.css); the others take half. */
+const WIDTHS: Partial<Record<Screen, string>> = {
+  vsAiFree: "home-wide",
+  tutorial: "home-third",
+  replays: "home-third",
+  codex: "home-third",
+  settings: "home-third",
+};
+/** The last entry, for a player who does not own the Full Game: what the purchase unlocks, and the way to buy it. */
+export const OFFER_BUTTON = "The Full Game";
 
 /** The home screen; `onPick` opens the chosen screen. */
 export function Home({
@@ -68,10 +73,9 @@ export function Home({
   /** The AI's difficulty the next game against the AI starts with (#508). */
   tier?: AiTier | undefined;
   onTier?: ((tier: AiTier) => void) | undefined;
-  /** Whether the player owns the Full Game; left out, they do, and no entry is tagged (#913). */
+  /** Whether the player owns the Full Game; left out, they do, and it is not offered. */
   owns?: boolean | undefined;
-  /** True until the check of what the player owns has answered: the tags are drawn but hidden, at the same size, so
-   *  neither the free player's tags nor their absence shows before the answer, and nothing moves when it comes. */
+  /** True until the check of what the player owns has answered: the Full Game is not offered yet. */
   checking?: boolean | undefined;
 }>) {
   return (
@@ -82,24 +86,18 @@ export function Home({
         {notice && <div className="home-notice">{notice}</div>}
         <div className="home-entries">
           {ENTRIES.map(([screen, text]) => (
-            <button
-              key={screen}
-              type="button"
-              style={TAP}
-              className={FULL_GAME.has(screen) && !checking && !owns ? "home-locked" : undefined}
-              onClick={() => onPick(screen)}
-            >
+            <button key={screen} type="button" style={TAP} className={WIDTHS[screen]} onClick={() => onPick(screen)}>
               {text}
-              {FULL_GAME.has(screen) && (checking || !owns) && (
-                <span
-                  className={checking ? "home-tag home-tag-pending" : "home-tag"}
-                  aria-hidden={checking ? true : undefined}
-                >
-                  {` ${FULL_GAME_TAG}`}
-                </span>
-              )}
             </button>
           ))}
+          {/* Its row is kept while the check runs and for an owner, so nothing moves under a finger when the answer comes. */}
+          {owns || checking ? (
+            <div className="home-offer-room" />
+          ) : (
+            <button type="button" className="home-offer" style={TAP} onClick={() => onPick("offer")}>
+              {OFFER_BUTTON}
+            </button>
+          )}
         </div>
         <div className="home-controls">
           <DifficultyPicker tier={tier} onTier={onTier} />

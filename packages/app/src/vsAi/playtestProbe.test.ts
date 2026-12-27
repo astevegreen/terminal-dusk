@@ -37,7 +37,7 @@ afterEach(() => {
   delete (globalThis as Record<string, unknown>)["__tdPlaytest"];
 });
 
-/** Plays the free game against a stand-in Easy AI, keeping each snapshot and every card the AI ever held. */
+/** Plays the short game against a stand-in Easy AI, keeping each snapshot and every card the AI ever held. */
 async function playFreeGame(): Promise<{ snapshots: VsAiSnapshot[]; aiCards: Set<CardId> }> {
   const standIn = standInAi();
   const aiCards = new Set<CardId>();

@@ -24,7 +24,7 @@ type Pick = (allowed: AnswerValue[], game: Game) => AnswerValue | undefined;
 
 /** Plays the lesson from its start, SAE by its first legal answers, until `done`. */
 async function play(lesson: Lesson, done: (game: Game) => boolean, pick: Pick = () => undefined): Promise<Game> {
-  const made = createTutorialMatch(lesson, "full", "tutorial-match-1", () => 1_700_000_000_000);
+  const made = createTutorialMatch(lesson, "tutorial-match-1", () => 1_700_000_000_000);
   if (!made.ok) throw new Error(made.error.code);
   const match = made.value;
   const latest = {} as Record<Side, Frame>;

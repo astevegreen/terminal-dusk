@@ -158,7 +158,7 @@
    furniture's settings above. */
 :root
   [data-theme="newsDesk"]
-  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)), .game-page > .full-game-offer)
+  :is(.screen, .home-panel, .game-page > :not(.game):not(:has(> .game)))
   :is(button, summary, input) {
   border-radius: calc(4 * var(--ui-px));
 }

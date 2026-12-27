@@ -1,6 +1,6 @@
 // The turn structure the owner decided on 21 Nov 2026, in the scenarios that are the real game: 2 plays each per turn
 // in the order LIO, SAE, LIO, SAE (docs/design/core-loop.md, "A turn"), a 10-turn base game with Era 2 entering on
-// turn 4 and Era 3 on turn 6, and the free player's 3-turn Era 1 game (docs/design/eras.md). Each game is played to
+// turn 4 and Era 3 on turn 6, and the short 3-turn Era 1 game (docs/design/eras.md). Each game is played to
 // its end with the first legal answer every time, so the length and play order come from the engine, not the file.
 import { apply, createGame, legalAnswers, seedHash } from "@terminal-dusk/engine";
 import type { Side } from "@terminal-dusk/engine";
@@ -102,7 +102,7 @@ describe("the six-region map scenario's numbers", () => {
   });
 });
 
-describe("the free player's game against the AI (owner, 21 Nov 2026)", () => {
+describe("the short game against the AI (owner, 21 Nov 2026)", () => {
   it("is Era 1 only: 3 turns, 2 plays each per turn, hands of 8, no later era", () => {
     expect(ERA_1_FREE_SCENARIO).toMatchObject({
       id: "era-1-free",

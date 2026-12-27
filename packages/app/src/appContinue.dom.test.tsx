@@ -104,7 +104,7 @@ describe("the home menu's Continue game", () => {
   it("keeps a game started from the home menu on the device", async () => {
     const store = memoryStore();
     await render(app(store));
-    await press("Play the free game: The Thaw (Era 1)");
+    await press("Play a short game: The Thaw (Era 1)");
     await press("Play as LIO");
     const saved = await readSavedGame(store);
     expect(saved?.game).toBe("freeMapGame");

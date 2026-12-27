@@ -1,8 +1,7 @@
 // Where the testers' game is served, with the harness's read of the game on (src/vsAi/playtestProbe.ts):
-//  - free: the built app, as players get it (builtApp.ts), from its home page. A guest's game against the AI is the
-//    free game, The Thaw (Era 1, 3 turns).
-//  - full: the full 10-turn game and the 2025-2027 game need an owner, so it opens the dev server's owner page
-//    (e2e/owner/), which is never built.
+//  - free: the built app, as players get it (builtApp.ts), from its home page, as a guest who owns nothing. Every
+//    game against the AI is there to pick (owner, 27 Dec 2026).
+//  - full: the same games for an owner of the Full Game, on the dev server's owner page (e2e/owner/), never built.
 //  - purchase: the dev server's buyer page (e2e/buyer/), signed in and owning nothing. The pay page returns to the
 //    site's own home, so here that address leads back to the buyer page, with its query (`?purchase=done`).
 //  - online: the built app too, set to play against the computer's own server stack (accounts.ts signs the tester in).

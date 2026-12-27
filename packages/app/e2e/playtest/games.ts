@@ -1,6 +1,6 @@
 // The worlds a tester's browser opens in (--game), and how long each one's game runs by default (#1238, Decision
-// (architect)): the free game ends after 3 turns; the full game runs 10 turns through three eras, or the 2025-2027
-// game, both picked from the owner's home as a player picks them; purchase is the web shop, up to owning the game;
+// (architect)): free is the built app as a guest opens it, with room for the short game (3 turns);
+// full is an owner's home, with room for the 10-turn game or the 2025-2027 game; both have the same games to pick; purchase is the web shop, up to owning the game;
 // online is play against other people, on the computer's own server stack (accounts.ts).
 export const GAMES = ["free", "full", "purchase", "online"] as const;
 export type GameKind = (typeof GAMES)[number];

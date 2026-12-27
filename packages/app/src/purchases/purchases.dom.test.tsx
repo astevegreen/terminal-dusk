@@ -3,62 +3,26 @@
 // the offer and in the account area. The whole app, mounted in a stand-in page (happy-dom) against a fake server.
 // Nothing leaves the test, and the payment page is never opened: the address the app would open is recorded.
 import { act } from "react";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { appGames } from "../appGames.ts";
 import { EntitledApp } from "../entitlements/EntitledApp.tsx";
 import { WEB_ROW, fakeEntitlements } from "../entitlements/test/fakeEntitlements.ts";
 import type { OnlineSetup } from "../online/OnlineScreen.tsx";
 import { SESSION_KEY } from "../online/signIn.ts";
-import { ERA_1_FREE_BUTTON } from "@terminal-dusk/host/first-deck";
+import { OFFER_BUTTON } from "../home/HomeScreen.tsx";
 import { STORED } from "../online/test/signInRig.ts";
 import { memoryStore } from "../platform/storage.ts";
 import { WEB_PURCHASE_NOTE, webPlatformPurchases } from "../platform/webPlatformPurchases.ts";
 import { RETURN_DELAYS } from "../platform/webPurchaseReturn.ts";
 import { settle, testScreen } from "../test/screen.ts";
 import { fakeTimers } from "../transport/test/remoteGame.ts";
-import { OFFER_BUY, OFFER_TEXT } from "../tutorial/FullGameOffer.tsx";
-import { playUntil, pub } from "../tutorial/test/playTutorial.ts";
-import type { TutorialSession } from "../tutorial/tutorialSession.ts";
-import type { VsAiSession } from "../vsAi/session.ts";
-import { playOut } from "../vsAi/test/scriptedHuman.ts";
-import { standInAi } from "../vsAi/test/standInAi.ts";
-import { VsAiScreen, TutorialScreen, OnlineScreen, SettingsScreen, SignInToBuy } from "../lazyScreens.tsx";
+import { OFFER_BUY, OFFER_TEXT } from "../home/FullGameOffer.tsx";
+import { OnlineScreen, SettingsScreen, SignInToBuy } from "../lazyScreens.tsx";
 import { preloadOnly } from "../test/preloadOnly.ts";
 import { OWNED, SIGNED_IN, SIGN_IN, SIGN_IN_AGAIN } from "./purchaseText.ts";
 
 // Only the screens these tests open are fetched (#1184), so they check at once.
-beforeAll(() => preloadOnly(VsAiScreen, TutorialScreen, OnlineScreen, SettingsScreen, SignInToBuy));
-
-/** Every vs-AI session the screens have made, in order, and the opponent they play: the real sessions, a stand-in AI. */
-const made = vi.hoisted((): VsAiSession[] => []);
-const opponent = vi.hoisted((): { current: ReturnType<typeof standInAi> | null } => ({ current: null }));
-vi.mock("../vsAi/session.ts", async () => {
-  const actual = await vi.importActual<typeof import("../vsAi/session.ts")>("../vsAi/session.ts");
-  return {
-    createVsAiSession: (...args: Parameters<typeof actual.createVsAiSession>) => {
-      const session = actual.createVsAiSession(...args);
-      made.push(session);
-      return session;
-    },
-  };
-});
-vi.mock("../vsAi/workerAi.ts", () => ({
-  createWorkerAi: (...args: Parameters<ReturnType<typeof standInAi>["makeAi"]>) => opponent.current!.makeAi(...args),
-}));
-/** Every tutorial session the screen has made, in order; the sessions are the real ones. */
-const lessons = vi.hoisted((): TutorialSession[] => []);
-vi.mock("../tutorial/tutorialSession.ts", async () => {
-  const actual = await vi.importActual<typeof import("../tutorial/tutorialSession.ts")>(
-    "../tutorial/tutorialSession.ts",
-  );
-  return {
-    createTutorialSession: (...args: Parameters<typeof actual.createTutorialSession>) => {
-      const session = actual.createTutorialSession(...args);
-      lessons.push(session);
-      return session;
-    },
-  };
-});
+beforeAll(() => preloadOnly(OnlineScreen, SettingsScreen, SignInToBuy));
 
 const ORIGIN = "https://app.test";
 const CHECKOUT = `${ORIGIN}/pay/?_ptxn=txn_01h8abcDEF`;
@@ -69,12 +33,6 @@ const newSeed = (): string => "s";
 const newAiSeed = (): number => 1;
 
 const { screen, render, button, press } = testScreen();
-
-beforeEach(() => {
-  made.length = 0;
-  lessons.length = 0;
-  opponent.current = standInAi();
-});
 
 const giftField = (): HTMLInputElement | null => screen.querySelector('input[name="gift-code"]');
 async function redeem(code: string): Promise<void> {
@@ -129,20 +87,9 @@ async function mount({
   return { fake, opened, timers };
 }
 
-/** Plays the free game to its end, where the Full Game offer is. */
+/** Opens the Full Game offer from the home page. */
 async function reachOffer(): Promise<void> {
-  await press(ERA_1_FREE_BUTTON);
-  await press("Play as LIO");
-  await act(() => playOut(made[0]!, opponent.current!));
-  await settle();
-  // The era scoring walks before the game over panel shows (#777): Escape skips the walk and closes its total. A hand
-  // shown to the player (#886) waits for its panel to close first.
-  for (
-    let i = 0;
-    i < 12 && screen.querySelector('[data-testid^="scoring-"], [data-testid="reveal-panel"]') !== null;
-    i++
-  )
-    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  await press(OFFER_BUTTON);
   expect(screen.textContent).toContain(OFFER_TEXT);
 }
 
@@ -156,9 +103,9 @@ describe("the Full Game offer on the web (#685)", () => {
     expect(button("Send code")).toBeDefined();
     expect(fake.calls()).toEqual([]);
     expect(opened).toEqual([]);
-  }, 60_000);
+  });
 
-  it("buys, says a refusal in words, and disappears once Restore purchase finds a web entitlement", async () => {
+  it("buys, says a refusal in words, and sells nothing more once Restore purchase finds a web entitlement", async () => {
     const { fake, opened } = await mount();
     await reachOffer();
     fake.answerCall({ status: 503, body: { ok: false, error: { code: "checkoutUnavailable", message: "x" } } });
@@ -171,8 +118,11 @@ describe("the Full Game offer on the web (#685)", () => {
     expect(giftField(), "the gift code field is on the offer").not.toBeNull();
     fake.answerNext(OWNS);
     await press("Restore purchase");
-    expect(screen.textContent).not.toContain(OFFER_TEXT);
-  }, 60_000);
+    expect(screen.textContent).toContain(OWNED);
+    expect(button(OFFER_BUY)).toBeUndefined();
+    await press("Back");
+    expect(button(OFFER_BUTTON), "an owner's home menu offers nothing").toBeUndefined();
+  });
 
   it("keeps its buy button disabled, with no sentence or controls, where the Platform sells nothing", async () => {
     await mount({ sells: false });
@@ -181,7 +131,7 @@ describe("the Full Game offer on the web (#685)", () => {
     expect(screen.textContent).not.toContain(WEB_PURCHASE_NOTE);
     expect(button("Restore purchase")).toBeUndefined();
     expect(giftField()).toBeNull();
-  }, 60_000);
+  });
 });
 
 describe("signing in to buy or redeem (playtest, 27 Dec 2026)", () => {
@@ -189,11 +139,7 @@ describe("signing in to buy or redeem (playtest, 27 Dec 2026)", () => {
   /** The offer a free player opens from the home page. */
   const homeOffer = async (options: Parameters<typeof mount>[0] = {}) => {
     const rig = await mount({ signedIn: false, ...options });
-    await act(async () =>
-      [...screen.querySelectorAll("button")].find((b) => b.textContent!.startsWith("Play against the AI"))!.click(),
-    );
-    await settle();
-    expect(screen.textContent).toContain(OFFER_TEXT);
+    await reachOffer();
     return rig;
   };
 
@@ -254,9 +200,7 @@ describe("signing in to buy or redeem (playtest, 27 Dec 2026)", () => {
     expect(giftField()!.value).toBe(CODE);
     expect(screen.querySelector("details")!.open).toBe(true);
     await press("Back");
-    await act(async () =>
-      [...screen.querySelectorAll("button")].find((b) => b.textContent!.startsWith("Play against the AI"))!.click(),
-    );
+    await reachOffer();
     expect(giftField()!.value).toBe("");
   });
 
@@ -272,41 +216,6 @@ describe("signing in to buy or redeem (playtest, 27 Dec 2026)", () => {
     expect(giftField()!.value).toBe(CODE);
     expect(fake.calls()).toHaveLength(1);
   });
-});
-
-describe("the Full Game offer at the tutorial's end, on the web (#685)", () => {
-  /** Plays the tutorial's free game to its end, where the Full Game offer is. */
-  async function finishTutorial(): Promise<void> {
-    await press("Tutorial");
-    await act(() => playUntil(lessons[0]!, (s) => pub(s).status.kind === "over"));
-    await settle();
-    // The offer is in the Game over panel (#1084), which comes once the last era's scoring has walked: Escape skips it.
-    for (let i = 0; i < 12 && !screen.textContent?.includes(OFFER_TEXT); i++)
-      await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
-    expect(screen.textContent).toContain(OFFER_TEXT);
-  }
-
-  it("has an enabled buy button that, tapped signed out, opens sign-in", async () => {
-    const { opened } = await mount({ signedIn: false });
-    await finishTutorial();
-    expect(screen.textContent).toContain(WEB_PURCHASE_NOTE);
-    expect(button(OFFER_BUY)!.disabled).toBe(false);
-    await press(OFFER_BUY);
-    expect(button("Send code")).toBeDefined();
-    expect(opened).toEqual([]);
-  }, 60_000);
-
-  it("buys, and disappears once Restore purchase finds a web entitlement", async () => {
-    const { fake, opened } = await mount();
-    await finishTutorial();
-    fake.answerCall({ status: 200, body: { ok: true, url: CHECKOUT } });
-    await press(OFFER_BUY);
-    expect(opened).toEqual([CHECKOUT]);
-    expect(giftField(), "the gift code field is on the offer").not.toBeNull();
-    fake.answerNext(OWNS);
-    await press("Restore purchase");
-    expect(screen.textContent).not.toContain(OFFER_TEXT);
-  }, 60_000);
 });
 
 describe("the account area (#685)", () => {

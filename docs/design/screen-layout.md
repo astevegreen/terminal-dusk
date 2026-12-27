@@ -432,8 +432,12 @@ watch link, as today.
   you remove it or a new game takes its place (#1106).
 - **Replays** lists your finished online games, newest first. Replays past their 5 days (Decision in
   `docs/architecture.md`) are left out. Choosing one opens the replay viewer, as a watch link does today.
-- **Codex** (#1106) shows every card to read, by era and side, with the future cards under their own heading. Free
-  players read the later eras too, under a "Full Game" note (owner, 24 Dec 2026). It plays no card and starts no game.
+- **Codex** (#1106) shows every card to read, by era and side, with the future cards under their own heading. Everybody
+  reads every era, with no "Full Game" note since every era is free to play (owner, 27 Dec 2026). It plays no card and
+  starts no game.
+- **The Full Game** opens the offer: what the purchase unlocks today, the buy button, and restoring or redeeming a code.
+  It shows only to a player who doesn't own it, and to nobody while the app is still checking. No other entry is locked
+  or tagged, and no game ends with the offer (owner, 27 Dec 2026).
 - **Settings** holds Move speed, sound volume and the default AI difficulty, and, when you are signed in, the account
   items: sign out and delete account. The home panel keeps its mute toggle.
 - **Sign-in** says why it is asked for and what the address is used for: the code, and the mail about a waiting turn.

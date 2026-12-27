@@ -18,7 +18,6 @@ const start = (lesson: Lesson = placeholder) => {
   const standIn = standInAi();
   const started = createTutorialSession({
     lesson,
-    edition: "free",
     clock,
     newSeed: () => "tutorial-screen-seed",
     newAiSeed: () => 3,

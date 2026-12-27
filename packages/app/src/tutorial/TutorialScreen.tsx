@@ -1,10 +1,9 @@
 // The tutorial screen (#642): the lesson's game against the Easy AI, played as LIO on the same game view as every
 // game against the AI, with the coach's words drawn over it (TutorialCoach.tsx). A guest opens it with no sign-in and
-// no entitlement: the edition comes from the App (#647): the Full Game for an owner, otherwise the free game, which the
-// engine ends after Era 1's scoring. When the coaching ends the game goes on as a normal game; a free game's end adds
-// the Full Game offer to the usual end of a game against the AI.
+// no entitlement. When the coaching ends the game goes on as a normal game, past Era 1 for everybody (owner, 27 Dec
+// 2026).
 import { TUTORIAL_LESSONS } from "@terminal-dusk/host";
-import type { Lesson, TutorialEdition } from "@terminal-dusk/host";
+import type { Lesson } from "@terminal-dusk/host";
 import {
   firstDeckCardName,
   firstDeckCardQuestion,
@@ -23,7 +22,6 @@ import { exposeForPlaytest } from "../vsAi/playtestProbe.ts";
 import type { VsAiSession } from "../vsAi/session.ts";
 import { createWorkerAi } from "../vsAi/workerAi.ts";
 import { coachBeatFor } from "./coachBeat.ts";
-import { FullGameOffer } from "./FullGameOffer.tsx";
 import { TutorialCoach } from "./TutorialCoach.tsx";
 import { NO_COACHING } from "./tutorialMatch.ts";
 import type { TutorialMatch } from "./tutorialMatch.ts";
@@ -41,21 +39,15 @@ const noMatch = {
   ok: () => {},
 };
 
-/** The lesson's game on the game view, with the coach over it and, at a free game's end, the Full Game offer. */
+/** The lesson's game on the game view, with the coach over it. */
 export function TutorialGame({
   lesson,
   started,
-  edition,
-  owner = false,
   onNewGame,
   onHome,
 }: Readonly<{
   lesson: Lesson;
   started: TutorialSession;
-  /** The edition this run of the lesson was started with. */
-  edition: TutorialEdition;
-  /** The player owns the Full Game by now, so no offer is made even at a free game's end (#686). */
-  owner?: boolean;
   onNewGame: () => void;
   /** Home on the game over panel (#1084). */
   onHome?: (() => void) | undefined;
@@ -97,7 +89,6 @@ export function TutorialGame({
             gameOver={snapshot.frame?.view.public.status.kind === "over"}
           />
         }
-        offer={edition === "free" && !owner ? <FullGameOffer /> : undefined}
         onHome={onHome}
         confirmHome
       />
@@ -113,8 +104,6 @@ export type TutorialScreenProps = {
   makeAi?: MakeAi;
   /** The lesson; the first bundled one when left out. */
   lesson?: Lesson;
-  /** Which edition's game the lesson sets up: the App picks it from the player's entitlements (#647); free when left out. */
-  edition?: TutorialEdition;
   /** Home on the game over panel (#1084): the home menu. */
   onHome?: (() => void) | undefined;
 };
@@ -144,12 +133,10 @@ export function TutorialScreen({
   newAiSeed,
   makeAi = createWorkerAi,
   lesson = TUTORIAL_LESSONS[0]!,
-  edition = "free",
   onHome,
 }: Readonly<TutorialScreenProps>) {
-  // New game starts the lesson again from its first chapter, with the edition the player has by then. A running lesson
-  // keeps the one it started with, so an answer about what the player owns never restarts it (#686).
-  const [run, setRun] = useState({ number: 0, edition });
+  // New game starts the lesson again from its first chapter.
+  const [run, setRun] = useState(0);
   // At Instant nothing plays between frames, so a step the learner cannot act on gets its beat from the AI waiting
   // (coachBeat.ts); the speed is read at each reply, so a change mid-lesson counts from the next one.
   const speed = useMoveSpeed();
@@ -161,25 +148,22 @@ export function TutorialScreen({
     () =>
       createTutorialSession({
         lesson,
-        edition: run.edition,
         clock,
         newSeed,
         newAiSeed,
         makeAi,
         coachBeatMs: () => beatMs.current,
       }),
-    [lesson, run.edition, clock, newSeed, newAiSeed, makeAi],
+    [lesson, clock, newSeed, newAiSeed, makeAi],
   );
   return (
     <SharpTilesWanted value={false}>
       <Playing
-        key={run.number}
+        key={run}
         start={start}
         lesson={lesson}
-        edition={run.edition}
-        owner={edition === "full"}
         onHome={onHome}
-        onNewGame={() => setRun(({ number }) => ({ number: number + 1, edition }))}
+        onNewGame={() => setRun((number) => number + 1)}
       />
     </SharpTilesWanted>
   );

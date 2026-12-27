@@ -1,8 +1,8 @@
-// The games against the AI the app ships: what each home screen button opens. Which of them a player gets depends on
-// what they own; App's playerGames decides that (#686). Test mode and the tutorial build their own.
+// The games against the AI the app ships: what each home screen button opens, for everybody (App's playerGames). Test
+// mode and the tutorial build their own.
 import {
   FIRST_DECK_NOTE,
-  ERA_1_FREE_NOTE,
+  ERA_1_SHORT_NOTE,
   SCENARIO_2025_2027_NOTE,
   SIX_REGION_MAP_NOTE,
   firstDeckCardName,
@@ -43,9 +43,8 @@ function withConfig(config: () => ReturnType<typeof firstDeckConfig>, note: stri
 }
 
 /**
- * The free game on the six-region map (#686, #767): the free game's button, and every button against the AI for a free
- * player. It is the free game's own config, so it ends where the free game ends, with only the map taken from the
- * six-region game, as the tutorial's config does (host's tutorial/config.ts).
+ * The short game, The Thaw, on the six-region map (#767): its own config, so it ends after Era 1, with only the map
+ * taken from the six-region game.
  */
 function era1FreeMapConfig(): ReturnType<typeof era1FreeConfig> {
   const free = era1FreeConfig();
@@ -60,9 +59,10 @@ export const appGames = {
   game: firstDeckGame,
   /** "Play against the AI": the first deck on the six-region map (A14, #439): the same cards, only the map is added. */
   mapGame: withConfig(sixRegionMapConfig, SIX_REGION_MAP_NOTE, "mapGame"),
-  /** The free game with no map (L12, #575): Era 1's cards only, 3 turns. No button opens it (#767). */
-  freeGame: withConfig(era1FreeConfig, ERA_1_FREE_NOTE),
-  freeMapGame: withConfig(era1FreeMapConfig, ERA_1_FREE_NOTE, "freeMapGame"),
+  /** The short game with no map (L12, #575): Era 1's cards only, 3 turns. No button opens it (#767). */
+  freeGame: withConfig(era1FreeConfig, ERA_1_SHORT_NOTE),
+  /** The short game's button. Its save key is from when it was the free one; saved games need it kept. */
+  freeMapGame: { ...withConfig(era1FreeMapConfig, ERA_1_SHORT_NOTE, "freeMapGame"), firstPictureOnly: true },
   /** The optional 2025-2027 game (#601): the whole first deck plus the future cards on turns 10 and 11, on the six-region map. */
   futureGame: withConfig(scenario2025To2027Config, SCENARIO_2025_2027_NOTE, "futureGame"),
   /** The owner's playtest (#940): the base game on the six-region map at 3 plays a turn. Only Test mode opens it. */
