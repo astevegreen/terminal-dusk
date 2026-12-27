@@ -41,12 +41,7 @@
 @media (max-width: 1199.98px) {
   .game > .game-scoring {
     grid-row: chips-start / map-end;
-  }
-  .game:has(> .game-scoring) > .lasting-dock {
-    margin-right: calc(var(--chips-side) + 4 * var(--ui-px));
-  }
-  /* Era 1's wide lettering fills the card: its longest words fit with the name and the step on one line. */
-  .game > .game-scoring {
+    /* Era 1's wide lettering fills the card: its longest words fit with the name and the step on one line. */
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-content: start;
@@ -64,6 +59,9 @@
     > :not(.scoring-name, .scoring-step) {
       grid-column: 1 / -1;
     }
+  }
+  .game:has(> .game-scoring) > .lasting-dock {
+    margin-right: calc(var(--chips-side) + 4 * var(--ui-px));
   }
 }
 /* What the card and the pinned log take of the chips' row (#1106; lastingChips.css). */

@@ -74,6 +74,8 @@ test("on a large screen the log can be pinned open at the side, leaving the midd
 
     // Details opens over it and closes again; the pinned log is still there.
     await openDetails(page);
+    // The panel scrolls, and the game's random cards decide how long it is (details.e2e.ts checks every box).
+    await page.getByTestId("contingency").scrollIntoViewIfNeeded();
     await expect(page.getByTestId("contingency")).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("contingency")).toBeHidden();

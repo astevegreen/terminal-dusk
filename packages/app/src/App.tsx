@@ -122,9 +122,9 @@ export function App({
   // What a purchase control opened the sign-in page for, and where Back goes from it.
   const [signInFor, setSignInFor] = useState<{ reason: SignInReason; back: "home" | "offer" }>(FOR_BUYING);
   // A gift code typed before signing in: kept in memory only, until it is redeemed or the player goes home.
-  const [giftCode, keepGiftCode] = useState("");
+  const [giftCode, setGiftCode] = useState("");
   const goHome = (): void => {
-    keepGiftCode("");
+    setGiftCode("");
     setOpenMatch(null);
     setResumed(null);
     setScreen("home");
@@ -167,12 +167,12 @@ export function App({
             owned: owns,
             openSignIn: (reason: SignInReason) => {
               setWatching(null);
-              if (reason.kind === "redeem") keepGiftCode(reason.code);
+              if (reason.kind === "redeem") setGiftCode(reason.code);
               setSignInFor({ reason, back: screen === "offer" ? "offer" : "home" });
               setScreen("signIn");
             },
             giftCode,
-            keepGiftCode,
+            keepGiftCode: setGiftCode,
           }
         : null,
     [purchases, owns, screen, giftCode],

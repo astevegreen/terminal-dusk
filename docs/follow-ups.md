@@ -209,9 +209,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   [24 Dec 2026, #1292; 25 Dec 2026, #1301]
 - `packages/app/src/eventPresentation.ts` is at 350 lines, the limit; split it before the next event kind.
   [24 Dec 2026, #1292]
-- With seed 8 the later-eras browser test (`packages/app/e2e/laterEras.e2e.ts`) reported "Close is 66x44" as too small
-  a tap target on the desktop (country details), and nobody has looked into it. Card changes have since moved that game.
-  [24 Dec 2026, #1288]
 - Playtest number 4, waits for the owner: the Full Game offer and the game over screen should name both games the Full
   Game holds. Now the button says "1991 to 2027" and the text "plays on to 2025" (`OFFER_TEXT`,
   `packages/app/src/tutorial/FullGameOffer.tsx`). Not to be built until the owner has decided what is free and what the

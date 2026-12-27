@@ -390,8 +390,9 @@
   font-weight: bold;
 }
 .dm-details-close {
-  min-width: max(var(--map-tap), calc(44 * var(--ui-px)));
-  min-height: max(var(--map-tap), calc(44 * var(--ui-px)));
+  /* 1 px over, as the markers are: undoing the map's zoom can leave it a hair under. */
+  min-width: calc(max(var(--map-tap), calc(44 * var(--ui-px))) + 1px);
+  min-height: calc(max(var(--map-tap), calc(44 * var(--ui-px))) + 1px);
   padding: 0 calc(12 * var(--ui-px));
   font: inherit;
 }
