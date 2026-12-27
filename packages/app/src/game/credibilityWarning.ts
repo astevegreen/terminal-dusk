@@ -23,11 +23,12 @@ const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "
 function playsAfter(view: Frame["view"], side: Side, inHand: boolean): "more" | "extra" | "none" {
   const { playsMade, playsPerTurn, map, techRace } = view.public;
   // A side with no card left passes the rest of its plays. A view without the hand counts as one with cards.
-  const cards = view.mine === null ? 1 : view.mine.hand.length - (inHand ? 1 : 0);
+  const held = inHand ? 1 : 0;
+  const cards = view.mine === null ? 1 : view.mine.hand.length - held;
   if (cards <= 0) return "none";
   // LIO and SAE play in turn, SAE last; a play is counted once its card has left the hand.
   const before = 2 * playsPerTurn - (side === "lio" ? 2 : 1);
-  if (playsMade < before + (inHand ? 0 : 1)) return "more";
+  if (playsMade < before + 1 - held) return "more";
   const step = map?.techRace?.escalateAt;
   const extra = step !== undefined && techRace !== undefined && techRace.extraPlay === undefined;
   return extra && holder(techRace.marker, step) === side ? "extra" : "none";
