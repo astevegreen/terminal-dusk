@@ -18,7 +18,7 @@ import {
   type Unavailable,
 } from "@terminal-dusk/host";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
-import { createLocalMatch, type ArchiveWith, type LocalMatch } from "../transport/localMatch.ts";
+import { createLocalMatch, type ArchiveWith, type CoachedAt, type LocalMatch } from "../transport/localMatch.ts";
 import type { MatchTransport, SubmitResult } from "../transport/matchTransport.ts";
 
 /**
@@ -29,6 +29,8 @@ import type { MatchTransport, SubmitResult } from "../transport/matchTransport.t
 export type TutorialCoaching = {
   text: string | null;
   why: string | null;
+  /** The words to show instead while the List is open, for a step that speaks of the drawn map; null for any other. */
+  inList: { text: string; why: string | null } | null;
   chapter: string | null;
   box: { number: number; of: number } | null;
   tip: boolean;
@@ -50,6 +52,7 @@ export type TutorialCoaching = {
 export const NO_COACHING: TutorialCoaching = {
   text: null,
   why: null,
+  inList: null,
   chapter: null,
   box: null,
   tip: false,
@@ -89,7 +92,17 @@ export function createTutorialMatch(
   clock: () => number,
   archiveWith?: ArchiveWith,
 ): { ok: true; value: TutorialMatch } | { ok: false; error: HostError } {
-  const made = createLocalMatch(firstDeckRuleset, tutorialConfig(lesson, edition), seed, clock, archiveWith);
+  const coachedAt: CoachedAt = (side, answer) =>
+    side === LEARNER && stepped !== null && answer.expectedSeq === stepped.seq && leftNoIntervention(answer.value);
+  const made = createLocalMatch(
+    firstDeckRuleset,
+    tutorialConfig(lesson, edition),
+    seed,
+    clock,
+    archiveWith,
+    undefined,
+    coachedAt,
+  );
   if (!made.ok) return made;
   const inner = made.value;
   let runner = startTutorial(lesson);
@@ -97,11 +110,29 @@ export function createTutorialMatch(
   let coaching = NO_COACHING;
   const listeners = new Set<() => void>();
 
+  /**
+   * Whether the coach left the learner no intervention at this answer of turn 1 (27 Dec 2026 playtest, number 2), so
+   * following it never costs a step of Credibility. A point already being placed was spent by an earlier answer, which
+   * had its own say, so it is never a chance, even once the coaching is ended.
+   */
+  const leftNoIntervention = (value: AnswerValue): boolean => {
+    if (stepped?.view.public.turn !== 1) return false;
+    if (value.kind === "placeInfluence") return true;
+    if (coaching.over) return false;
+    const open = inner.legalAnswers(LEARNER).filter((a) => coaching.allows(a));
+    if (value.kind === "chooseAction") return !open.some((a) => a.kind === "chooseAction" && a.action === "intervene");
+    // Played for its event, a card gives up its points: a chance passed up when the coach allowed them.
+    if (value.kind === "playCardAs" && value.as === "event")
+      return !open.some((a) => a.kind === "playCardAs" && a.as === "points");
+    return true;
+  };
+
   const show = (output: TutorialOutput): void => {
     runner = output.runner;
     coaching = {
       text: output.coaching,
       why: output.why,
+      inList: output.inList,
       chapter: output.chapter?.title ?? null,
       box: output.box,
       tip: output.tip !== null,

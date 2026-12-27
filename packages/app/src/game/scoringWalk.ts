@@ -142,7 +142,7 @@ export function regionFacts(pub: PublicState, region: RegionId): RegionFacts {
 
 /** Each level in words, as the region header says it. */
 export const LEVEL_WORDS: Record<RegionLevel, string> = {
-  none: "not present",
+  none: "controls no country",
   present: "present",
   ahead: "ahead",
   all: "holds every battleground",

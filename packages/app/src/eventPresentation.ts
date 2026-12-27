@@ -258,7 +258,7 @@ export const eventPresentation: EventPresentation = {
     beat: 0,
     log: (event) =>
       `Credibility: ${SIDE_NAME[event.side]} spent ${event.spent} on interventions this turn, short of ${event.required}, but owes nothing: ${
-        event.reason === "standIn" ? "the game played its turn for it." : "it had no country to intervene in all turn."
+        event.reason === "standIn" ? "the game played its turn for it." : "it had no chance to intervene all turn."
       }`,
   },
   // The minimal line hard rule 9 needs; the tech race's full log and screen are R26.

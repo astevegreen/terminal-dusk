@@ -22,11 +22,12 @@ import type { TutorialSession } from "../tutorial/tutorialSession.ts";
 import type { VsAiSession } from "../vsAi/session.ts";
 import { playOut } from "../vsAi/test/scriptedHuman.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
-import { VsAiScreen, TutorialScreen, OnlineScreen, SettingsScreen } from "../lazyScreens.tsx";
+import { VsAiScreen, TutorialScreen, OnlineScreen, SettingsScreen, SignInToBuy } from "../lazyScreens.tsx";
 import { preloadOnly } from "../test/preloadOnly.ts";
+import { OWNED, SIGNED_IN, SIGN_IN, SIGN_IN_AGAIN } from "./purchaseText.ts";
 
 // Only the screens these tests open are fetched (#1184), so they check at once.
-beforeAll(() => preloadOnly(VsAiScreen, TutorialScreen, OnlineScreen, SettingsScreen));
+beforeAll(() => preloadOnly(VsAiScreen, TutorialScreen, OnlineScreen, SettingsScreen, SignInToBuy));
 
 /** Every vs-AI session the screens have made, in order, and the opponent they play: the real sessions, a stand-in AI. */
 const made = vi.hoisted((): VsAiSession[] => []);
@@ -82,6 +83,18 @@ async function redeem(code: string): Promise<void> {
   input.value = code;
   await act(async () => input.form!.requestSubmit());
   await settle();
+}
+/** The sign-in page's two steps, as the player in the fake server's stock replies. */
+async function signInHere(): Promise<void> {
+  for (const [field, value] of [
+    ["email", "ana@example.com"],
+    ["code", "123456"],
+  ] as const) {
+    const input = screen.querySelector<HTMLInputElement>(`input[name="${field}"]`)!;
+    input.value = value;
+    await act(async () => input.form!.requestSubmit());
+    await settle();
+  }
 }
 const alerts = (): string => [...screen.querySelectorAll('[role="alert"]')].map((a) => a.textContent).join("|");
 
@@ -169,6 +182,96 @@ describe("the Full Game offer on the web (#685)", () => {
     expect(button("Restore purchase")).toBeUndefined();
     expect(giftField()).toBeNull();
   }, 60_000);
+});
+
+describe("signing in to buy or redeem (playtest, 27 Dec 2026)", () => {
+  const title = (): string | null | undefined => screen.querySelector("h1")?.textContent;
+  /** The offer a free player opens from the home page. */
+  const homeOffer = async (options: Parameters<typeof mount>[0] = {}) => {
+    const rig = await mount({ signedIn: false, ...options });
+    await act(async () =>
+      [...screen.querySelectorAll("button")].find((b) => b.textContent!.startsWith("Play against the AI"))!.click(),
+    );
+    await settle();
+    expect(screen.textContent).toContain(OFFER_TEXT);
+    return rig;
+  };
+
+  it("says the sign-in is for buying, then opens the payment page by itself, once", async () => {
+    const { fake, opened } = await homeOffer();
+    await press(OFFER_BUY);
+    expect(title()).toBe(SIGN_IN.buy.title);
+    expect(screen.textContent).toContain(SIGN_IN.buy.note);
+    fake.answerCall({ status: 200, body: { ok: true, url: CHECKOUT } });
+    await signInHere();
+    expect(opened).toEqual([CHECKOUT]);
+    expect(fake.calls()).toHaveLength(1);
+  });
+
+  it("never sends a player who already owns the game to pay, even while that is still being read", async () => {
+    const { fake, opened } = await homeOffer();
+    await press(OFFER_BUY);
+    const release = fake.hold();
+    fake.answerNext(OWNS);
+    await signInHere();
+    expect(fake.calls()).toEqual([]);
+    await act(async () => release());
+    await settle();
+    expect(screen.textContent).toContain(OWNED);
+    expect(button(OFFER_BUY)).toBeUndefined();
+    expect(fake.calls()).toEqual([]);
+    expect(opened).toEqual([]);
+  });
+
+  it("goes back to the offer from the sign-in steps", async () => {
+    await homeOffer();
+    await press(OFFER_BUY);
+    await press("Back");
+    expect(screen.textContent).toContain(OFFER_TEXT);
+  });
+
+  it("says the code isn't used yet, keeps it through sign-in, and redeems it on the player's press", async () => {
+    const { fake } = await homeOffer();
+    await redeem(CODE);
+    expect(title()).toBe(SIGN_IN.redeem.title);
+    expect(screen.textContent).toContain(SIGN_IN.redeem.note);
+    await signInHere();
+    expect(screen.textContent).toContain(SIGNED_IN.redeem);
+    expect(giftField()!.value).toBe(CODE);
+    expect(fake.calls()).toEqual([]);
+    fake.answerCall({ status: 200, body: { ok: true, status: "redeemed", message: "x" } });
+    fake.answerNext(OWNS);
+    await redeem(giftField()!.value);
+    expect(screen.textContent).toContain("Gift code redeemed.");
+    expect(screen.textContent).toContain(OWNED);
+    expect(giftField()!.value).toBe("");
+  });
+
+  it("keeps the typed code for a player who goes back to the offer, and forgets it at home", async () => {
+    await homeOffer();
+    await redeem(CODE);
+    await press("Back");
+    expect(giftField()!.value).toBe(CODE);
+    expect(screen.querySelector("details")!.open).toBe(true);
+    await press("Back");
+    await act(async () =>
+      [...screen.querySelectorAll("button")].find((b) => b.textContent!.startsWith("Play against the AI"))!.click(),
+    );
+    expect(giftField()!.value).toBe("");
+  });
+
+  it("asks a player whose sign-in the server refuses to sign out first, and keeps the code meanwhile", async () => {
+    const { fake } = await homeOffer({ signedIn: true });
+    fake.answerCall({ status: 401, body: { ok: false, error: { code: "notSignedIn", message: "x" } } });
+    await redeem(CODE);
+    expect(alerts()).toContain(SIGN_IN_AGAIN);
+    expect(fake.calls()).toHaveLength(1);
+    await press("Sign out");
+    expect(alerts()).not.toContain(SIGN_IN_AGAIN);
+    await signInHere();
+    expect(giftField()!.value).toBe(CODE);
+    expect(fake.calls()).toHaveLength(1);
+  });
 });
 
 describe("the Full Game offer at the tutorial's end, on the web (#685)", () => {

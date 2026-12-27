@@ -21,6 +21,8 @@ export type MoveBeatValue = {
   line: LogLine;
   events: readonly GameEvent[];
   region: RegionId | null;
+  /** The beat is of the viewer's own move. */
+  own: boolean;
   /** The influence the move has changed so far, to add to the held frame's numbers (#887). */
   overlay: Overlay;
   /** What the map draws on the beat's country, when it is an influence event. */

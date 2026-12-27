@@ -72,7 +72,7 @@ test("the header sits under the strip and banner, low enough, and says the regio
   await expect(shownName(page)).toHaveText("Europe");
   // Turn 1's first decision, after the seed's opening (#1073): SAE's opening influence puts it ahead in Europe, and LIO
   // placed none of its own there.
-  await expect(shownLine(page)).toHaveText("LIO not present, 0 · SAE ahead, 6");
+  await expect(shownLine(page)).toHaveText("LIO controls no country, 0 · SAE ahead, 6");
   const box = await boxOf(header(page));
   expect(box.height).toBeLessThanOrEqual(phone(page) ? 42 : 50);
   for (const above of [page.getByTestId("status-bar"), page.getByTestId("prompt")]) {

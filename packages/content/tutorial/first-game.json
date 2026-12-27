@@ -85,6 +85,10 @@
             "side": "lio"
           },
           "say": "Tap a glowing country to add influence. The middle number is what you need to control it.",
+          "inList": {
+            "say": "Tap a Place button to add 1 influence in its country. The number beside a name is how far ahead one side is there.",
+            "why": "Each influence costs 1 point and goes in your own opening countries. You control a country when your influence there is at least its stability, and at least SAE's influence plus its stability. Press a region's name to see each country's stability and both sides' influence."
+          },
           "why": "Each influence costs 1 point and goes in your own opening countries. On a country, the left number is your influence, the middle is its stability and the right is SAE's influence. You control it when yours is at least its stability, and at least SAE's influence plus its stability.",
           "until": { "event": "influencePlaced", "side": "sae" }
         }
@@ -127,6 +131,9 @@
             "turn": 1
           },
           "say": "You have {eventPoints:e1-lio-001} point. Press Place influence, then tap a glowing country. For the rest of this turn, your plays are worth 1 more.",
+          "inList": {
+            "say": "You have {eventPoints:e1-lio-001} point. Press Place influence, then a Place button. For the rest of this turn, your plays are worth 1 more."
+          },
           "why": [
             "SAE picked Handover of Hong Kong. The card with more action points goes first: Hong Kong has 4 and Maastricht 2, so SAE's event happens first. On a tie, the side behind on the score track goes first; with the track level, LIO goes first on odd turns and SAE on even turns.",
             "You can place where you already have influence ({influenceIn:lio}), next to it, or next to the United States ({homeNeighbours:lio})."
@@ -140,6 +147,9 @@
                 }
               ],
               "say": "You have {eventPoints:e1-lio-001} point. Press Place influence, then tap a glowing country. For the rest of this turn, your plays are worth 1 more.",
+              "inList": {
+                "say": "You have {eventPoints:e1-lio-001} point. Press Place influence, then a Place button. For the rest of this turn, your plays are worth 1 more."
+              },
               "why": [
                 "SAE picked Handover of Hong Kong. The card with more action points goes first: Hong Kong has 4 and Maastricht 2, so SAE's event happens first. On a tie, the side behind on the score track goes first; with the track level, LIO goes first on odd turns and SAE on even turns.",
                 "You can place next to the United States ({homeNeighbours:lio})."
@@ -199,6 +209,9 @@
             "side": "lio"
           },
           "say": "{inReachNeeds:mexico} more influence makes {inReachCountry:mexico} yours. The yellow mark means a battleground: worth extra when regions score.",
+          "inList": {
+            "say": "{inReachNeeds:mexico} more influence makes {inReachCountry:mexico} yours. It is a battleground: worth extra when regions score."
+          },
           "why": "You control a country when your influence there is at least its stability, and at least SAE's influence plus its stability. Placing in a country SAE controls costs 2 points for each influence. Where you can place is fixed when the play starts.",
           "variants": [
             {
@@ -208,7 +221,10 @@
                   "country": "mexico"
                 }
               ],
-              "say": "The yellow mark means a battleground: worth extra when regions score."
+              "say": "The yellow mark means a battleground: worth extra when regions score.",
+              "inList": {
+                "say": "Some countries are battlegrounds: worth extra when regions score."
+              }
             }
           ],
           "until": {

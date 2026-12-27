@@ -56,6 +56,7 @@ export function mountVsAiPage(around: (view: ReactElement) => ReactNode = (view)
       return Promise.resolve();
     },
     replay: () => null,
+    resultShown: () => undefined,
     removeSave: () => undefined,
     stop: () => undefined,
   };

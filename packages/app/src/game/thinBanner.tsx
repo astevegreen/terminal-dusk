@@ -16,6 +16,7 @@ import type { Timers } from "../online/timers.ts";
 import { Chevron } from "./icons.tsx";
 import { BeatLine } from "./movePlayer/beatLine.tsx";
 import { usePanels } from "./panels.tsx";
+import { WithIntervene } from "./playedCard.tsx";
 import type { Walking } from "./regions.tsx";
 import "./thinBanner.css";
 
@@ -79,6 +80,8 @@ type ThinBannerProps = {
   log: readonly LogLine[];
   /** The waiting decision's question, or null when this screen has none to answer. */
   question: ReactNode;
+  /** What the player still owes before the turn's end (credibilityWarning.ts); null or left out, nothing. */
+  owed?: string | null;
   refusal?: string | null | undefined;
   /** The page's own warning, such as the AI's refused answer. */
   alert?: ReactNode;
@@ -103,6 +106,7 @@ function after(result: string | null, waiting: string | null): ReactNode {
 export function ThinBanner({
   log,
   question,
+  owed = null,
   refusal,
   alert,
   result,
@@ -115,6 +119,18 @@ export function ThinBanner({
     <section aria-label="Prompt" data-testid="prompt" className="game-prompt">
       {alert}
       {question}
+      {/* Gone once "Intervene" is tapped: it has done its work, and the map has its full height for the country's tap. */}
+      {owed !== null && (
+        <WithIntervene>
+          {(intervene) =>
+            intervene.on ? null : (
+              <p className="game-owed" data-testid="credibility-warning">
+                {owed}
+              </p>
+            )
+          }
+        </WithIntervene>
+      )}
       {typeof refusal === "string" && <output role="alert">{refusalLine(refusal)}</output>}
       {/* While a move plays, the event playing now and Skip take the newest line's place (#885). */}
       <BeatLine>

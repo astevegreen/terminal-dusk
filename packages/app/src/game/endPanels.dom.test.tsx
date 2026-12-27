@@ -275,3 +275,48 @@ describe("the game over panel", () => {
     expect(gameOver()).toBeNull();
   });
 });
+
+describe("the result shown and the replay's note (playtest, 27 Dec 2026)", () => {
+  const NOTE = "The replay is gone.";
+  const finished = (): Frame => frameWith(1, { status: over("lio") });
+
+  it("says the result is on the screen once, when the panel comes up, and never while the game goes on", async () => {
+    const onResultShown = vi.fn();
+    await show(frameWith(1), { onResultShown });
+    expect(onResultShown).not.toHaveBeenCalled();
+    await show(finished(), { onResultShown });
+    await show(finished(), { onResultShown });
+    expect(onResultShown).toHaveBeenCalledOnce();
+  });
+
+  it("holds the word back while the last era's scoring walks", async () => {
+    const onResultShown = vi.fn();
+    const screenOf = (frame: Frame) => (
+      <GameScreen
+        frame={frame}
+        log={[]}
+        era={null}
+        label={cardName}
+        question={cardQuestion}
+        affiliation={cardAffiliation}
+        points={pointsOf(fixtureRuleset)}
+        endPanels={{ onResultShown }}
+      />
+    );
+    await render(screenOf(frameWith(1)));
+    await render(screenOf(frameWith(2, { status: over("lio") }, [scored("europe", 3, 1)])));
+    expect(page.querySelector('[data-testid^="scoring-"]')).not.toBeNull();
+    expect(onResultShown).not.toHaveBeenCalled();
+    for (let i = 0; i < 2; i++)
+      await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(gameOver()).not.toBeNull();
+    expect(onResultShown).toHaveBeenCalledOnce();
+  });
+
+  it("shows the note with See the replay, and not where there is no replay or no note", async () => {
+    await show(finished(), { onReplay: () => {}, replayNote: NOTE });
+    expect(gameOver()!.textContent).toContain(NOTE);
+    await show(finished(), { replayNote: NOTE });
+    expect(gameOver()!.textContent).not.toContain(NOTE);
+  });
+});

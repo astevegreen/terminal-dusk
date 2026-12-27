@@ -6,7 +6,6 @@ import { THEMES } from "../src/game/themes/eraTheme.ts";
 import { OVER_THE_MAP, themeSettings, valueOf } from "./contrastList.ts";
 import { parseColour } from "./cssReader.ts";
 import {
-  DECORATION,
   extremesOf,
   LAYERS,
   MAP_PAIRS,
@@ -23,10 +22,9 @@ const BLACK = { r: 0, g: 0, b: 0, a: 1 };
 const WORST_CASE: Extremes = { brightest: WHITE, darkest: BLACK };
 
 describe("the settings drawn over the map", () => {
-  it("are each named once in a list: a layer, a text or mark on a backing, a two-tone mark or a decoration", () => {
+  it("are each named once in a list: a layer, a text or mark on a backing, or a two-tone mark", () => {
     expect(OVER_THE_MAP.filter((name) => !NAMED.includes(name))).toEqual([]);
     expect(LAYERS.filter((name) => !OVER_THE_MAP.includes(name))).toEqual([]);
-    expect(DECORATION.filter((name) => !OVER_THE_MAP.includes(name))).toEqual([]);
   });
 
   for (const theme of THEMES) {

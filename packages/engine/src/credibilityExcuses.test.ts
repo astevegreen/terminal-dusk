@@ -71,6 +71,53 @@ describe("1. a side with no legal intervention target all turn owes nothing", ()
   });
 });
 
+describe("a target open only where the tutorial's coach left no intervention to choose (27 Dec 2026 playtest)", () => {
+  /** LIO's then SAE's event play, LIO's answer marked `coached` or not. */
+  const lioCoached = (state: GameState, rules: Ruleset, coached: boolean) => {
+    const d = pendingFor(state, "lio")!;
+    const value = { kind: "playCardAs", card: "l2", as: "event" } as const;
+    const answer: Answer = { decisionId: d.id, side: "lio", value, ...(coached ? { coached: true as const } : {}) };
+    return eventPlay(applied(state, answer, rules).state, "sae", rules);
+  };
+  /** At LIO's play with SAE's influence open to it, and no target noted at the opening picks before it. */
+  const fresh = (rules: Ruleset): GameState => {
+    const start = atFirstPlay(rules);
+    return {
+      ...start,
+      public: { ...start.public, credibilityTurn: { ...start.public.credibilityTurn!, answered: [], target: [] } },
+    };
+  };
+
+  it("is no chance passed up: LIO is excused with reason noTarget and the track moves only for SAE's gap", () => {
+    const rules = rulesWith();
+    const { state, events } = lioCoached(fresh(rules), rules, true);
+    expect(gapsIn(events)).toEqual([{ side: "sae", spent: 0, required: 3 }]);
+    expect(events).toContainEqual(
+      expect.objectContaining({ kind: "credibilityExcused", side: "lio", reason: "noTarget" }),
+    );
+    expect(state.public.score).toBe(-2);
+  });
+
+  it("the same answer without the mark is charged as usual", () => {
+    const rules = rulesWith();
+    expect(gapsIn(lioCoached(fresh(rules), rules, false).events).map((g) => g.side)).toEqual(["lio", "sae"]);
+  });
+
+  it("one answer without the mark is enough: a coached answer after it takes nothing back", () => {
+    // The opening picks, made with countries open and no mark, already noted LIO's target.
+    const rules = rulesWith();
+    const start = atFirstPlay(rules);
+    expect(start.public.credibilityTurn?.target).toContain("lio");
+    expect(gapsIn(lioCoached(start, rules, true).events).map((g) => g.side)).toEqual(["lio", "sae"]);
+  });
+
+  it("excuses only that turn: the next turn's record starts empty", () => {
+    const rules = rulesWith();
+    const { state } = lioCoached(fresh(rules), rules, true);
+    expect(state.public.credibilityTurn).toEqual({ highest: 1, answered: [], target: [], excused: [] });
+  });
+});
+
 describe("2. the requirement is read at the highest Escalation the turn reached", () => {
   it("a turn that reached 5 and was brought back to 3 by a card owes nothing", () => {
     // LIO's event raises Escalation 2 to 5; SAE's lowers it to 3, where 1 would be owed.

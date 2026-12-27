@@ -38,6 +38,16 @@ describe("submit: a legal answer", () => {
     expect(refused).toMatchObject({ ok: false, error: { code: "notPlayer" } });
   });
 
+  it("ignores the host's own marks inside the body: no player can excuse itself from Credibility", async () => {
+    const { store, deps, start } = setup();
+    const body = { ...bodyFor(0, start.secret, "lio"), coached: true, standIn: true };
+    const result = await submit(deps, { matchId: MATCH, player: "alice", body, now: NOW });
+    expect(result.ok).toBe(true);
+    const [logged] = store.stored(MATCH)!.secret.log;
+    expect(logged).not.toHaveProperty("coached");
+    expect(logged).not.toHaveProperty("standIn");
+  });
+
   it("never changes its inputs (the request and body are frozen)", async () => {
     const { deps, start } = setup();
     const request = deepFreeze({ matchId: MATCH, player: "alice", body: bodyFor(0, start.secret, "lio"), now: NOW });

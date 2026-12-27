@@ -34,9 +34,6 @@ export const LAYERS = [
   "--map-place-edge",
 ] as const;
 
-/** A soft glow round a mark that already holds on its own (the touched country's outline is checked, with its halo). */
-export const DECORATION = ["--map-touched-glow"] as const;
-
 /** The opacity each layer is drawn at over what is under it (a setting), where it has one. */
 export const LAYER_OPACITY: Readonly<Record<string, string>> = {
   "--map-border": "--map-border-opacity",
@@ -104,6 +101,7 @@ const HALO = ["--map-halo"];
 
 export const TONES: Tone[] = [
   ...tone("the focus ring", "--map-focus", HALO),
+  ...tone("the dashes on the keyboard's country", "--map-country-focus", HALO),
   ...tone("the pick's ring", "--map-pick", HALO),
   ...tone("a touched country's outline", "--map-touched", HALO),
   ...tone("the pulse on a touched country", "--map-pulse-glow", HALO),
@@ -115,10 +113,9 @@ export const TONES: Tone[] = [
   ...tone("a dimmed country's edge", "--map-dim-edge", ["--map-dim-fill"]),
 ];
 
-/** Every setting the lists above name, the layers' and the decoration's too. */
+/** Every setting the lists above name, the layers' too. */
 export const NAMED: string[] = [
   ...LAYERS,
-  ...DECORATION,
   ...MAP_PAIRS.flatMap((p) => [p.fg, ...p.on]),
   ...TONES.flatMap((t) => [t.main, ...t.beside]),
 ]

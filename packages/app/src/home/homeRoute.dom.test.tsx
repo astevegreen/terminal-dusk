@@ -19,6 +19,8 @@ import type { OwnedEntitlements } from "../tutorial/edition.ts";
 import { TIER_KEY } from "../vsAi/difficulty.tsx";
 import { FULL_GAME_TAG } from "./HomeScreen.tsx";
 import type { VsAiOptions } from "../vsAi/session.ts";
+import { saveAiGame } from "../vsAi/savedGame.ts";
+import { CONTINUE_SAVED } from "../vsAi/sidePicker.tsx";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { VsAiScreen, TutorialScreen, OnlineScreen, TestModeScreen } from "../lazyScreens.tsx";
 import { preloadOnly } from "../test/preloadOnly.ts";
@@ -112,6 +114,27 @@ describe("each entry opens what its old button opened (#769)", () => {
     await press("Back");
     await press("Test mode");
     expect(screen.querySelector("h1")!.textContent).toBe("Test mode");
+  });
+});
+
+describe("the free game with a saved game on the device (playtest, 27 Dec 2026)", () => {
+  it("offers the saved game on the side picker and opens it from there", async () => {
+    const store = memoryStore();
+    await saveAiGame(store, {
+      v: 1,
+      ruleset: appGames.freeMapGame.ruleset.id,
+      game: "freeMapGame",
+      human: "sae",
+      tier: "easy",
+      gameSeed: "kept-seed",
+      aiSeed: 5,
+      moves: [],
+    });
+    await mount({ store });
+    await press(FREE_GAME);
+    await press(CONTINUE_SAVED);
+    expect(made.map((o) => [o.human, o.tier, o.gameSeed])).toEqual([["sae", "easy", "kept-seed"]]);
+    expect(button("Play as LIO")).toBeUndefined();
   });
 });
 

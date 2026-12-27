@@ -180,8 +180,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - A country out of reach for placing just dims: its box gives no reason, as it does for one that costs too much or is
   closed (`packages/app/src/game/choiceReasons.ts`). [24 Dec 2026, playtest round 6]
 - More small wording and layout faults: Credibility can read "5 of 2" (`credibility` words, `packages/app/src/displayText.ts:153`);
-  "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); the Full Game
-  offer says "plays on to 2025" when "1991 to 2027" was tapped (`FullGameOffer.tsx`); the gift code box is an unstyled
+  "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); the gift code box is an unstyled
   white field (`packages/app/src/purchases/PurchaseControls.tsx`); at Fast, the rival's opening bid shows for one beat.
   [24 Dec 2026, playtest round 6]
 - The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
@@ -210,9 +209,20 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   [24 Dec 2026, #1292; 25 Dec 2026, #1301]
 - `packages/app/src/eventPresentation.ts` is at 350 lines, the limit; split it before the next event kind.
   [24 Dec 2026, #1292]
-- With seed 8 the later-eras browser test (`packages/app/e2e/laterEras.e2e.ts`) reported "Close is 66x44" as too small
-  a tap target on the desktop (country details), and nobody has looked into it. Card changes have since moved that game.
-  [24 Dec 2026, #1288]
+- Playtest number 4, waits for the owner: the Full Game offer and the game over screen should name both games the Full
+  Game holds. Now the button says "1991 to 2027" and the text "plays on to 2025" (`OFFER_TEXT`,
+  `packages/app/src/tutorial/FullGameOffer.tsx`). Not to be built until the owner has decided what is free and what the
+  purchase unlocks. [27 Dec 2026, playtest number 4]
+- On the tutorial's turn 1 the Credibility warning (`packages/app/src/game/credibilityWarning.ts`) can say a step will be
+  lost though the coach left no intervention open, which costs nothing (`leftNoIntervention`,
+  `packages/app/src/tutorial/tutorialMatch.ts`). That function also looks at every card, not the one played, when a card
+  is played for its event. [27 Dec 2026, Gemini audit of #1338]
+- When the server refuses a sign-in made on the sign-in-to-buy page itself, the page stays on "signed in" with no word
+  why and no Sign out, and Back then goes home instead of to the offer (`packages/app/src/purchases/SignInToBuy.tsx`,
+  `refused` is read once; `openSignIn` in `packages/app/src/App.tsx`). [27 Dec 2026, Gemini audit of #1338]
+- A finished AI game's last save and its removal (`saveAiGame`, `clearAiGame`, `packages/app/src/vsAi/sessionOptions.ts`)
+  don't wait for each other: on a slow store the removal could land first and leave the seen game under Continue.
+  [27 Dec 2026, Gemini audit of #1338]
 
 ## Tests and tooling
 

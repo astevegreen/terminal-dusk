@@ -104,7 +104,7 @@ describe("regionFacts", () => {
 
   it("says each level in words", () => {
     expect(LEVEL_WORDS).toEqual({
-      none: "not present",
+      none: "controls no country",
       present: "present",
       ahead: "ahead",
       all: "holds every battleground",

@@ -103,7 +103,8 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
        States for LIO, and Russia and China for SAE (`map-and-points.md`). The countries next to a home box (`homeBox`
        in `six-region-map.json`) don't pulse: there are 17 for SAE, and they would clash with the pulse of a move;
      - the thin banner in the middle says what is happening: "Your move: play a card", "SAE is playing…", "Waiting for
-       SAE to decide…".
+       SAE to decide…". Before a player's last card of a turn that is still short of Credibility's points, words beside the
+       question, or under it where both don't fit on one line, warn of it until Intervene is pressed (27 Dec 2026 playtest; `map-and-points.md`, "The warning").
 6. **The log button moves to the bottom bar**, so the top bar can be centred and symmetrical. LIO is on one side, SAE
    on the other, and the shared score track and Escalation are in the middle.
 7. **Where a player opens their profile.**
@@ -190,7 +191,7 @@ in brackets.
 | Piece           | Where                                                                                                                                                 | Phone (large)                      | What it holds                                                                                                                                                                                         |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Map             | the whole screen, behind everything                                                                                                                   | 844x390 (1280x800)                 | the Blue Marble picture, borders, region labels, country plaques or badges                                                                                                                            |
-| Status strip    | top edge, see-through, centred (note 6)                                                                                                               | 44 px tall (52)                    | menu, each side's emblem at its end, turn, era, score track, Escalation; under its middle, the thin banner with the prompt or the newest move (note 5)                                                |
+| Status strip    | top edge, see-through, centred (note 6)                                                                                                               | 44 px tall (58)                    | menu, each side's emblem at its end, turn, era, score track, Escalation; under its middle, the thin banner with the prompt or the newest move (note 5)                                                |
 | Region labels   | on the map, at "Whole map" only                                                                                                                       | small                              | the region's name, each side's level as one to three pips and its points now; "closed" when Escalation shuts it                                                                                       |
 | Region header   | under the strip, zoomed in, not scoring                                                                                                               | 42 px tall (50)                    | arrows to the previous and next region, the region's name, both sides' standing, closed or not                                                                                                        |
 | Map tools       | floating, top-left corner of the map                                                                                                                  | 44 px buttons                      | Whole map, List                                                                                                                                                                                       |
@@ -204,7 +205,7 @@ in brackets.
 | Scoring card    | right side, while an era scores                                                                                                                       | 300 px wide (380)                  | each region in scoring order: both levels, points and the net; Next region, Skip to the end                                                                                                           |
 | Panels          | middle of the screen                                                                                                                                  | 520 px wide                        | lead cards revealed, an era's scoring total, game over                                                                                                                                                |
 | Log drawer      | slides in from the right                                                                                                                              | half the width (pinned: a quarter) | the full log, top to bottom: oldest first, newest last                                                                                                                                                |
-| Details drawer  | slides in from the left                                                                                                                               | half the width                     | this game, records, the three Contingency decks, both abilities, how to read the map                                                                                                                  |
+| Details drawer  | slides in from the left                                                                                                                               | half the width                     | this game, records, the three Contingency decks, both abilities, how to read the map; each box under a heading                                                                                        |
 | Replay controls | in place of the hand                                                                                                                                  | the strip                          | first, back, play or pause, forward, last; "Move 3 of 6"                                                                                                                                              |
 | Tutorial coach  | near the piece it explains, clear of glowing countries, chips and open cards (#1081); on a phone an open card leaves it a column at the right (#1106) | 300 px wide                        | a ring around the piece, the step's title and its place ("3 of 9"), its text, then Why? (the fuller words), End coaching and OK; between steps only its "Coach" tab, which opens the last words again |
 | Home menu       | a slim panel on the live map                                                                                                                          |                                    | the games against the AI, Tutorial, Continue game, Play online, Replays, Codex, Settings; the AI difficulty and Mute; Test mode (dev only) in the map corner                                          |
@@ -335,7 +336,12 @@ Claude's choices, not the owner's words (Decision (architect) on #885):
   move of the rival's own (its lead card, or its next card). Where nothing tells which card did something, the recap names none ("For SAE: Poland +1."). On a phone it
   stands in the empty strip at the map's left, under the map tools, and scrolls inside itself when long: it covers no
   country or details box and takes no height from the map. In the list view, beside the chips' row under a yes/no's card, or with the folded card, the answers and
-  the lasting chips all showing, it stands in the chips' row instead, one line high and scrolling while any chip shows. On a large screen it stands in the map's top right corner beside the map tools.
+  the lasting chips all showing, it stands in the chips' row instead, one line high and scrolling while any chip shows. On a large screen it stands beside the map
+  tools: over the whole map it keeps to their row, low and wide, so no region's name or home box is under it, and
+  zoomed in it stands in the top right corner below the region header, where the zoom keeps clear of it. With the List
+  open it shares a row above the List with the lasting chips, as on a phone (27 Dec 2026 playtest).
+- After each point the List stays where it is: its buttons stay in place, switched off, until the point has landed, and
+  the keyboard stays on the country just used while it can still be chosen (27 Dec 2026 playtest).
 - Several of the rival's moves before you answer are told in one recap, their lines in the order they happened: its
   lead card that resolves just before yours, or reactions at a turn's end, then what it does next. "Show again" plays
   them all, and lines you have tapped away do not come back with a later move (Decision (architect), #1106).
@@ -416,7 +422,9 @@ watch link, as today.
 
 - **Continue game** lists your online games waiting on your move, newest first, and your last unfinished game against
   the AI. Choosing one opens that game where it stands. Unfinished AI games are saved on the device so there is one to
-  continue. A game saved before a rules change cannot be continued: the screen says so, and it stays on the device until
+  continue. One is kept: the side picker offers to continue it, and asks before a new game replaces it once you have
+  moved in it. A finished game stays saved until its Game over panel has shown, so a page loaded again during the last
+  scoring still comes to the result. That panel says the replay is gone once you leave it. A game saved before a rules change cannot be continued: the screen says so, and it stays on the device until
   you remove it or a new game takes its place (#1106).
 - **Replays** lists your finished online games, newest first. Replays past their 5 days (Decision in
   `docs/architecture.md`) are left out. Choosing one opens the replay viewer, as a watch link does today.
@@ -424,6 +432,9 @@ watch link, as today.
   players read the later eras too, under a "Full Game" note (owner, 24 Dec 2026). It plays no card and starts no game.
 - **Settings** holds Move speed, sound volume and the default AI difficulty, and, when you are signed in, the account
   items: sign out and delete account. The home panel keeps its mute toggle.
+- **Sign-in** says why it is asked for and what the address is used for: the code, and the mail about a waiting turn.
+  Opened by a purchase control, it is about that instead: after buying's sign-in the payment page opens by itself
+  (unless the game is already owned), and a gift code typed before signing in is still there to redeem.
 - **Map labels:** a region label too long to clear its countries gets a shorter name on the map; countries do not move
   for a label. The plaques that touch a region's edge by a pixel or two stay as they are. The owner chose the short
   name **Eurasia** for Eastern Europe and Central Asia (10 Dec 2026, over "E. Europe & C. Asia"); it is the map label

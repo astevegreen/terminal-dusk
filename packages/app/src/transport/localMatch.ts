@@ -25,9 +25,14 @@ export type ArchiveWith = (
 /**
  * One move the host accepted, in the order it accepted them: an answer or a resignation. A game against the AI is saved
  * on the device as this list (Continue game), and `restore` replays it through the host; the app never reads GameState.
+ * `coached`: the tutorial's coach left the side no intervention to choose at this answer (hostSubmit.ts).
  */
 export type LocalMove =
-  { side: Side; decisionId: string; expectedSeq: number; value: AnswerValue } | { side: Side; resign: true };
+  | { side: Side; decisionId: string; expectedSeq: number; value: AnswerValue; coached?: true }
+  | { side: Side; resign: true };
+
+/** Whether the tutorial's coach left `side` no intervention to choose at this answer; asked as it is sent. */
+export type CoachedAt = (side: Side, answer: { expectedSeq: number; value: AnswerValue }) => boolean;
 
 /** Why `restore` refused: a code from the host, or `alreadyStarted` once a move has been made. */
 export type RestoreResult = { ok: true } | { ok: false; error: { code: HostError["code"] | "alreadyStarted" } };
@@ -63,6 +68,7 @@ export function createLocalMatch(
   clock: () => number,
   archiveWith: ArchiveWith = hostArchive,
   onSubscriberError?: OnSubscriberError,
+  coachedAt: CoachedAt = () => false,
 ): { ok: true; value: LocalMatch } | { ok: false; error: HostError } {
   const created = hostCreate(ruleset, config, seed, clock());
   if (!created.ok) return created;
@@ -116,7 +122,8 @@ export function createLocalMatch(
       "resign" in move
         ? { player, resign: true }
         : { player, expectedSeq: move.expectedSeq, decisionId: move.decisionId, value: move.value };
-    const outcome = hostSubmit(ruleset, current.record, current.secret, submission, clock());
+    const coached = "coached" in move && move.coached === true;
+    const outcome = hostSubmit(ruleset, current.record, current.secret, submission, clock(), coached);
     if (!outcome.ok) return { ok: false, error: outcome.error };
     current = outcome.value;
     accepted.push(move);
@@ -144,7 +151,8 @@ export function createLocalMatch(
     },
     submit(s) {
       if (viewer === "spectator") return Promise.resolve(notPlayer);
-      return send({ side: viewer, decisionId: s.decisionId, expectedSeq: s.expectedSeq, value: s.value });
+      const move = { side: viewer, decisionId: s.decisionId, expectedSeq: s.expectedSeq, value: s.value };
+      return send(coachedAt(viewer, s) ? { ...move, coached: true } : move);
     },
     resign() {
       if (viewer === "spectator") return Promise.resolve(notPlayer);

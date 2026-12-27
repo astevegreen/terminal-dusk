@@ -24,7 +24,8 @@ export type { Label } from "../displayText.ts";
 
 /**
  * A named region: an accessible name and a test id. `role` overrides the section's region role (the log);
- * `scrolls` makes it reachable by keyboard, for a region that is itself the scrolling element.
+ * `scrolls` makes it reachable by keyboard, for a region that is itself the scrolling element; `headed` also shows the
+ * title as a heading, for a box of the Details panel.
  */
 export function Region({
   id,
@@ -32,10 +33,20 @@ export function Region({
   className,
   role,
   scrolls,
+  headed,
   children,
-}: Readonly<{ id: string; title: string; className?: string; role?: "log"; scrolls?: boolean; children: ReactNode }>) {
+}: Readonly<{
+  id: string;
+  title: string;
+  className?: string;
+  role?: "log";
+  scrolls?: boolean;
+  headed?: boolean;
+  children: ReactNode;
+}>) {
   return (
     <section aria-label={title} data-testid={id} className={className} role={role} tabIndex={scrolls ? 0 : undefined}>
+      {headed && <h2 className="game-details-heading">{title}</h2>}
       {children}
     </section>
   );
@@ -152,7 +163,7 @@ export function ThisGame({
   if (end !== undefined && pub.escalation !== undefined)
     parts.push(`Escalation: ${ESCALATION_NAME[pub.escalation] ?? ""}`, closedText(pub));
   return (
-    <Region id="this-game" title="This game">
+    <Region id="this-game" title="This game" headed>
       <p className="game-this-game">{parts.join(" · ")}</p>
       {line !== null && (
         <Region id="era" title="Era">
@@ -171,7 +182,7 @@ export function ThisGame({
 /** The lasting markers' labels (`public.markers`), in the order they were set (#780). */
 export function Records({ pub }: Readonly<{ pub: PublicState }>) {
   return (
-    <Region id="records" title="Records">
+    <Region id="records" title="Records" headed>
       <p>{pub.markers.length === 0 ? "None yet" : pub.markers.join(", ")}</p>
     </Region>
   );
@@ -180,7 +191,7 @@ export function Records({ pub }: Readonly<{ pub: PublicState }>) {
 /** A short key to what the map draws, for a player who has not met it (#780). Its words are placeholders. */
 export function MapKey() {
   return (
-    <Region id="map-key" title="How to read the map">
+    <Region id="map-key" title="How to read the map" headed>
       <ul>
         <li>
           Plaque: a country, with its name, stability, both sides&apos; influence and a mark if it is a battleground.
@@ -201,11 +212,14 @@ export function MapArea({
   frame,
   choices,
   onAnswer,
+  sending,
   homePulse,
 }: Readonly<{
   frame: Frame;
   choices?: readonly Choice[];
   onAnswer?: ((value: AnswerValue) => void) | undefined;
+  /** The player's answer is on its way (ZoomableMap). */
+  sending?: boolean;
   /** False: the side to move's home box does not pulse (a replay, #771). */
   homePulse?: boolean;
 }>) {
@@ -216,6 +230,7 @@ export function MapArea({
         events={frame.events}
         {...(choices === undefined ? {} : { choices })}
         onAnswer={onAnswer}
+        sending={sending === true}
         {...(homePulse === undefined ? {} : { homePulse })}
       />
     </Region>
@@ -254,7 +269,7 @@ const deckName = (id: DeckId): string => (id === "world" ? "World" : upper(id));
 
 export function Contingency({ pub }: Readonly<{ pub: PublicState }>) {
   return (
-    <Region id="contingency" title="Contingency decks">
+    <Region id="contingency" title="Contingency decks" headed>
       {DECKS.map((id) => {
         const deck = pub.contingency[id];
         return (

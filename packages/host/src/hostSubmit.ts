@@ -13,6 +13,9 @@ import type { HostError, HostOutcome, MatchRecord, MatchSecret, Submission } fro
  * host covers this turn; a resignation is always taken). Only then does the
  * engine see the answer (so a game-ending move sent twice gives staleSeq, not gameOver).
  * A player can never send a timeout: only hostTimeout makes one.
+ * `coached` is the caller's word, never the submission's, that the tutorial's coach left this side no intervention to
+ * choose at this answer; the logged answer carries it, so a replay counts Credibility the same way. Only the app's
+ * tutorial match passes it: the server never does.
  * A refusal returns an error and changes nothing. It never throws, and never changes its inputs.
  */
 export function hostSubmit(
@@ -21,6 +24,7 @@ export function hostSubmit(
   secret: MatchSecret,
   submission: Submission,
   now: number,
+  coached = false,
 ): HostOutcome {
   const side = SIDES.find((s) => record.players[s] === submission?.player);
   if (side === undefined) return refuse("notPlayer", "That player is not in this match.");
@@ -46,7 +50,12 @@ export function hostSubmit(
   }
   const answer: Answer = resigning
     ? { system: "resign", side }
-    : { decisionId: loose.decisionId as string, side, value: copyJson(loose.value as AnswerValue) };
+    : {
+        decisionId: loose.decisionId as string,
+        side,
+        value: copyJson(loose.value as AnswerValue),
+        ...(coached ? { coached: true } : {}),
+      };
   return acceptAnswer(ruleset, record, secret, answer, now, overdue ? side : null);
 }
 

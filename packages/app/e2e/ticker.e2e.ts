@@ -1,6 +1,6 @@
 // The newest log line (the ticker), the log drawer and the pulse (L9, #489; #770), run at both configured sizes
 // (844x390 and 1280x800). After the AI moves in the six-region game, the thin banner under the status strip shows its
-// newest log line and the countries its move touched pulse, or, with reduced motion, keep a steady outline; a new
+// newest log line and the countries its move touched pulse, or, with reduced motion, keep a steady yellow ring; a new
 // prompt takes the line's place. The line opens the full log in a drawer on the right, which closes on a tap outside,
 // on Close and on Escape, by touch and by keyboard: checked on the strip test page, whose line stays while its clock
 // is stopped. Screenshots of the line with a pulse and of the open drawer are saved in the test's output folder.
@@ -34,7 +34,7 @@ type Seen = {
   ticker: string;
   newest: string;
   log: string;
-  touched: { id: string; animation: string; outline: string; width: string; designed: string }[];
+  touched: { id: string; animation: string; ring: string; yellow: string }[];
 };
 
 /**
@@ -45,18 +45,6 @@ async function watchTheAi(page: Page): Promise<void> {
   await page.evaluate(() => {
     const seen: Seen[] = [];
     (window as unknown as { l9Seen: Seen[] }).l9Seen = seen;
-    // What the designed outline, 5 px wide, reads as on an element zoomed by `zoom`. The map draws a country larger
-    // with CSS zoom where it has room (--dm-grow, markers.css), and the browser draws an outline in whole screen pixels,
-    // then reports it divided by the zoom: at 1.25 the 5 px outline is 6 px on screen and reads "4.8px". The element
-    // goes outside <body>, so adding it is not a change the observer sees.
-    const designedAt = (zoom: string): string => {
-      const sample = document.createElement("div");
-      sample.style.cssText = `outline: 5px solid; zoom: ${zoom}`;
-      document.documentElement.append(sample);
-      const width = getComputedStyle(sample).outlineWidth;
-      sample.remove();
-      return width;
-    };
     const look = (): void => {
       const ticker = document.querySelector(".game-ticker-line")?.textContent ?? "";
       const touched = [...document.querySelectorAll<HTMLElement>('.dm-marker[data-touched="true"]')].map((el) => {
@@ -68,9 +56,8 @@ async function watchTheAi(page: Page): Promise<void> {
         return {
           id: el.dataset["country"]!,
           animation: s.animationName,
-          outline: s.outlineStyle,
-          width: s.outlineWidth,
-          designed: designedAt(s.zoom),
+          ring: s.boxShadow,
+          yellow: s.getPropertyValue("--map-touched").trim(),
         };
       });
       if (!ticker.startsWith("SAE ") || touched.length === 0) return;
@@ -128,11 +115,16 @@ test("after the AI moves, the ticker shows its log line and the countries it tou
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("the countries the AI touched get a steady outline instead of a pulse", async ({ page }) => {
+  test("the countries the AI touched get a steady ring instead of a pulse", async ({ page }) => {
     await startSixRegionGame(page);
     const seen = await untilTheAiMoved(page);
-    for (const { designed, ...marker } of seen.touched) {
-      expect(marker, marker.id).toEqual({ id: marker.id, animation: "none", outline: "solid", width: designed });
+    // The ring is the first shadow the country has (markers.css): the theme's touched yellow, unblurred, 2 px or more.
+    for (const marker of seen.touched) {
+      expect(marker.animation, marker.id).toBe("none");
+      const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(marker.yellow.slice(at, at + 2), 16));
+      const ring = /^(rgb\([^)]*\)) 0px 0px 0px ([\d.]+)px/.exec(marker.ring);
+      expect(ring?.[1], `${marker.id}: ${marker.ring}`).toBe(`rgb(${r}, ${g}, ${b})`);
+      expect(Number(ring?.[2]), marker.id).toBeGreaterThanOrEqual(2);
     }
   });
 });

@@ -30,7 +30,7 @@ describe("the region header's live line", () => {
     expect(live.getAttribute("aria-live")).toBe("polite");
     expect(live.textContent).toBe("");
     showInHeader(nav, "europe");
-    expect(live.textContent).toBe("Europe. LIO ahead, 6 · SAE not present, 0");
+    expect(live.textContent).toBe("Europe. LIO ahead, 6 · SAE controls no country, 0");
     showInHeader(nav, "americas");
     expect(live.textContent).toMatch(/^The Americas/);
     expect(live.textContent).not.toContain("Europe");

@@ -13,6 +13,13 @@
   --dm-badge-h: calc(var(--map-badge-h) * var(--dm-grow, 1));
   --dm-w: calc(max(var(--dm-plaque-w), var(--map-tap)) + 1px);
   --dm-h: calc(max(var(--dm-plaque-h), var(--map-tap)) + 1px);
+  /* 1 where the boxes are drawn larger, so they keep a gap of 0.22 of a box's height (markerForm.ts, GROWN_GAP); 0 where
+     they may stand side by side. A plaque's rings are drawn inside it, and outside it only as far as that gap: they
+     never cover a neighbour (playtest, 27 Dec 2026). The parts are of the setting's size, before it is grown by 1.5. */
+  --dm-roomy: clamp(0, calc((var(--dm-grow, 1) - 1) * 100), 1);
+  --dm-ring-in: calc(2 * var(--ui-px));
+  --dm-ring-out: calc(var(--dm-roomy) * 0.09 * var(--map-plaque-h));
+  --dm-ring-halo: calc(var(--dm-roomy) * 0.14 * var(--map-plaque-h));
 }
 .dm-world[data-form="badge"] {
   --dm-w: calc(max(var(--dm-badge-w), var(--map-tap)) + 1px);
@@ -160,14 +167,23 @@
 .dm-marker[data-touched="true"] {
   z-index: 2;
 }
-.dm-marker[data-touched="true"] .dm-plaque,
-.dm-marker[data-touched="true"] .dm-badge {
-  outline: calc(5 * var(--ui-px)) solid var(--map-touched);
-  outline-offset: 1px;
-  /* The outline's halo, just outside it, then the soft glow past that. */
+.dm-marker[data-touched="true"] .dm-plaque {
   box-shadow:
-    0 0 0 calc(calc(6 * var(--ui-px)) + var(--map-halo-width)) var(--map-halo),
-    0 0 0 calc(calc(9 * var(--ui-px)) + var(--map-halo-width)) var(--map-touched-glow);
+    inset 0 0 0 var(--dm-ring-in) var(--map-touched),
+    0 0 0 var(--dm-ring-out) var(--map-touched),
+    0 0 0 var(--dm-ring-halo) var(--map-halo);
+}
+/* A badge has no room inside, so its rings are thin ones round it, past a battleground's own ring. */
+.dm-marker .dm-badge {
+  --dm-badge-ring: calc(2 * var(--ui-px));
+}
+.dm-marker[data-battleground="true"] .dm-badge {
+  --dm-badge-ring: calc(1px + var(--map-badge-ring) + calc(2 * var(--ui-px)));
+}
+.dm-marker[data-touched="true"] .dm-badge {
+  box-shadow:
+    0 0 0 var(--dm-badge-ring) var(--map-touched),
+    0 0 0 calc(var(--dm-badge-ring) + 1px) var(--map-halo);
 }
 /* They pulse briefly (L9, #489): the beat (data-pulse, game/map/pulse.ts) flips with each new move, and each beat
    has its own copy of the same animation, so changing it starts the pulse again. Reduced motion: no pulse. */
@@ -179,20 +195,23 @@
 .dm-marker[data-pulse="1"] .dm-badge {
   animation: dm-pulse-1 var(--map-pulse-time) ease-out var(--map-pulse-count);
 }
+/* The swell stays inside the box where boxes stand side by side, as the rings do. */
 @keyframes dm-pulse-0 {
   50% {
     box-shadow:
-      0 0 0 calc(calc(6 * var(--ui-px)) + var(--map-halo-width)) var(--map-halo),
-      0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
-    scale: 1.15;
+      inset 0 0 0 calc(4 * var(--ui-px)) var(--map-pulse-glow),
+      0 0 0 calc(var(--dm-roomy) * var(--map-pulse-ring)) var(--map-pulse-glow),
+      0 0 0 calc(var(--dm-roomy) * (var(--map-pulse-ring) + var(--map-halo-width))) var(--map-halo);
+    scale: calc(1 + 0.15 * var(--dm-roomy));
   }
 }
 @keyframes dm-pulse-1 {
   50% {
     box-shadow:
-      0 0 0 calc(calc(6 * var(--ui-px)) + var(--map-halo-width)) var(--map-halo),
-      0 0 0 var(--map-pulse-ring) var(--map-pulse-glow);
-    scale: 1.15;
+      inset 0 0 0 calc(4 * var(--ui-px)) var(--map-pulse-glow),
+      0 0 0 calc(var(--dm-roomy) * var(--map-pulse-ring)) var(--map-pulse-glow),
+      0 0 0 calc(var(--dm-roomy) * (var(--map-pulse-ring) + var(--map-halo-width))) var(--map-halo);
+    scale: calc(1 + 0.15 * var(--dm-roomy));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -213,12 +232,28 @@
 .dm-marker[data-pick="glow"] {
   z-index: 3;
 }
-.dm-marker[data-pick="glow"] .dm-plaque,
+/* Badges stand so close that rings may meet: one with a number to read lies over the empty ones' rings. */
+:where(.dm-world[data-form="badge"]) .dm-marker:not([data-lead="empty"]) {
+  z-index: 4;
+}
+.dm-marker[data-pick="glow"] .dm-plaque {
+  box-shadow:
+    inset 0 0 0 var(--dm-ring-in) var(--map-pick),
+    0 0 0 var(--dm-ring-out) var(--map-pick),
+    0 0 0 var(--dm-ring-halo) var(--map-halo);
+}
 .dm-marker[data-pick="glow"] .dm-badge {
   box-shadow:
-    0 0 0 var(--map-pick-ring) var(--map-pick),
-    0 0 0 calc(var(--map-pick-ring) + var(--map-halo-width)) var(--map-halo),
-    0 0 var(--map-pick-blur) var(--map-pick-spread) var(--map-pick-glow);
+    0 0 0 var(--dm-badge-ring) var(--map-pick),
+    0 0 0 calc(var(--dm-badge-ring) + 1px) var(--map-halo);
+}
+/* Just touched and open to a pick: the yellow inside, the pick's ring next to it. */
+.dm-marker[data-pick="glow"][data-touched="true"] .dm-plaque {
+  box-shadow:
+    inset 0 0 0 calc(1 * var(--ui-px)) var(--map-pick),
+    inset 0 0 0 calc(3 * var(--ui-px)) var(--map-touched),
+    0 0 0 var(--dm-ring-out) var(--map-pick),
+    0 0 0 var(--dm-ring-halo) var(--map-halo);
 }
 /* The ones you may not pick: the same marker in its dimmed colours (never faded, so its text can be checked). */
 .dm-world .dm-marker[data-pick="dim"] :is(.dm-plaque, .dm-badge) {
@@ -250,18 +285,36 @@
   cursor: pointer;
   pointer-events: auto;
 }
+/* The country the keyboard is on (playtest, 27 Dec 2026): dashes in a colour of their own on a dark band, never like the
+   pick's plain ring or the yellow of a country just touched, and in front of its neighbours. */
+.dm-marker:has(:focus-visible) {
+  z-index: 5;
+}
 .dm-pick:focus-visible,
-.dm-tap:focus-visible {
-  outline: calc(4 * var(--ui-px)) solid var(--map-focus);
+.dm-tap:focus-visible,
+.dm-world[data-form="badge"] :is(.dm-pick, .dm-tap):focus-visible::before {
+  outline: calc(4 * var(--ui-px)) dashed var(--map-country-focus);
   outline-offset: calc(2 * var(--ui-px));
-  /* The ring's halo, just outside it (and in the 2 px gap before it), so it shows on any part of the picture. */
+  /* The dashes' halo: under them, in the 2 px gap before them and just outside, so they show on any part of the picture. */
   box-shadow: 0 0 0 calc(calc(6 * var(--ui-px)) + var(--map-halo-width)) var(--map-halo);
+}
+/* A badge's tap area reaches over its neighbours, so there the dashes go round a frame of the badge's size inside the
+   button, which itself stays as large to tap. */
+.dm-world[data-form="badge"] :is(.dm-pick, .dm-tap):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.dm-world[data-form="badge"] :is(.dm-pick, .dm-tap):focus-visible::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--dm-h) - var(--dm-badge-h)) / 2) calc((var(--dm-w) - var(--dm-badge-w)) / 2);
+  border-radius: calc(var(--dm-badge-h) / 2);
 }
 
 /* A tapped country's details box: anchored at the country, at its screen size, beside its plaque. */
 .dm-details {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   width: 0;
   height: 0;
   scale: calc(1 / var(--dm-scale, 1));
@@ -337,8 +390,9 @@
   font-weight: bold;
 }
 .dm-details-close {
-  min-width: max(var(--map-tap), calc(44 * var(--ui-px)));
-  min-height: max(var(--map-tap), calc(44 * var(--ui-px)));
+  /* 1 px over, as the markers are: undoing the map's zoom can leave it a hair under. */
+  min-width: calc(max(var(--map-tap), calc(44 * var(--ui-px))) + 1px);
+  min-height: calc(max(var(--map-tap), calc(44 * var(--ui-px))) + 1px);
   padding: 0 calc(12 * var(--ui-px));
   font: inherit;
 }

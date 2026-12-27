@@ -31,7 +31,7 @@ export function TechRaceDetails({ pub }: Readonly<{ pub: PublicState }>) {
   const view = techViewOf(pub);
   if (view === null) return null;
   return (
-    <Region id="tech-race-details" title="Tech race" className="game-tech-details">
+    <Region id="tech-race-details" title="Tech race" className="game-tech-details" headed>
       <TechSteps view={view} powers={false} />
     </Region>
   );

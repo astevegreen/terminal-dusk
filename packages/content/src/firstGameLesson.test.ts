@@ -112,8 +112,20 @@ describe("its words", () => {
     expect(said.filter((l) => !usual.has(l))).toEqual(changed);
   });
 
+  it("have the doc's own lines for the open List, which never speak of what only the drawn map shows", () => {
+    const quoted = quotes(section("### With the List open", "## How we know it works"));
+    const inList = [...steps, ...variants].flatMap((s) => (s.inList === undefined ? [] : linesOf(s.inList)));
+    expect([...new Set(inList.map((l) => fill(l)))]).toEqual(quoted);
+    for (const line of inList) expect(line).not.toMatch(/glow|yellow|middle number/i);
+    // Every step that speaks of the drawn map has them.
+    const drawn = [...steps, ...variants].filter((s) => /glowing|yellow|middle number/i.test(linesOf(s).join(" ")));
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const s of drawn) expect(s.inList, linesOf(s)[0]).toBeDefined();
+  });
+
   it("take 25 words at most in each box and tip, whatever the game (owner, 24 Dec 2026)", () => {
-    for (const { say } of [...steps, ...variants, ...tips, ends]) {
+    const inList = [...steps, ...variants].flatMap((s) => s.inList ?? []);
+    for (const { say } of [...steps, ...variants, ...tips, ends, ...inList]) {
       expect(typeof say, String(say)).toBe("string");
       expect(wordCount(fill(say as string)), say as string).toBeLessThanOrEqual(25);
     }

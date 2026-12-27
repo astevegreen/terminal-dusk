@@ -32,6 +32,17 @@ async function expectAllShown(page: Page): Promise<void> {
     expect(b.top, id).toBeGreaterThanOrEqual(inside.top - 0.5);
     expect(b.bottom, id).toBeLessThanOrEqual(inside.bottom + 0.5);
   }
+  // Every box says what it is about (27 Dec 2026 playtest, pictures S18): a heading, or the scoring box's own first line.
+  const first = await body
+    .locator(":scope > section")
+    .evaluateAll((all) => all.map((el) => (el as HTMLElement).innerText.split("\n")[0]));
+  const titled = await body
+    .locator(":scope > section")
+    .evaluateAll((all) =>
+      all.map((el) => (el.getAttribute("aria-label") === "Scoring now" ? "If the era scored now:" : el.ariaLabel)),
+    );
+  expect(titled.length).toBeGreaterThan(3);
+  expect(first).toEqual(titled);
   // The rival's hand is a number only, as it was in the tab; the discard pile is the strip's button now.
   await expect(page.getByTestId("opponent")).toHaveText(/^SAE holds \d+ cards$/);
   await expect(page.getByTestId("this-game")).toContainText("In play:");

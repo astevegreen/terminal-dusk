@@ -120,6 +120,20 @@ describe("local match: restoring the moves of an earlier match", () => {
     expect(again.archive()).not.toBeNull();
   });
 
+  it("keeps the coach's mark on the answers it was asked about, through a restore and into the archive", async () => {
+    resetClock();
+    const m = createLocalMatch(ruleset, config, SEED, clock, undefined, undefined, (side) => side === "lio");
+    if (!m.ok) throw new Error(m.error.code);
+    await play(m.value, 100);
+    const moves = m.value.moves();
+    for (const move of moves) expect("coached" in move, move.side).toBe(move.side === "lio");
+    const again = made();
+    expect(again.restore(moves)).toEqual({ ok: true });
+    expect(again.moves()).toEqual(moves);
+    expect(again.archiveError()).toBeNull();
+    expect(again.archive()).not.toBeNull();
+  });
+
   it("refuses a move the rules refuse, keeping the moves made before it", async () => {
     const first = made();
     await play(first, 2);

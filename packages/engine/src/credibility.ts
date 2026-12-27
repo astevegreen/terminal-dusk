@@ -5,7 +5,8 @@
 // that falls short has a credibility gap, and the shared score track moves towards its rival by the data's amount;
 // with both sides short it moves by the difference, as a region's score does. A side is excused for the turn when it
 // had no legal intervention target at any of its answers, or when the game played for it after the opening (owner,
-// 12 Dec 2026, #1105; #1140; credibilityTurn.ts keeps the record). Every number is scenario data; a map without
+// 12 Dec 2026, #1105; #1140; credibilityTurn.ts keeps the record). An answer the tutorial's coach steered away from
+// intervening counts as one with no target. Every number is scenario data; a map without
 // `credibility` has no Credibility.
 import { ESCALATION_MAX, ESCALATION_MIN, ESCALATION_START } from "./escalation.ts";
 import { moveScore } from "./scoring.ts";

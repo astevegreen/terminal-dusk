@@ -267,6 +267,10 @@ export function scenario2025To2027Config(map = mapOf(SIX_REGION_MAP_SCENARIO)): 
 // The engine's pure helper for which regions Escalation has closed, for the app's Escalation display (A15): the engine's
 // own comment says the app may call it on a view's public part, and the app's boundary check lets it import the host.
 export { closedRegions, credibilityRequired } from "@terminal-dusk/engine";
+// Likewise the countries a side may intervene in now, and the intervention points it still owes this turn, for the
+// warning before its last card (27 Dec 2026 playtest, number 9).
+export { interveneTargets } from "@terminal-dusk/engine";
+export { credibilityOwed } from "./tutorial/liveBoard.ts";
 // Likewise which countries are battlegrounds in the current era, for the drawn map's markers (L2, #465).
 export { isBattleground } from "@terminal-dusk/engine";
 // Likewise each side's level and points in a region if it scored now, for the map's standings chips (L8, #488).

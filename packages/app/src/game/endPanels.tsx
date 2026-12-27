@@ -27,6 +27,10 @@ export type EndPanelProps = {
   onNewGame?: (() => void) | undefined;
   /** Home: the home menu. */
   onHome?: (() => void) | undefined;
+  /** The game over panel is on the screen, so the player sees the result. */
+  onResultShown?: (() => void) | undefined;
+  /** Said with See the replay: a game against the AI, whose replay is kept nowhere. */
+  replayNote?: string | undefined;
   /** Shown in the game over panel: a free game's Full Game offer (#668). */
   offer?: ReactNode;
   /** The tutorial draws no Lead cards panel: its coach explains the picks (#1084). */
@@ -108,13 +112,26 @@ function OpeningPanelInner({ frame, label, affiliation, points, rules, art }: Re
 /** The lead cards, revealed: both cards in the order they resolve, each opening whole when tapped. */
 export const OpeningPanel = memo(OpeningPanelInner);
 
-function GameOverPanelInner({ frame, onReplay, onNewGame, onHome, offer }: Readonly<{ frame: Frame } & EndPanelProps>) {
+function GameOverPanelInner({
+  frame,
+  onReplay,
+  onNewGame,
+  onHome,
+  onResultShown,
+  replayNote,
+  offer,
+}: Readonly<{ frame: Frame } & EndPanelProps>) {
   const [memory, setMemory] = useState<ScoringMemory>(NO_MEMORY);
   // Kept as each frame arrives (during the render, the pattern React documents for state that follows props).
   const known = remember(memory, frame);
   if (known !== memory) setMemory(known);
   const pub = frame.view.public;
   const status = pub.status;
+  const isOver = status.kind === "over";
+  // Only when the panel comes up: the callback is a new one on each render.
+  useEffect(() => {
+    if (isOver) onResultShown?.();
+  }, [isOver]);
   if (status.kind !== "over") return null;
   // A voided game (an account deleted: the owner's decision, 9 Dec 2026; or a rules change) has no result: never "a draw".
   const voided = isVoided(status);
@@ -153,6 +170,7 @@ function GameOverPanelInner({ frame, onReplay, onNewGame, onHome, offer }: Reado
       </div>
       <div className="end-over-side">
         {offer}
+        {onReplay && replayNote !== undefined && <p className="end-replay-note">{replayNote}</p>}
         <div className="end-actions">
           {onReplay && (
             <button type="button" onClick={onReplay}>

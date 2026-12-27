@@ -36,7 +36,7 @@ for (const theme of THEMES) {
       expect(b.left, selector).toBeGreaterThanOrEqual(right - 0.5);
       right = b.right;
     }
-    expect((await box(strip)).height).toBeLessThanOrEqual(isLarge(size) ? 52 + 0.5 : 44);
+    expect((await box(strip)).height).toBeLessThanOrEqual(isLarge(size) ? 58 + 0.5 : 44);
     const tech = await box(button(page));
     expect(tech.width).toBeGreaterThanOrEqual(44);
     expect(tech.height).toBeGreaterThanOrEqual(44);
@@ -75,7 +75,7 @@ test("the longest wording, four steps held, still fits the strip with nothing ov
   // Wrapping the long words onto more lines must not push the track's bottom out of the strip, nor the strip taller.
   expect(tech.bottom).toBeLessThanOrEqual(strip.bottom + 0.5);
   expect(tech.top).toBeGreaterThanOrEqual(strip.top - 0.5);
-  expect(strip.height).toBeLessThanOrEqual(isLarge(page.viewportSize()!) ? 52 + 0.5 : 44);
+  expect(strip.height).toBeLessThanOrEqual(isLarge(page.viewportSize()!) ? 58 + 0.5 : 44);
   await expectNoPageScroll(page);
 });
 

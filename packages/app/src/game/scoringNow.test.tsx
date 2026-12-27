@@ -34,7 +34,9 @@ describe("scoringNowLines: one line per region, as the header says it (#1101)", 
   it("says closed for a closed region", () => {
     const first = sixMap.regions.find((r) => r.id === sixMap.closingOrder[0])!.name;
     const lines = scoringNowLines(pubWith([], 3));
-    expect(lines.find((l) => l.region === first)?.text).toBe("LIO not present, 0 · SAE not present, 0 · closed");
+    expect(lines.find((l) => l.region === first)?.text).toBe(
+      "LIO controls no country, 0 · SAE controls no country, 0 · closed",
+    );
     expect(lines.filter((l) => l.text.endsWith("closed"))).toHaveLength(1);
   });
 

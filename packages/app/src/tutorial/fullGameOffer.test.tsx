@@ -87,15 +87,28 @@ describe("the Full Game offer", () => {
     expect(out).toContain("min-height:44px");
   });
 
-  const offerWith = (owned: boolean): string => {
+  const offerWith = (owned: boolean, giftCode = ""): string => {
     const purchases = { unlock: vi.fn(), restore: vi.fn(), redeemCode: vi.fn() };
-    const desk: PurchaseDesk = { purchases, note: "A note on the purchase.", owned, openSignIn: () => {} };
+    const desk: PurchaseDesk = {
+      purchases,
+      note: "A note on the purchase.",
+      owned,
+      openSignIn: () => {},
+      giftCode,
+      keepGiftCode: () => {},
+    };
     return renderToString(
       <PurchaseDeskContext.Provider value={desk}>
         <FullGameOffer />
       </PurchaseDeskContext.Provider>,
     );
   };
+
+  it("folds the gift code away, unless a code typed before signing in waits there", () => {
+    expect(offerWith(false)).toContain("<details>");
+    expect(offerWith(false, "ABCDE")).toContain('<details open="">');
+    expect(offerWith(false, "ABCDE")).toContain('value="ABCDE"');
+  });
 
   it("offers to buy until the game is owned, then says it is owned and sells nothing", () => {
     expect(offerWith(false)).toContain(OFFER_BUY);

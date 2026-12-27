@@ -7,7 +7,7 @@ import { AUTH_ANON_KEY, AUTH_URL } from "../transport/test/fakeAuth.ts";
 import { fakeTimers } from "../transport/test/remoteGame.ts";
 import { memoryStore } from "../platform/storage.ts";
 import { OnlineScreen } from "./OnlineScreen.tsx";
-import { NOT_SET_UP, REFUSAL_MESSAGE, SignInView } from "./SignInView.tsx";
+import { ADDRESS_USE, NOT_SET_UP, PLAY_ONLINE_NOTE, REFUSAL_MESSAGE, SignInView } from "./SignInView.tsx";
 import type { SignIn } from "./signIn.ts";
 import { CODE, EMAIL, STORED, rig, rigOnCode, rigWith, settle } from "./test/signInRig.ts";
 import type { Rig } from "./test/signInRig.ts";
@@ -49,6 +49,20 @@ describe("the email step", () => {
     tapSized(out, "Send code");
     expect(button(tree(r.signIn), "Send code").disabled).toBe(false);
     expect(out).not.toContain(NOT_SET_UP);
+  });
+  it("says why an account is needed and what the address is used for (playtest, 27 Dec 2026)", async () => {
+    const out = page((await onEmail()).signIn);
+    expect(out).toContain(PLAY_ONLINE_NOTE);
+    expect(out).toContain(ADDRESS_USE);
+    // The address has both uses, so neither may be left out.
+    expect(ADDRESS_USE).toMatch(/code to sign in/);
+    expect(ADDRESS_USE).toMatch(/waiting for your move/);
+  });
+  it("says neither once signed in", async () => {
+    const r = await rigWith(STORED);
+    await r.signIn.start();
+    expect(page(r.signIn)).not.toContain(PLAY_ONLINE_NOTE);
+    expect(page(r.signIn)).not.toContain(ADDRESS_USE);
   });
   it("disables Send code while the code is being asked for", async () => {
     const r = await onEmail();

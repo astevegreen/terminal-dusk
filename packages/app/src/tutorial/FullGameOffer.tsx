@@ -27,7 +27,8 @@ export function FullGameOffer() {
       {desk && (
         <>
           {!desk.owned && <p>{desk.note}</p>}
-          <details>
+          {/* Open when a code typed before sign-in waits in it. */}
+          <details open={desk.giftCode !== ""}>
             <summary style={{ ...TAP, lineHeight: "44px", cursor: "pointer" }}>{RESTORE_OR_REDEEM}</summary>
             <RestoreAndRedeem />
           </details>

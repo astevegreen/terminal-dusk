@@ -88,11 +88,13 @@ export type AnswerValue =
  * that it played for that side this turn (deadline rule "defaultAnswer") and the other side is now late too, or,
  * with `stuck`, the host's word that it could not answer for that late side under "defaultAnswer" (#629).
  * `standIn` on a decision's answer is the host's word that it made the answer for a late side under "defaultAnswer";
- * after the opening that side is excused from Credibility for the turn (#1140). Only the host sets it: a player's
- * answer is built field by field (hostSubmit.ts).
+ * after the opening that side is excused from Credibility for the turn (#1140). `coached` is the host's word that
+ * the tutorial's coach left that side no intervention to choose at this answer, so a target open then does not count
+ * as a chance it passed up (credibilityTurn.ts). Only the host sets either: a player's answer is built field by field
+ * (hostSubmit.ts).
  */
 export type Answer =
-  | { decisionId: string; side: Side; value: AnswerValue; standIn?: true }
+  | { decisionId: string; side: Side; value: AnswerValue; standIn?: true; coached?: true }
   | { system: "timeout"; side: Side }
   | { system: "timeout"; side: "both"; covered?: Side; stuck?: Side }
   | { system: "resign" | "adjudicate"; side: Side };

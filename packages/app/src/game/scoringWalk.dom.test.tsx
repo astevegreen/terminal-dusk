@@ -95,13 +95,17 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     const start = first();
     await show(start);
     await show(after(start, ERA));
+    // The Worth line names every part of the points, the 1 for each battleground too (27 Dec 2026 playtest).
+    expect(card()!.querySelector(".scoring-worth")!.textContent).toMatch(
+      /^Worth: present \d+, ahead \d+, every battleground \d+, \+1 for each one held$/,
+    );
     // West: LIO holds Alderland and leads; SAE holds nothing there.
     expect(card()!.querySelector('[data-side="lio"] .scoring-holds')!.textContent).toMatch(/^ahead, /);
-    expect(card()!.querySelector('[data-side="sae"] .scoring-holds')!.textContent).toMatch(/^not present, /);
+    expect(card()!.querySelector('[data-side="sae"] .scoring-holds')!.textContent).toBe("controls no country");
     await click("Next region");
     // East: SAE holds Birchmark and leads; LIO holds nothing there.
     expect(card()!.querySelector('[data-side="sae"] .scoring-holds')!.textContent).toMatch(/^ahead, /);
-    expect(card()!.querySelector('[data-side="lio"] .scoring-holds')!.textContent).toMatch(/^not present, /);
+    expect(card()!.querySelector('[data-side="lio"] .scoring-holds')!.textContent).toBe("controls no country");
   });
 
   it("goes to the next region by Next region, and to the total after the last", async () => {
@@ -172,7 +176,7 @@ describe("an era's scoring walks through the regions, then shows its total (#777
     expect(card()!.querySelector('[data-side="lio"] .scoring-holds')!.textContent).toMatch(
       /^holds every battleground, /,
     );
-    expect(card()!.querySelector('[data-side="sae"] .scoring-holds')!.textContent).toMatch(/^not present, /);
+    expect(card()!.querySelector('[data-side="sae"] .scoring-holds')!.textContent).toBe("controls no country");
   });
 
   it("starts the keyboard on the button that moves on, for each region and for the total", async () => {

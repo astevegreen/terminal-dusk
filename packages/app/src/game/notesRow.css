@@ -1,0 +1,73 @@
+/* Where the recap of the rival's move and the lasting chips stand on a large screen so that they hide nothing (27 Dec 2026
+   playtest; lastingChips.css has the rest of their look). With the List open they share a row of their own above it, as
+   on a phone: over the List they hid country names and Place buttons. Over the whole map the recap keeps to the map
+   tools' row, beside them, so no region's name or home box lies under it. In both it is a low, wide strip whose lines
+   run on, and it scrolls inside itself when it is longer. Zoomed in, the zoom keeps clear of it (headerRoom). */
+@media (min-width: 1200px) {
+  .game:has(.dm[data-mode="list"]) {
+    --notes-row-h: calc(48 * var(--ui-px));
+    > .lasting-dock {
+      grid-area: chips;
+      align-self: start;
+      justify-content: flex-end;
+      margin: 0 calc(var(--chips-side, 0px) + 4 * var(--ui-px)) 0 calc(4 * var(--ui-px));
+    }
+    > .move-notes {
+      grid-area: chips;
+      justify-self: start;
+      align-items: flex-start;
+      max-width: calc(100% - var(--notes-side, 0px) - 8 * var(--ui-px));
+      margin: 0 calc(4 * var(--ui-px));
+    }
+    &:has(> .lasting-dock > *) > .move-notes {
+      max-width: calc(60% - var(--notes-side, 0px) - 8 * var(--ui-px));
+    }
+    &:has(> .move-notes > *) > .lasting-dock {
+      margin-left: calc(60% - var(--notes-side, 0px) + 4 * var(--ui-px));
+    }
+    &:has(> .game-drawer[data-pinned="true"]:not([hidden])) > * {
+      --notes-side: var(--game-drawer-pinned-w);
+    }
+  }
+  .game:not([data-tools-beside]):has(.dm[data-mode="map"] .dm-world:not([data-whole="false"])) {
+    --notes-row-h: calc(var(--game-tools-row) - 4 * var(--ui-px));
+    > .move-notes {
+      max-width: calc(100% - var(--notes-tools-w) - 12 * var(--ui-px));
+      margin-top: calc(2 * var(--ui-px));
+      margin-bottom: 0;
+    }
+  }
+  .game:is(
+    :has(.dm[data-mode="list"]),
+    :not([data-tools-beside]):has(.dm[data-mode="map"] .dm-world:not([data-whole="false"]))
+  ) {
+    /* The three map tools and the gaps between them. */
+    --notes-tools-w: calc(
+      var(--game-tool-map-w) + var(--game-tool-list-w) + var(--game-tool-whole-w) + 16 * var(--ui-px)
+    );
+    > .move-notes {
+      max-height: var(--notes-row-h);
+      overflow: hidden auto;
+      pointer-events: auto;
+    }
+    > .move-notes > .move-summary {
+      flex: none;
+      max-width: 100%;
+      > .move-recap {
+        padding-right: calc(24 * var(--ui-px));
+        line-height: 1.25;
+      }
+      > .move-recap > span {
+        display: inline-block;
+        margin: 0 calc(8 * var(--ui-px)) 0 0;
+      }
+      > .move-recap > span:first-child::before {
+        position: absolute;
+        top: calc(4 * var(--ui-px));
+        right: calc(6 * var(--ui-px));
+        float: none;
+        margin: 0;
+      }
+    }
+  }
+}

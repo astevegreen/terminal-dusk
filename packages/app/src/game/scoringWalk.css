@@ -41,6 +41,24 @@
 @media (max-width: 1199.98px) {
   .game > .game-scoring {
     grid-row: chips-start / map-end;
+    /* Era 1's wide lettering fills the card: its longest words fit with the name and the step on one line. */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    padding-block: calc(4 * var(--ui-px));
+    > .scoring-buttons {
+      margin-top: calc(2 * var(--ui-px));
+    }
+    > .scoring-name {
+      align-self: baseline;
+    }
+    > .scoring-step {
+      align-self: baseline;
+      white-space: nowrap;
+    }
+    > :not(.scoring-name, .scoring-step) {
+      grid-column: 1 / -1;
+    }
   }
   .game:has(> .game-scoring) > .lasting-dock {
     margin-right: calc(var(--chips-side) + 4 * var(--ui-px));
@@ -144,7 +162,17 @@
   min-width: calc(44 * var(--ui-px));
   min-height: calc(44 * var(--ui-px));
   padding: 0 calc(10 * var(--ui-px));
+  /* The era's button, as on the panels in the middle (endPanels.css), not the browser's grey one. */
+  border: 1px solid var(--game-edge);
+  background: var(--game-button-bg);
+  color: var(--game-fg);
   font: inherit;
+  cursor: pointer;
+}
+.game .game-scoring button:focus-visible,
+.game .game-scoring-total button:focus-visible {
+  outline: calc(2 * var(--ui-px)) solid var(--game-fg);
+  outline-offset: 1px;
 }
 .game .scoring-buttons button {
   flex: 1 1 0;

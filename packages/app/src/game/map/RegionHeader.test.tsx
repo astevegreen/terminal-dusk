@@ -42,7 +42,7 @@ describe("the header names a region, both sides' standing in words, and whether 
   ]);
 
   it("says each side's level and points in words for a known position", () => {
-    expect(wordsOf(known, "europe")).toEqual({ name: "Europe", standing: "LIO ahead, 6 · SAE not present, 0" });
+    expect(wordsOf(known, "europe")).toEqual({ name: "Europe", standing: "LIO ahead, 6 · SAE controls no country, 0" });
   });
 
   it("holds every region of the map, in the order the arrows step through them", () => {
@@ -60,7 +60,7 @@ describe("the header names a region, both sides' standing in words, and whether 
   it("says closed for a region Escalation has closed, and only for that one", () => {
     const first = sixMap.closingOrder[0]!;
     const pub = pubWith([], 3);
-    expect(wordsOf(pub, first).standing).toBe("LIO not present, 0 · SAE not present, 0 · closed");
+    expect(wordsOf(pub, first).standing).toBe("LIO controls no country, 0 · SAE controls no country, 0 · closed");
     expect(renderToString(header(pub)).match(/ · closed</g)).toHaveLength(1);
     expect(renderToString(header(pubWith([], 2)))).not.toContain("closed");
   });

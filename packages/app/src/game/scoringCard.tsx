@@ -16,6 +16,8 @@ const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" 
 /** What one side holds in the region, in a line: "ahead, 4 of 7 countries, 2 of 3 battlegrounds". */
 function holdsText(facts: RegionFacts, side: Side): string {
   const s = facts.sides[side];
+  // Nothing to count, and a phone's card has no line to spare.
+  if (s.level === "none") return LEVEL_WORDS.none;
   const grounds = facts.battlegrounds === 1 ? "battleground" : "battlegrounds";
   return `${LEVEL_WORDS[s.level]}, ${s.countries} of ${facts.countries} countries, ${s.battlegrounds} of ${facts.battlegrounds} ${grounds}`;
 }
@@ -50,7 +52,7 @@ export function ScoringCard({ entry, at, onNext, onSkip, nextRef }: Readonly<Car
       <p className="scoring-step">{`Region ${at + 1} of ${batch.regions.length}`}</p>
       {facts.worth !== undefined && (
         <p className="scoring-worth">
-          {`Worth: present ${facts.worth.present}, ahead ${facts.worth.ahead}, every battleground ${facts.worth.all}`}
+          {`Worth: present ${facts.worth.present}, ahead ${facts.worth.ahead}, every battleground ${facts.worth.all}, +1 for each one held`}
         </p>
       )}
       <ul className="scoring-sides">

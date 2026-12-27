@@ -39,7 +39,7 @@ describe("eventPresentation", () => {
       "Credibility: SAE spent 1 on interventions this turn, short of 2, but owes nothing: the game played its turn for it.",
     );
     expect(say({ ...excused, reason: "noTarget" })).toBe(
-      "Credibility: SAE spent 1 on interventions this turn, short of 2, but owes nothing: it had no country to intervene in all turn.",
+      "Credibility: SAE spent 1 on interventions this turn, short of 2, but owes nothing: it had no chance to intervene all turn.",
     );
     expect(beatOf({ ...excused, reason: "noTarget" })).toBe(0);
   });

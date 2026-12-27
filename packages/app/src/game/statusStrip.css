@@ -114,7 +114,7 @@
   text-align: center;
   font-weight: bold;
 }
-/* Escalation: one segment for each level, 0 to 6, lit up to the level now. */
+/* Escalation: one segment for each level, 1 to 6, as many lit as the level now. */
 .game .esc-segments {
   display: flex;
   gap: calc(2 * var(--ui-px));
@@ -204,19 +204,16 @@
     height: auto;
     clip-path: none;
   }
-  /* The long era and Credibility words sit one over the other, so the middle stays no wider than the tracks. */
-  /* The three lines (turn, era, Credibility) fill the strip, so they touch: a font with taller letter boxes than the
-     design's (Segoe UI) would cut "Turn N of 10" at the top of the screen. */
+  /* The long era and Credibility words sit one over the other, so the middle stays no wider than the tracks. The three
+     lines (turn, era, Credibility) touch, and the strip's boxes are taller here to hold them (--strip-box-h). */
   .game .game-status {
     gap: 0;
-  }
-  .game .strip-sub {
-    line-height: 1.05;
   }
   .game .strip-sub {
     flex-direction: column;
     align-items: center;
     gap: 0;
+    line-height: 1.05;
   }
   .game .strip-middle,
   .game .game-tracks {

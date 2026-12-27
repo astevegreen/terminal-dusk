@@ -89,11 +89,18 @@ describe("1. the strip reads: menu, LIO's side, turn and era, score track, Escal
     expect(stripOf(html(scored(3)))).toContain("SAE +3");
     expect(stripOf(html(scored(0)))).toContain(">Even<");
   });
-  it("shows Escalation as a level with one segment lit for each step up to it, of 0 to 6", () => {
+  it("shows Escalation as a level with as many segments lit as its number, of 6, and none at 0", () => {
     expect(strip).toContain("Esc 2");
     expect(strip).toContain("Escalation 2: Unstable Peace");
-    const segments = [...strip.matchAll(/class="esc-segment" data-on="(true|false)"/g)].map((m) => m[1]);
-    expect(segments).toEqual(["true", "true", "true", "false", "false", "false", "false"]);
+    const base = scored(0);
+    const at = (escalation: number): (string | undefined)[] =>
+      [
+        ...stripOf(html({ ...base, view: { ...base.view, public: { ...base.view.public, escalation } } })).matchAll(
+          /class="esc-segment" data-on="(true|false)"/g,
+        ),
+      ].map((m) => m[1]);
+    for (const level of [0, 2, 6])
+      expect(at(level), `Escalation ${level}`).toEqual(Array.from({ length: 6 }, (_, i) => String(i < level)));
   });
 });
 

@@ -63,8 +63,8 @@ export type VsAiOptions = {
    *  asked only about what waits after them. A save the rules refuse opens no game, and stays until
    *  the player removes it (removeSave) or a new game replaces it. */
   resume?: readonly LocalMove[];
-  /** Keeps the game on the device: called with its moves after each accepted move, and with null once it is over
-   *  or the player removes it.
+  /** Keeps the game on the device: called with its moves after each accepted move, the last one too, and with null once
+   *  the result has been shown (resultShown) or the player removes it.
    *  The session never touches storage itself (hard rule 8). A save that returns a promise of false was refused by the device. */
   onSave?: (moves: readonly LocalMove[] | null) => unknown;
 };
@@ -76,6 +76,9 @@ export type VsAiSession = {
   answer(value: AnswerValue): Promise<void>;
   /** The finished game as a recording for the replay viewer, or null while it is not ready. */
   replay(): ReplayRecording | null;
+  /** The player has seen how the game ended: the finished game is kept no longer. Until then Continue game opens it, so
+   *  a page loaded again during the last scoring still comes to the result (playtest, 27 Dec 2026). */
+  resultShown(): void;
   /** Takes a saved game that would not open (`saveStuck`) off the device. */
   removeSave(): void;
   /** Stops the AI and the session. Nothing is asked or sent afterwards. */
@@ -110,6 +113,8 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     snapshot = { ...snapshot, ...change };
     for (const listener of [...listeners]) listener();
   };
+  // True once the player has seen the finished game's result.
+  let seen = false;
   const base = {
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
@@ -120,6 +125,12 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     },
     removeSave(): void {
       if (snapshot.saveStuck) options.onSave?.(null);
+    },
+    resultShown(): void {
+      const { frame } = snapshot;
+      if (seen || frame === null || frame.view.public.status.kind === "active") return;
+      seen = true;
+      options.onSave?.(null);
     },
   };
 
@@ -139,12 +150,13 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
   // True while a saved game's moves are replayed: frames build the log as in play, but the AI is not asked and
   // nothing is saved.
   let restoring = options.resume !== undefined;
-  const save = (frame: Frame): void => {
-    if (restoring || stopped || !options.onSave) return;
-    const saved = options.onSave(frame.view.public.status.kind === "active" ? made.value.moves() : null);
+  const save = (): void => {
+    if (restoring || stopped || seen || !options.onSave) return;
+    const saved = options.onSave(made.value.moves());
     if (!(saved instanceof Promise)) return;
     const refused = (): void => {
-      if (!stopped && !snapshot.saveRefused) publish({ saveRefused: true });
+      // Once the result is shown the game's save is removed on purpose, so not finding it again is no failure.
+      if (!stopped && !seen && !snapshot.saveRefused) publish({ saveRefused: true });
     };
     // A save that fails outright (a rejected promise) is refused too, never an unhandled rejection.
     saved.then((kept: unknown) => {
@@ -171,7 +183,7 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     }
     const recent = withRecent(snapshot.recent, frame);
     publish({ frame, recent, log, era, seenHands, refusal: null, replayReady: made.value.archive() !== null });
-    save(frame);
+    save();
   };
 
   // Sends the AI's answer to `decisionId` if the AI's latest frame still waits on it. A stale seq means a newer
@@ -227,7 +239,7 @@ export function createVsAiSession(options: VsAiOptions): VsAiSession {
     if (restored.ok) {
       // The old moves are not played again on screen: the game opens on where it stands.
       if (snapshot.frame) publish({ recent: [snapshot.frame] });
-      if (snapshot.frame) save(snapshot.frame);
+      if (snapshot.frame) save();
       if (aiFrame) onAiFrame(aiFrame);
     } else {
       stopAi();

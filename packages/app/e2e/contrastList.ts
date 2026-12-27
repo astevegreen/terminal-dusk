@@ -178,7 +178,7 @@ export const OVER_THE_MAP = [
   "--map-standing-none-sae",
   "--map-credit-text",
   "--map-details-edge",
-  "--map-touched-glow",
+  "--map-country-focus",
   "--map-pulse-glow",
   // Part 3: the backings and the halo the map's text and marks sit on.
   "--map-halo",

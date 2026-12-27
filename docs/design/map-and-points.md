@@ -207,10 +207,19 @@ on scoring's numbers and the map; its tech race links are below.
     - **No target all turn.** A side that had no legal intervention target (a country where the rival has
       influence, in a region Escalation has not closed) at any of its answers that turn owes nothing. A target at
       even one of its answers that turn means it is counted as usual.
+    - **Coached past it** (27 Dec 2026 playtest). In the tutorial's turn 1, a target open only at answers where the
+      coach left no intervention to choose does not count: following the coach never costs a step. Once the coach
+      allows an intervention, or the learner ends the coaching and then chooses, the turn is counted as usual.
     - **A turn the game played for a side.** Under "the game plays for a late player" (`core-loop.md`, "Missed
       deadlines"), a side the game answered for in a turn owes nothing that turn. The opening before turn 1 is not
       part of that: a side played for only in the opening is counted for turn 1 as usual.
     - Nothing is shown when a side is excused: no gap, and the track does not move.
+  - **The warning** (27 Dec 2026 playtest). Before a side's last card of a turn, while it is still short and could
+    lose the step, the thin banner says how many points are missing and what falling short costs. A side that has an
+    extra play to come (`tech-race.md`) is told that both are its last. When no
+    country is open any more, it says that the step will be lost as things stand, instead of asking for an
+    intervention. It never calls the step lost because a card's points are too few: its event, or a later play, may
+    still give more.
   - **The numbers** (owner, 11 Dec 2026, in chat: "Approve", after playtest (c); #1099): at Escalation 0-4 a side
     must spend 2 intervention points a turn, and at 5-6 none; a credibility gap moves the track 1 towards the rival.
     They replace table B (owner, 11 Dec 2026: "Table B"; #1071: 3 at 0-2, 2 at 3-4, none at 5-6), whose 3 points in
@@ -244,6 +253,9 @@ on scoring's numbers and the map; its tech race links are below.
 Decided by the owner on 28 October 2026, choosing between the options in `docs/proposals/w7/5-scoring.md`
 (option B, every region scores at each era's end, with no scoring cards).
 
+- **The words for no level** (27 Dec 2026 playtest). A side with no level in a region "controls no country" there, in the
+  region bar, in Details and on the scoring card: it may still have influence. The card's Worth line also names the 1
+  point for each battleground held.
 - **When** (owner: "every era's end"). At the end of each era's last turn every region scores, in a fixed order.
   The order (owner, 28 Oct, chosen in chat: S1) is the closing order's own list: Eastern Europe and Central Asia,
   East and South Asia, Europe, then the three regions that never close, Middle East and North Africa, Sub-Saharan
