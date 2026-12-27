@@ -128,6 +128,12 @@ describe("each refusal", () => {
       (r) => (r.fake.answerNext({ status: 410, body: refusalBody("inviteExpired") }), r.lobby.join("x")),
     ],
     ["notSignedIn", (r) => (r.fake.answerNext({ status: 401, body: {} }), r.lobby.create())],
+    [
+      "inviteStarted",
+      (r) => (r.fake.answerNext({ status: 409, body: refusalBody("inviteStarted") }), r.lobby.cancelInvite("X")),
+    ],
+    // A server from before the open invites: the fake answers a list so when nothing is queued for it.
+    ["notAvailable", (r) => r.lobby.refreshInvites()],
     ["tooManyRequests", (r) => (r.fake.answerNext({ status: 429, body: {} }), r.lobby.join("x"))],
     ["network", (r) => (r.fake.answerNext("throw"), r.lobby.refresh())],
     // The ranked search's codes (#682) share the lobby's reply reading, so any lobby call passes them on with words.

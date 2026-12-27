@@ -113,6 +113,10 @@ The owner approved these changes (Decision 6 in `docs/architecture.md` now says 
      - a "My profile" button in the online lobby, beside "Find a ranked game";
      - it opens the player's own profile (rating and record as LIO and as SAE), and Back returns to the lobby;
      - tapping another player's name to open their profile is not part of this; it can come later.
+   - The lobby's parts are New game, Join a game, Open invites and My games. Open invites lists the player's own
+     private-game invites that nobody has joined yet, newest first: the code, the sides, the time for each move, the last
+     day it can be joined, Copy and Cancel. A joined invite leaves it and shows under My games. A list that can't be
+     read says so in its own part, with Try again, and the rest of the lobby works.
 
 ### 3 Dec 2026: the owner's playtest notes
 

@@ -1,5 +1,5 @@
-// The `invite` Edge Function (docs/architecture.md, Decision 5): create, preview and join a private game. Only
-// wiring lives here; every decision is in src/inviteHandler.ts and src/inviteEdge.ts, which are tested.
+// The `invite` Edge Function (docs/architecture.md, Decision 5): create, preview and join a private game,
+// and list and cancel the player's own open invites. Only wiring lives here; every decision is in src/inviteHandler.ts and src/inviteEdge.ts, which are tested.
 // The Supabase runtime provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; none are in the repository.
 // It does not log (.claude/rules/server.md).
 import { createClient } from "@supabase/supabase-js";

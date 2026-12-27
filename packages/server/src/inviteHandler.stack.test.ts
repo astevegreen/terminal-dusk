@@ -68,6 +68,28 @@ await onLocalStack(
       expect(stored.match[0]!.next_deadline).not.toBeNull();
     }, 60_000);
 
+    it("lists the host's own open invite and cancels it; another player neither sees nor cancels it", async () => {
+      const hostToken = await accessToken(stack.host);
+      const thirdToken = await accessToken(stack.third);
+      const deadline = { rule: "lossOnTime", days: 1 };
+      const create = await call(hostToken, { action: "create", sides: { mode: "random" }, deadline, platform: "web" });
+      const { code } = create.json as { code: string };
+      stack.codes.push(code);
+
+      const list = await call(hostToken, { action: "list" });
+      const mine = { code, sides: { mode: "random" }, deadline, expiresAt: expect.any(Number) };
+      expect(list).toEqual({ status: 200, json: { ok: true, invites: expect.arrayContaining([mine]) } });
+      expect(await call(thirdToken, { action: "list" })).toEqual({ status: 200, json: { ok: true, invites: [] } });
+
+      const theirs = await call(thirdToken, { action: "cancel", code });
+      expect(theirs.status).toBe(404);
+      expect(theirs).toEqual(await call(thirdToken, { action: "cancel", code: "UNKNOWN2" }));
+      expect(await call(hostToken, { action: "cancel", code })).toEqual({ status: 200, json: { ok: true } });
+      expect((await call(thirdToken, { action: "preview", code })).status).toBe(404);
+      const after = (await call(hostToken, { action: "list" })).json as { invites: { code: string }[] };
+      expect(after.invites.map((one) => one.code)).not.toContain(code);
+    }, 60_000);
+
     it("a create with a deadline that is not one of the three rules and 1, 3 or 7 days is refused 422", async () => {
       const token = await accessToken(stack.host);
       const reply = await call(token, {

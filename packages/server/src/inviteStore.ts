@@ -43,6 +43,12 @@ export type SaveResult = "saved" | "clash" | "full";
 /** `accepted`: the invite is now used and the match is stored. `unavailable`: unknown or already used; nothing stored. */
 export type AcceptResult = "accepted" | "unavailable";
 
+/**
+ * `cancelled`: the open invite was the host's and is gone. `started`: someone had already joined the host's invite, so
+ * nothing changed. `unavailable`: the code is unknown, expired or another player's; nothing changed.
+ */
+export type CancelResult = "cancelled" | "started" | "unavailable";
+
 /** Where invites live. The Supabase adapter (a later task) and the in-memory store both implement it. */
 export interface InviteStore {
   /** Stores a new, unused invite. Never overwrites an existing code, used or not. Refuses a sixth open one. */
@@ -54,6 +60,13 @@ export interface InviteStore {
    * stores that match. When the invite is unknown or already used, it stores nothing.
    */
   accept(code: string, joiner: PlayerId, write: MatchWrite): Promise<AcceptResult>;
+  /** The open invites of `host` at `now` (not joined, not expired), newest first. */
+  openOf(host: PlayerId, now: number): Promise<StoredInvite[]>;
+  /**
+   * Deletes the invite `code` in one step, only while it is open at `now` and is `host`'s own. When a join and a
+   * cancel meet, one of them wins: a joined invite is never deleted, and a deleted one can't be joined.
+   */
+  cancel(code: string, host: PlayerId, now: number): Promise<CancelResult>;
 }
 
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -73,10 +86,7 @@ export class MemoryInviteStore implements InviteStore {
   save(invite: Invite): Promise<SaveResult> {
     return later((): SaveResult => {
       if (this.#invites.has(invite.code)) return "clash";
-      const open = [...this.#invites.values()].filter(
-        (found) => found.host === invite.host && found.accepted === null && isLive(found.createdAt, invite.createdAt),
-      );
-      if (open.length >= MAX_OPEN_INVITES) return "full";
+      if (this.#open(invite.host, invite.createdAt).length >= MAX_OPEN_INVITES) return "full";
       this.#invites.set(invite.code, { ...copy(invite), accepted: null });
       return "saved";
     });
@@ -98,5 +108,30 @@ export class MemoryInviteStore implements InviteStore {
       this.#matches.insert(matchId, write);
       return "accepted";
     });
+  }
+
+  openOf(host: PlayerId, now: number): Promise<StoredInvite[]> {
+    return later(() =>
+      this.#open(host, now)
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map(copy),
+    );
+  }
+
+  cancel(code: string, host: PlayerId, now: number): Promise<CancelResult> {
+    return later((): CancelResult => {
+      const found = this.#invites.get(code);
+      if (found?.host !== host) return "unavailable";
+      if (found.accepted !== null) return "started";
+      if (!isLive(found.createdAt, now)) return "unavailable";
+      this.#invites.delete(code);
+      return "cancelled";
+    });
+  }
+
+  #open(host: PlayerId, now: number): StoredInvite[] {
+    return [...this.#invites.values()].filter(
+      (found) => found.host === host && found.accepted === null && isLive(found.createdAt, now),
+    );
   }
 }

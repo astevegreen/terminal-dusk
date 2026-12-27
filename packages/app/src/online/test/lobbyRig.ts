@@ -1,5 +1,6 @@
 // A lobby session wired to the fake lobby server, for the tests. Every request is answered by what the test
 // queued with `fake.answerNext`; nothing queued answers 500 (so `network`).
+import type { OpenInvite } from "../lobby.ts";
 import type { MyGame } from "../myGames.ts";
 import { createLobbySession } from "../lobbySession.ts";
 import type { LobbySession, LobbySnapshot } from "../lobbySession.ts";
@@ -71,6 +72,14 @@ export async function startedRig(rows: unknown[] = []): Promise<LobbyRig> {
   await r.lobby.start();
   return r;
 }
+
+export const openInvite = (over: Partial<OpenInvite> = {}): OpenInvite => ({
+  code: "ABCD2345",
+  sides: { mode: "random" },
+  deadline: { rule: "graceThenLoss", days: 3 },
+  expiresAt: Date.UTC(2027, 0, 3, 12),
+  ...over,
+});
 
 export const game = (over: Partial<MyGame> = {}): MyGame => ({
   matchId: "m-1",

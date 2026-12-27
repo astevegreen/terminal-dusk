@@ -3,7 +3,16 @@
 // No error it throws carries the invite code, a row, the secret, a seed or a key, so it can be logged.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deadlineOf, sideModeOf } from "./invite.ts";
-import type { AcceptResult, Invite, InviteStore, SaveResult, SideMode, StoredInvite } from "./inviteStore.ts";
+import { INVITE_LIFE_MS } from "./inviteStore.ts";
+import type {
+  AcceptResult,
+  CancelResult,
+  Invite,
+  InviteStore,
+  SaveResult,
+  SideMode,
+  StoredInvite,
+} from "./inviteStore.ts";
 import { rowsFor } from "./rows.ts";
 import type { MatchWrite } from "./store.ts";
 
@@ -27,12 +36,14 @@ const UNIQUE_VIOLATION = "23505";
 /** The state the migration 20261213000000_invite_limits.sql raises for a host's sixth open invite. */
 const INVITE_LIMIT = "TD001";
 
+type Step = "save" | "find" | "accept" | "list" | "cancel";
+
 /**
  * An invite storage failure. Its message names only the step, the database's error code and, for `accept`,
  * the match id: never the code, the database's own message or details, which may quote a row.
  */
 export class InviteStorageError extends Error {
-  constructor(step: "save" | "find" | "accept", reason: string, matchId?: string) {
+  constructor(step: Step, reason: string, matchId?: string) {
     super(`Invite ${step} failed${matchId === undefined ? "" : ` for match ${matchId}`}: ${reason}.`);
     this.name = "InviteStorageError";
   }
@@ -75,12 +86,19 @@ export function inviteFromRow(row: InviteRow): StoredInvite | null {
 }
 
 /** Runs one database call, turning a thrown network failure into an `InviteStorageError`. */
-async function call<T>(step: "save" | "find" | "accept", run: () => PromiseLike<T>, matchId?: string): Promise<T> {
+async function call<T>(step: Step, run: () => PromiseLike<T>, matchId?: string): Promise<T> {
   try {
     return await run();
   } catch {
     throw new InviteStorageError(step, "the database did not answer", matchId);
   }
+}
+
+/** The invite a row stands for; a row that breaks the invite rules throws. */
+function wellFormed(step: Step, row: InviteRow): StoredInvite {
+  const found = inviteFromRow(row);
+  if (found === null) throw new InviteStorageError(step, "the invite row is malformed");
+  return found;
 }
 
 /** An `InviteStore` over the `match_invite` table and the match tables. */
@@ -107,9 +125,43 @@ export class SupabaseInviteStore implements InviteStore {
     );
     if (error) throw new InviteStorageError("find", reasonOf(error));
     if (data === null) return null;
-    const found = inviteFromRow(data as unknown as InviteRow);
-    if (found === null) throw new InviteStorageError("find", "the invite row is malformed");
-    return found;
+    return wellFormed("find", data as unknown as InviteRow);
+  }
+
+  async openOf(host: string, now: number): Promise<StoredInvite[]> {
+    const { data, error } = await call("list", () =>
+      this.#db
+        .from("match_invite")
+        .select(COLUMNS)
+        .eq("host_id", host)
+        .is("joiner_id", null)
+        .gt("created_at", now - INVITE_LIFE_MS)
+        .order("created_at", { ascending: false }),
+    );
+    if (error) throw new InviteStorageError("list", reasonOf(error));
+    return (data as unknown as InviteRow[]).map((row) => wellFormed("list", row));
+  }
+
+  /**
+   * One conditional delete. A join (`accept_invite`) holds the row's lock until it commits: this delete then finds the
+   * invite joined and removes nothing. The other way round, the join finds no row. Only when nothing was removed is the
+   * invite read, to tell the host that their own invite was joined.
+   */
+  async cancel(code: string, host: string, now: number): Promise<CancelResult> {
+    const { data, error } = await call("cancel", () =>
+      this.#db
+        .from("match_invite")
+        .delete()
+        .eq("code", code)
+        .eq("host_id", host)
+        .is("joiner_id", null)
+        .gt("created_at", now - INVITE_LIFE_MS)
+        .select("code"),
+    );
+    if (error) throw new InviteStorageError("cancel", reasonOf(error));
+    if ((data as unknown[]).length > 0) return "cancelled";
+    const found = await this.find(code);
+    return found?.host === host && found.accepted !== null ? "started" : "unavailable";
   }
 
   /** Builds the match's rows (rows.ts) and saves them with the invite's use in one call to `accept_invite`. */

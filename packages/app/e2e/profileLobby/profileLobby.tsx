@@ -1,5 +1,7 @@
 // The test page behind profileLobby.e2e.ts (#842): the real signed-in online lobby (LobbyFlow) over a fake server
-// that answers My games with no games and the rating read with a made-up row.
+// that answers My games with no games and the rating read with a made-up row. It also holds five open invites (the
+// most there can be) for openInvites.e2e.ts, which can be cancelled; `?invites=failed` makes every read of them fail,
+// and `?invites=old` answers as a server from before them.
 import { createRoot } from "react-dom/client";
 import { memoryStore } from "../../src/platform/storage.ts";
 import { cardAffiliation, cardName, cardQuestion } from "../../src/testMode/fixture.ts";
@@ -22,18 +24,41 @@ const ROW = {
   updated_at: 5,
 };
 
+const invitesMode = new URLSearchParams(window.location.search).get("invites");
+const expiresAt = Date.UTC(2027, 0, 3, 12);
+const deadline = { rule: "graceThenLoss", days: 3 };
+let invites = [
+  { code: "WMWMWMW2", sides: { mode: "invitee" }, deadline, expiresAt },
+  { code: "ABCD2345", sides: { mode: "random" }, deadline: { rule: "defaultAnswer", days: 7 }, expiresAt },
+  { code: "EFGH6789", sides: { mode: "host", hostSide: "lio" }, deadline: { rule: "lossOnTime", days: 1 }, expiresAt },
+  { code: "JKLM2345", sides: { mode: "host", hostSide: "sae" }, deadline: null, expiresAt },
+  { code: "NPQR6789", sides: { mode: "random" }, deadline, expiresAt },
+];
+
+/** The invite function's answer, as a status and a body. */
+function inviteAnswer(sent: { action: string; code?: string }): [number, unknown] {
+  if (invitesMode === "failed") return [503, {}];
+  if (invitesMode === "old") return [400, { ok: false, error: { code: "illegalAnswer", message: "old" } }];
+  if (sent.action === "cancel") invites = invites.filter((one) => one.code !== sent.code);
+  return [200, sent.action === "list" ? { ok: true, invites } : { ok: true }];
+}
+
 const online: OnlineSetup = {
   auth: {
     url: "https://fake.supabase.test",
     anonKey: "fake",
-    fetch: (url) => {
-      const body: unknown = url.includes("/rest/v1/rating?") ? [ROW] : [];
-      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
+    fetch: (url, init) => {
+      const [status, body] = url.endsWith("/functions/v1/invite")
+        ? inviteAnswer(JSON.parse(init.body ?? "{}") as { action: string; code?: string })
+        : [200, url.includes("/rest/v1/rating?") ? [ROW] : []];
+      return Promise.resolve({ ok: status === 200, status, json: () => Promise.resolve(body) });
     },
   },
   store: memoryStore(),
   platform: "web",
-  copy: () => {},
+  copy: (text) => {
+    document.body.dataset.copied = text;
+  },
 };
 const play: PlaySetup = {
   clock: () => 0,

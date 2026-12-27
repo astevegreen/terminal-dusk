@@ -118,6 +118,110 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
   );
 
   it(
+    "openOf gives only the host's own invites that are unjoined and under 7 days old, newest first",
+    async () => {
+      const h = setup();
+      const host = h.freshHost();
+      const at = 1_700_000_000_000;
+      const mine = (createdAt: number): Invite => ({ ...invite(h), host, createdAt });
+      const [expired, older, joined, newer] = [at - INVITE_LIFE_MS, at - INVITE_LIFE_MS + 1, at - 2, at - 1].map(mine);
+      const deadline = { rule: "graceThenLoss", days: 3 } as const;
+      for (const one of [expired!, older!, joined!, { ...newer!, deadline }]) await h.store.save(one);
+      await h.store.save({ ...invite(h), host: h.freshHost(), createdAt: at });
+      await h.store.accept(joined!.code, h.joiner, h.write({ lio: h.joiner, sae: host }));
+      expect(await h.store.openOf(host, at)).toEqual([
+        { ...newer, deadline, accepted: null },
+        { ...older, accepted: null },
+      ]);
+      expect(await h.store.openOf(h.freshHost(), at)).toEqual([]);
+    },
+    timeout,
+  );
+
+  it(
+    "cancel removes only the host's own open invite; another player's, an unknown and an expired one all stay unavailable",
+    async () => {
+      const h = setup();
+      const host = h.freshHost();
+      const made = { ...invite(h), host };
+      await h.store.save(made);
+      expect(await h.store.cancel(made.code, h.third, made.createdAt)).toBe("unavailable");
+      expect(await h.store.cancel(h.code(), host, made.createdAt)).toBe("unavailable");
+      expect(await h.store.cancel(made.code, host, made.createdAt + INVITE_LIFE_MS)).toBe("unavailable");
+      expect(await h.store.find(made.code)).toEqual({ ...made, accepted: null });
+      expect(await h.store.cancel(made.code, host, made.createdAt + INVITE_LIFE_MS - 1)).toBe("cancelled");
+      expect(await h.store.find(made.code)).toBeNull();
+      expect(await h.store.cancel(made.code, host, made.createdAt)).toBe("unavailable");
+      const late = h.write({ lio: h.joiner, sae: host });
+      expect(await h.store.accept(made.code, h.joiner, late)).toBe("unavailable");
+      expect(await h.matches.load(late.record.matchId)).toBeNull();
+    },
+    timeout,
+  );
+
+  it(
+    "cancel of a joined invite says started to its host, unavailable to anyone else, and the match stands",
+    async () => {
+      const h = setup();
+      const made = invite(h);
+      await h.store.save(made);
+      const game = gameFor(h);
+      await h.store.accept(made.code, h.joiner, game);
+      expect(await h.store.cancel(made.code, h.host, made.createdAt)).toBe("started");
+      expect(await h.store.cancel(made.code, h.third, made.createdAt)).toBe("unavailable");
+      expect(await h.store.cancel(made.code, h.joiner, made.createdAt)).toBe("unavailable");
+      expect((await h.store.find(made.code))!.accepted).toEqual({ joiner: h.joiner, matchId: game.record.matchId });
+      expect(await h.matches.load(game.record.matchId)).not.toBeNull();
+    },
+    timeout,
+  );
+
+  it(
+    "a cancel and a join at once have exactly one winner",
+    async () => {
+      const h = setup();
+      const host = h.freshHost();
+      for (let round = 0; round < 6; round++) {
+        const made = { ...invite(h), host };
+        await h.store.save(made);
+        const game = h.write({ lio: h.joiner, sae: host });
+        const join = () => h.store.accept(made.code, h.joiner, game);
+        const cancel = () => h.store.cancel(made.code, host, made.createdAt);
+        // Each goes first in half the rounds.
+        const [joined, cancelled] =
+          round % 2 === 0
+            ? await Promise.all([join(), cancel()])
+            : (await Promise.all([cancel(), join()])).toReversed();
+        const stored = await h.matches.load(game.record.matchId);
+        if (joined === "accepted") {
+          expect(cancelled).toBe("started");
+          expect(stored).not.toBeNull();
+        } else {
+          expect([joined, cancelled]).toEqual(["unavailable", "cancelled"]);
+          expect(stored).toBeNull();
+        }
+      }
+    },
+    timeout,
+  );
+
+  it(
+    "cancelling one of five open invites frees its place, and only one",
+    async () => {
+      const h = setup();
+      const host = h.freshHost();
+      const mine = (): Invite => ({ ...invite(h), host });
+      const made = [0, 1, 2, 3, 4].map(mine);
+      for (const one of made) await h.store.save(one);
+      expect(await h.store.save(mine())).toBe("full");
+      expect(await h.store.cancel(made[2]!.code, host, made[2]!.createdAt)).toBe("cancelled");
+      expect(await h.store.save(mine())).toBe("saved");
+      expect(await h.store.save(mine())).toBe("full");
+    },
+    timeout,
+  );
+
+  it(
     "save lets only five of a host's invites made at once be stored (#1189)",
     async () => {
       const h = setup();
