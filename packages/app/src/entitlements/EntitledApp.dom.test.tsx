@@ -231,4 +231,19 @@ describe("an answer that arrives while a game runs (#686)", () => {
     expect(screen.textContent).toContain("You play LIO");
     expect(screen.textContent).not.toContain(OFFER_TEXT);
   });
+
+  it("never restarts a running tutorial", async () => {
+    const fake = fakeEntitlements();
+    fake.answerNext({ status: 200, body: [WEB_ROW] });
+    const release = fake.hold();
+    await mount(true, fake);
+    await press("Tutorial");
+    await settle();
+    expect(made).toHaveLength(1);
+    release();
+    await settle();
+    expect(fake.reads()).toHaveLength(1);
+    expect(made).toHaveLength(1);
+    expect(screen.querySelector(".tutorial-coach")).not.toBeNull();
+  });
 });

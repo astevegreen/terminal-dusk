@@ -5,9 +5,11 @@
 // so only a browser sees any of this. Screenshots go to SHOTS_DIR when it is set.
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { answerOnce, decisionOrGameOver, questionOf, walkToGameOverPanel } from "./answer.ts";
 import { valueOf, themeSettings } from "./contrastList.ts";
 import { parseColour } from "./cssReader.ts";
 import { openOffer } from "./fullGameOffer.ts";
+import { fixRandom } from "./start.ts";
 import { ALL_ROWS } from "./screenList.ts";
 
 type Theme = "terminal" | "newsDesk" | "dashboard";
@@ -102,6 +104,29 @@ test("the tutorial's own coach wears the terminal theme", async ({ page }) => {
   await expectLettering(coach, "terminal", "the coach");
   await expectButton(coach.getByRole("button").first(), "terminal", "the coach's first button");
   await shoot(page, "tutorial-coach");
+});
+
+test("the game over panel's New game button wears the game's theme", async ({ page }) => {
+  test.setTimeout(240_000);
+  await fixRandom(page, 668);
+  await page.goto("/");
+  await page.getByRole("radio", { name: "Easy" }).check();
+  await page.getByRole("button", { name: "Play a short game: The Thaw (Era 1)" }).click();
+  await page.getByRole("button", { name: "Play as LIO" }).click();
+  await expect(questionOf(page)).toBeVisible();
+  const gameOver = page.getByTestId("status-bar").getByText(/^Game over: /);
+  for (let step = 0; step < 300 && !(await gameOver.isVisible()); step++) {
+    await decisionOrGameOver(page);
+    if (await gameOver.isVisible()) break;
+    await answerOnce(page);
+  }
+  await walkToGameOverPanel(page);
+  await expectButton(
+    page.getByRole("dialog", { name: "Game over" }).getByRole("button", { name: "New game" }),
+    "terminal",
+    "the panel's New game",
+  );
+  await shoot(page, "game-over-panel");
 });
 
 test("the home menu's Full Game offer wears the menu's theme, its buy button readable when it can't be tapped", async ({

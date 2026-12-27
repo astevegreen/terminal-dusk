@@ -527,7 +527,7 @@ Decided by the owner on 27 Dec 2026, in chat: "1-3 as recommended. 4: the last 5
 2. After a refund, the games already running may be finished. Only starting new ones is limited.
 3. A buyer may have up to 20 online games at once.
 4. A buyer's last 5 online replays are kept for as long as they own the game. To keep more, they save a replay as a file on their own device and open it in the game later.
-5. Saving a replay to a file is part of what the purchase unlocks; opening a saved replay file is free for everyone. The owner, the same day in chat: "Only buyers save, but anyone can open a file."
+5. Saving a replay to a file is part of what the purchase unlocks; opening a saved replay file is free for everyone. The owner chose this the same day in chat, as option 1 of three put to them.
 
 ## Revised build order
 
