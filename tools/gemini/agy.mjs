@@ -22,29 +22,29 @@ export {
   resetsAt,
 } from "./agy-quota.mjs";
 
-// Every model runs at high effort; agy names the effort in the model id.
-export const EFFORT = "high";
+// Gemini reviews at medium effort, agy's Claude at high (owner, 27 Dec 2026); agy names the effort in the model id.
+export const GEMINI_EFFORT = "medium";
+export const CLAUDE_EFFORT = "high";
 
-// Which models review (owner, 21 and 22 Dec 2026): Gemini Helium, with the older fast models only as fallbacks, and
-// agy's Claude Opus behind them for a rail. Gemini's deep models (Argon, Carbon, Neon) have too little usage to spend
-// on reviews: they are never asked. Nor is agy's Sonnet.
+// Which models review (owner, 27 Dec 2026): Gemini Helium only, and agy's Claude Opus behind it for a rail. No other
+// Gemini model is asked, not even as a fallback. Nor is agy's Sonnet.
 //
-// LIGHT is the one list to edit when Google releases a model. It holds the fast models, the first to ask first, as
-// agy names them without the effort. Only the family, the words after the version (an id may have none), is matched
-// against what `agy models` lists, so:
-// - a retired model (3.8 Flash) drops out by itself, and may stay in this list;
-// - a new version of a known family ("gemini-5-helium") is picked up by itself, ahead of the older version and of
+// LIGHT holds the Gemini models a review asks, the first to ask first, as agy names them without the effort. Only the
+// family, the words after the version (an id may have none), is matched against what `agy models` lists, so:
+// - a new version of a family in it ("gemini-5-helium") is picked up by itself, ahead of the older version and of
 //   an id with no version;
-// - a new fast family is one new line at the top.
-export const LIGHT = ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash"];
-// The families that are never asked. A Gemini family in neither list is new: unsorted() names it for the report.
-export const HEAVY = ["argon", "carbon", "neon"];
+// - a retired model drops out by itself;
+// - another family is asked only once it is added here.
+export const LIGHT = ["gemini-helium"];
+// Every Gemini family that is never asked: the deep ones (Argon, Carbon, Neon) and the older fast ones (Hydrogen,
+// Flash). A family in neither list is new: unsorted() names it for the report.
+export const HEAVY = ["argon", "carbon", "neon", "hydrogen", "flash"];
 
 // The family is what follows the version, if there is one, and may be more than one word ("flash-lite").
 const family = (base) => base.replace(/^gemini-(?:\d+(?:\.\d+)*-)?/, "");
-// A Gemini model at this effort, as agy lists it: gemini-<version>-<family>-<effort>, or gemini-<family>-<effort>
-// ("gemini-helium-high"). agy's orchestrators ("gemini-pro-orchestrator") name no effort, so they never match.
-const LISTED = new RegExp(String.raw`^gemini-(?:(\d+(?:\.\d+)*)-)?([a-z]+(?:-[a-z]+)*)-${EFFORT}$`);
+// A Gemini model at GEMINI_EFFORT, as agy lists it: gemini-<version>-<family>-<effort>, or gemini-<family>-<effort>
+// ("gemini-helium-medium"). agy's orchestrators ("gemini-pro-orchestrator") name no effort, so they never match.
+const LISTED = new RegExp(String.raw`^gemini-(?:(\d+(?:\.\d+)*)-)?([a-z]+(?:-[a-z]+)*)-${GEMINI_EFFORT}$`);
 // Versions ("3.8", "5-5") newest first, number by number, so "10" is newer than "9"; no version (undefined or "") is
 // older than any. No localeCompare: it differs by locale; a tie on every number falls back to a code-unit comparison.
 export function newerFirst(a = "", b = "") {
@@ -68,10 +68,10 @@ export function listModels(run) {
   return ids.length > 0 ? ids : null;
 }
 
-// The models a review asks, in order: the fast families newest first, and within a family the newest version
-// first. `listed` is listModels' answer; with none, LIGHT is asked as written, and a retired model passes to the next.
+// The Gemini models a review asks: LIGHT's families in its order, and within a family the newest version first.
+// `listed` is listModels' answer; with none, LIGHT is asked as written.
 export function lightModels(listed, light = LIGHT) {
-  if (!listed) return light.map((base) => `${base}-${EFFORT}`);
+  if (!listed) return light.map((base) => `${base}-${GEMINI_EFFORT}`);
   const families = light.map(family);
   return listed
     .map((id) => ({ id, m: LISTED.exec(id) }))
@@ -90,14 +90,14 @@ export function unsorted(listed, light = LIGHT, heavy = HEAVY) {
 // ("claude-opus-6-high" needs no edit here); null when agy no longer offers one.
 export const OPUS = "claude-opus-5-5";
 export function opusModel(listed) {
-  if (!listed) return `${OPUS}-${EFFORT}`;
-  const named = new RegExp(String.raw`^claude-opus-(\d+(?:-\d+)*)-${EFFORT}$`);
+  if (!listed) return `${OPUS}-${CLAUDE_EFFORT}`;
+  const named = new RegExp(String.raw`^claude-opus-(\d+(?:-\d+)*)-${CLAUDE_EFFORT}$`);
   const versions = listed.filter((id) => named.test(id)).sort((a, b) => newerFirst(named.exec(a)[1], named.exec(b)[1]));
   return versions[0] ?? null;
 }
 
-// Who is asked, in order, by kind of review: the fast Gemini models (`light`, Helium first), and for a rail, which
-// waits when nobody answers, agy's Opus after them (owner, 22 Dec 2026).
+// Who is asked, in order, by kind of review: Helium (`light`), and for a rail, which waits when nobody answers, agy's
+// Opus after it (owner, 22 and 27 Dec 2026).
 export const ORDERS = {
   deep: ({ light }) => light,
   standard: ({ light }) => light,
@@ -106,18 +106,18 @@ export const ORDERS = {
 };
 
 // What a script asks: { models, note }. `note` is a line for the report when agy lists a Gemini family nobody has
-// sorted, or none of the fast ones. With nobody to ask, the review cannot run, and the error says which list to edit.
+// sorted, or no Helium at GEMINI_EFFORT. With nobody to ask, the review cannot run, and the error says which list to edit.
 export function reviewModels(run, order = "gemini") {
   const listed = listModels(run);
   const light = lightModels(listed);
-  const none = `agy lists none of the fast Gemini models this script knows (${LIGHT.join(", ")}): add the current one to LIGHT in tools/gemini/agy.mjs`;
+  const none = `agy lists none of the Gemini models reviews ask (${LIGHT.join(", ")}) at ${GEMINI_EFFORT} effort: check LIGHT and GEMINI_EFFORT in tools/gemini/agy.mjs`;
   const models = ORDERS[order]({ light, opus: opusModel(listed) }).filter(Boolean);
   if (models.length === 0) throw new Error(none);
   const fresh = unsorted(listed);
   const notes = [
     light.length === 0 ? `No Gemini model reviews: ${none}.` : "",
     fresh.length
-      ? `New Gemini model in agy: ${fresh.join(", ")}. No review asks it yet: if it is a fast, cheap model, add it to LIGHT in tools/gemini/agy.mjs; if not, to HEAVY.`
+      ? `New Gemini model in agy: ${fresh.join(", ")}. No review asks it: if the owner wants it to review, add it to LIGHT in tools/gemini/agy.mjs; if not, to HEAVY.`
       : "",
   ];
   return { models, note: notes.filter(Boolean).join("\n") };

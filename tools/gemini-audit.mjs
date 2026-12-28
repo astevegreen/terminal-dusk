@@ -131,8 +131,8 @@ function post(kind, number, text) {
 }
 
 // The answering model may be a Claude model (agy.mjs, ORDERS); the by-line names it. The model-list note (agy lists
-// a Gemini model nobody has sorted, or none of the fast ones) is quoted under the by-line, line by line, so a note of
-// two lines stays two lines; YODC's and the course's audits post it the same way.
+// a Gemini model nobody has sorted, or no Helium at the effort reviews use) is quoted under the by-line, line by line,
+// so a note of two lines stays two lines; YODC's and the course's audits post it the same way.
 export const report = (label, answer) =>
   [
     `**Gemini audit: ${label}**`,
