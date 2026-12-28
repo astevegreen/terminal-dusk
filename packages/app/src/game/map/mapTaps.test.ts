@@ -2,7 +2,7 @@
 // and which country a tap goes to where two tap targets overlap.
 import { describe, expect, it } from "vitest";
 import { PLAQUE, PLAQUE_LARGE } from "./markerForm.ts";
-import { aimedElsewhere, byMouse, tapAction, tappedCountry, targetOf } from "./mapTaps.ts";
+import { REPEAT_TAP_MS, aimedElsewhere, byMouse, repeatsPick, tapAction, tappedCountry, targetOf } from "./mapTaps.ts";
 import type { TapContext } from "./mapTaps.ts";
 
 const tap = (over: Partial<TapContext>): string =>
@@ -54,6 +54,26 @@ describe("a tap while a decision asks for a country", () => {
   });
   it("from the keyboard on a glowing country picks it at once", () => {
     expect(tap({ pick: "glow", form: "badge", whole: true, keyboard: true })).toBe("pick");
+  });
+});
+
+describe("a tap again on the country just picked", () => {
+  const last = { country: "cuba", at: 1000 };
+  const again = (over: Partial<Parameters<typeof repeatsPick>[1]>): boolean =>
+    repeatsPick(last, { country: "cuba", pick: null, keyboard: false, now: 1200, ...over });
+  it("repeats the pick while the game asks for nothing, or no longer offers the country", () => {
+    expect(again({})).toBe(true);
+    expect(again({ pick: "dim" })).toBe(true);
+  });
+  it("is a pick of its own once the country glows again", () => {
+    expect(again({ pick: "glow" })).toBe(false);
+  });
+  it("is a tap like any other after a pause, on another country, from the keyboard, or with no pick before it", () => {
+    expect(again({ now: 1000 + REPEAT_TAP_MS - 1 })).toBe(true);
+    expect(again({ now: 1000 + REPEAT_TAP_MS })).toBe(false);
+    expect(again({ country: "mexico" })).toBe(false);
+    expect(again({ keyboard: true })).toBe(false);
+    expect(repeatsPick(null, { country: "cuba", pick: null, keyboard: false, now: 1200 })).toBe(false);
   });
 });
 

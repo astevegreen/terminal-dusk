@@ -150,7 +150,7 @@ test("a play through a real turn: the lifted card's Points button answers it, an
   let played = "";
   for (let i = 0; i < (await own.count()) && played === ""; i++) {
     await own.nth(i).click();
-    const points = liftedCard(page).getByRole("button", { name: /^Spend / });
+    const points = liftedCard(page).getByRole("button", { name: /^Play for / });
     if ((await points.count()) === 0) continue;
     played = await liftedCard(page).locator(".hand-card-name").innerText();
     await points.click();

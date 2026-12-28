@@ -134,7 +134,7 @@ function choosePlay(walk: Walk, names: string[]): { name: string; use: string } 
   const leaves = names.find((n) => lio(n) && walk.cards.get(n)?.leaves === true);
   if (unseen(walk, "card opened from Removed") && leaves) return { name: leaves, use: "Play the event" };
   const rival = names.find((n) => !lio(n));
-  if (rival) return { name: rival, use: "Spend" };
+  if (rival) return { name: rival, use: "Play for" };
   return null;
 }
 
@@ -151,7 +151,7 @@ async function play(walk: Walk): Promise<void> {
   }
   for (const name of names) {
     await lift(page, name);
-    if ((await useLifted(page, "Spend")) || (await useLifted(page, "Play the event"))) return;
+    if ((await useLifted(page, "Play for")) || (await useLifted(page, "Play the event"))) return;
   }
   throw new Error("no card in the hand could be played");
 }

@@ -1,7 +1,7 @@
 // Card buttons and the points prompt show the points a play will really give (#914), at 844x390 and 1280x800 on the
 // card test page (cards/cards.tsx, the real game view on the six-region map): with Desert Storm Coalition's -1 in
 // force for LIO, a card in LIO's hand shows its points now on its chip, underlined, with why on a hover; the open card
-// says "Points now 1: 2, -1 Desert Storm Coalition" and its Spend button gives the same number; with a ready Unified
+// says "Points now 1: 2, -1 Desert Storm Coalition" and its points button gives the same number; with a ready Unified
 // command, "+1 Unified command" the same way; the card with the longest text still opens whole with that line.
 import { expect, test } from "@playwright/test";
 import type { Page, TestInfo } from "@playwright/test";
@@ -47,14 +47,14 @@ async function cardWorthTwo(page: Page): Promise<{ index: number; printed: numbe
   return { index, printed: Number(texts[index]) };
 }
 
-const spendText = (n: number): string => `Spend ${n} point${n === 1 ? "" : "s"}`;
+const spendText = (n: number): string => `Play for ${n} point${n === 1 ? "" : "s"}`;
 
 // On the frozen deck (frozenDeck.ts), so a card batch cannot take away or change the card named below.
 frozenTest(
-  "with Desert Storm Coalition's -1 in force, the chip, the open card and its Spend button give the points now",
+  "with Desert Storm Coalition's -1 in force, the chip, the open card and its points button give the points now",
   async ({ page }, testInfo) => {
     await openCardsPage(page);
-    // A card of LIO's own worth 2: the seeded hand's first such card can be SAE's, whose Spend button says more (#1106).
+    // A card of LIO's own worth 2: the seeded hand's first such card can be SAE's, whose points button says more (#1106).
     await show(page, { ask: "play", modifiers: [], hand: ["e1-lio-010"] });
     const { index, printed } = await cardWorthTwo(page);
     await show(page, { ask: "play", modifiers: [desertStorm] });

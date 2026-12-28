@@ -80,7 +80,7 @@ describe("prompts with the tutorial's reasons (#641)", () => {
     const out = html(play, { place: { card: "c2" }, unavailable: refusing(isCard("c1")) });
     expect(buttons(out)).toEqual([
       ["Play the event", true],
-      ["Spend the points", true],
+      ["Play for its points", true],
     ]);
   });
 });

@@ -46,7 +46,7 @@ describe("a play (playCardAs)", () => {
   const d = decision("playCardAs", play);
   it("puts each card's play buttons on that card, named for what they do (#775)", () => {
     expect(drawn(d, { card: "a" })).toEqual({
-      texts: ["Play the event", "Spend the points"],
+      texts: ["Play the event", "Play for its points"],
       sent: [
         { kind: "playCardAs", card: "a", as: "event" },
         { kind: "playCardAs", card: "a", as: "points" },
@@ -54,7 +54,7 @@ describe("a play (playCardAs)", () => {
     });
     // Card b is SAE's, so LIO plays it for the points only; its event happens unless the points go to the tech race
     // (#1083: the engine drops the event only then, and only after Points first).
-    expect(drawn(d, { card: "b" }).texts).toEqual(["Spend the points (SAE's event happens unless you tech race)"]);
+    expect(drawn(d, { card: "b" }).texts).toEqual(["Play for its points (SAE's event happens unless you tech race)"]);
   });
   it("says each card's points as its label gives them: own, rival and neutral cards (#775)", () => {
     const uses = decision("playCardAs", {
@@ -69,9 +69,9 @@ describe("a play (playCardAs)", () => {
     });
     const texts = (card: string) =>
       buttonsOf(createElement(decisionPrompts.playCardAs, props(card))).map((b) => b.text);
-    expect(texts("own")).toEqual(["Play the event", "Spend 3 points"]);
-    expect(texts("rival")).toEqual(["Spend 1 point (SAE's event happens unless you tech race)"]);
-    expect(texts("neutral")).toEqual(["Play the event", "Spend 2 points"]);
+    expect(texts("own")).toEqual(["Play the event", "Play for 3 points"]);
+    expect(texts("rival")).toEqual(["Play for 1 point (SAE's event happens unless you tech race)"]);
+    expect(texts("neutral")).toEqual(["Play the event", "Play for 2 points"]);
   });
   it("puts the question in the thin banner with a hint to tap a card, and no card buttons anywhere else", () => {
     const thin = html(d, "thin");
@@ -104,7 +104,7 @@ describe("the other card decisions", () => {
   it("extraPlay: the plays go on the cards and Pass stays in the decision's region", () => {
     const d = decision("extraPlay", play);
     expect(drawn(d, "banner").texts).toEqual(["Pass"]);
-    expect(drawn(d, { card: "c" }).texts).toEqual(["Play the event", "Spend the points"]);
+    expect(drawn(d, { card: "c" }).texts).toEqual(["Play the event", "Play for its points"]);
   });
   it("chooseCard: each card's pick is on that card, as Choose this card", () => {
     const d = decision("chooseCard", { from: "hand" });

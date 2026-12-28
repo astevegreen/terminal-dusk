@@ -215,7 +215,7 @@ in brackets.
 | Home menu       | a slim panel on the live map                                                                                                                          |                                    | the games against the AI, Tutorial, Continue game, Play online, Replays, Codex, Settings; the AI difficulty and Mute; Test mode (dev only) in the map corner                                          |
 | Credit          | bottom-right corner, small                                                                                                                            |                                    | "Blue Marble imagery: NASA Earth Observatory"                                                                                                                                                         |
 
-Card buttons say what they do: "Play the event" and "Spend 3 points" (or "Spend 3 points (SAE's event happens)" for a
+Card buttons say what they do: "Play the event" and "Play for 3 points" (or "Play for 3 points (SAE's event happens)" for a
 rival card), then "Place influence", "Intervene", "Realign", "Tech race" and "Leave the points unspent". When a rival
 card is played for points, "Event first" and "Points first" choose when its event happens. Each button answers one
 decision the rules ask, in turn, and an answer once given is final (Product calls, Undo: free undo while building an
@@ -256,7 +256,7 @@ the status text and the Details panel say "Scoring the era" (Claude's reading an
 |            | +-------------+  3  Card name                    LIO card |           |
 |            | |   picture   |     The card's full text, never cut off.  |           |
 |            | |             |                                           |           |
-|            | +-------------+  [ Play the event ]  [ Spend 3 points ]   |           |
+|            | +-------------+  [ Play the event ]  [ Play for 3 points ]   |           |
 |            +-----------------------------------------------------------+           |
 | [3 Card][ ^^^^ ][4 Card][1 Card][3 Card][2 Card][4 Card][2 Card]  SAE 7  Deck 40   |
 +------------------------------------------------------------------------------------+
@@ -284,8 +284,8 @@ every country clear of the furniture and shows plaques wherever they fit, as at 
      shows, and the map returns to the whole view.
 2. **Your turn.** The banner says "Your move: play a card" and your home box pulses. Online, your emblem's ring starts
    to run down (note 5). The hand strip comes alive.
-3. **You tap a card.** It lifts, whole, with "Play the event" and "Spend 3 points".
-4. **You choose an action.** "Spend 3 points" offers Place influence, Intervene, Realign, the Tech race, or leaving
+3. **You tap a card.** It lifts, whole, with "Play the event" and "Play for 3 points".
+4. **You choose an action.** "Play for 3 points" offers Place influence, Intervene, Realign, the Tech race, or leaving
    the points unspent. For a rival card you first choose whether its event happens before or after.
 5. **You place influence.**
    - The banner asks "LIO: place 1 influence (3 points left) — tap a glowing country".
