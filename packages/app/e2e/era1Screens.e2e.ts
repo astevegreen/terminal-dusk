@@ -37,7 +37,7 @@ async function spendFromHand(page: Page, start: RegExp): Promise<boolean> {
 async function answerAsSae(page: Page): Promise<void> {
   const question = await questionOf(page).innerText();
   const pick = contested(page).locator(".dm-pick");
-  if (question.includes("play a card for its event or its points") && (await spendFromHand(page, /^Spend/))) return;
+  if (question.includes("play a card for its event or its points") && (await spendFromHand(page, /^Play for/))) return;
   if (question.includes("before or after your points")) {
     return playedCard(page).getByRole("button", { name: "Points first", exact: true }).click();
   }
@@ -68,7 +68,7 @@ async function untilLioPlaysAgainstControl(page: Page): Promise<void> {
 async function spendOnePoint(page: Page): Promise<void> {
   for (let i = 0; i < (await stripChips(page).count()); i++) {
     await stripChips(page).nth(i).click();
-    const spend = liftedCard(page).getByRole("button", { name: "Spend 1 point", exact: true });
+    const spend = liftedCard(page).getByRole("button", { name: "Play for 1 point", exact: true });
     if ((await spend.count()) > 0) return spend.click();
   }
   throw new Error("no card in LIO's hand is worth 1 point");

@@ -52,6 +52,26 @@ export function resolveTap(context: TapContext, zoom: () => boolean): TapAction 
   return action === "zoom" && !zoom() ? tapAction({ ...context, whole: false }) : action;
 }
 
+/** The country the player picked last, and when they last tapped it (ms). */
+export type LastPick = { country: CountryId; at: number };
+
+/** A tap on the country just picked repeats that pick when it comes within this time of the last tap there. */
+export const REPEAT_TAP_MS = 1500;
+
+/**
+ * Whether a pointer's tap only repeats the pick just made: the same country, tapped again quickly, while the game shows
+ * that pick and asks for nothing yet, or no longer offers the country. Such a tap does nothing. It opens no details
+ * box, which would cover the map in the middle of a placing, and it is not kept for the next decision, which would
+ * spend a point the player may not mean to. A country that glows again is picked again.
+ */
+export function repeatsPick(
+  last: LastPick | null,
+  tap: { country: CountryId; pick: PickState; keyboard: boolean; now: number },
+): boolean {
+  if (last === null || tap.keyboard || tap.pick === "glow") return false;
+  return tap.country === last.country && tap.now - last.at < REPEAT_TAP_MS;
+}
+
 /**
  * A marker's tap target on screen: its drawn plaque or badge, at least 44 px each way (a badge's is a 44 px square
  * until a big screen draws the badge larger, #879), as markers.css sizes the marker.

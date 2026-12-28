@@ -2,6 +2,7 @@
 // A finger's tap that lands just after the map area changed height (the lasting chips' row going or coming on a phone)
 // answers only when it lands on the country it was aimed at (ZoomableMap.tsx, mapTaps.ts aimedElsewhere). The map runs
 // in a stand-in page, which has no layout: this test gives the map area its size and says when it changed.
+// Then quick repeated clicks on the country just picked (mapTaps.ts repeatsPick): none opens its details box.
 import type { AnswerValue } from "@terminal-dusk/engine";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -105,5 +106,60 @@ describe("a tap just after the map changed height", () => {
     expect(moved(far)).toBeLessThan(22);
     await tap(far);
     expect(onAnswer).toHaveBeenCalledExactlyOnceWith(answerFor(far));
+  });
+
+  describe("quick clicks on the country just picked", () => {
+    const [picked, other] = [ids[0]!, ids[1]!];
+    const choices = ids.map((id) => ({ text: id, value: answerFor(id), country: id }));
+    const box = () => screen.querySelector<HTMLElement>(".dm-details")?.dataset.country ?? null;
+    /** Picks a country; the placing then plays, and the screen asks for nothing meanwhile. */
+    const pickOne = async () => {
+      const onAnswer = vi.fn();
+      await render(<ZoomableMap pub={pub} choices={choices} onAnswer={onAnswer} />);
+      await tap(picked);
+      expect(onAnswer).toHaveBeenCalledExactlyOnceWith(answerFor(picked));
+      await render(<ZoomableMap pub={pub} />);
+      return onAnswer;
+    };
+
+    it("open no details box and send nothing, for as long as the quick clicks go on", async () => {
+      const onAnswer = await pickOne();
+      for (let i = 0; i < 4; i++) {
+        now += 600;
+        await tap(picked);
+        expect(box()).toBeNull();
+      }
+      expect(onAnswer).toHaveBeenCalledTimes(1);
+    });
+
+    it("place again as soon as the next decision offers the country", async () => {
+      const onAnswer = await pickOne();
+      now += 100;
+      await tap(picked);
+      await render(<ZoomableMap pub={pub} choices={choices} onAnswer={onAnswer} />);
+      now += 100;
+      await tap(picked);
+      expect(onAnswer).toHaveBeenCalledTimes(2);
+    });
+
+    it("open the details of another country, and of this one after a pause", async () => {
+      await pickOne();
+      now += 100;
+      await tap(other);
+      expect(box()).toBe(other);
+      now += 5000;
+      await tap(picked);
+      expect(box()).toBe(picked);
+    });
+
+    it("from the keyboard open its details at once", async () => {
+      await pickOne();
+      await act(async () => {
+        screen
+          .querySelector(`.dm-marker[data-country="${picked}"] button`)!
+          .dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
+      });
+      expect(box()).toBe(picked);
+    });
   });
 });

@@ -32,7 +32,7 @@ export type PromptProps = {
   /** The public resolution stack from the frame, bottom first: it shows which card's effect is asking. */
   stack: readonly StackFrame[];
   question: CardQuestion;
-  /** A card's points as its label gives them, for "Spend 3 points" (#775); left out, "Spend the points". Display data. */
+  /** A card's points as its label gives them, for "Play for 3 points" (#775); left out, "Play for its points". Display data. */
   points?: CardPoints | undefined;
   /**
    * The card in play (the front of the public inPlay list), when this screen shows it open: the decisions that follow

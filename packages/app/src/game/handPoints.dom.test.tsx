@@ -2,7 +2,7 @@
 // Card buttons and the points prompt show the points a play will really give (#914): a card in the viewer's hand shows
 // the points it would give if played for its points now (a modifier in force, a ready Unified command), underlined,
 // with why on a hover, to a screen reader and on the open card ("Points now 1: 2, -1 Test card 9"), and its
-// "Spend 1 point" button says the same number. The numbers come from the host (handPointsIn); every other card shown
+// "Play for 1 point" button says the same number. The numbers come from the host (handPointsIn); every other card shown
 // keeps its printed points.
 import type { ActiveModifier, Decision } from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
@@ -131,7 +131,7 @@ describe("a card in the hand whose points a modifier changed", () => {
     expect(chipOf(card).getAttribute("aria-label")).toContain(`(${printed(card)}, -1 Test card 9)`);
   });
 
-  it("says why on the open card, and its Spend button gives the same number", async () => {
+  it("says why on the open card, and its points button gives the same number", async () => {
     const frame = frameWith([lioMinusOne("t9")]);
     const card = cardOf(frame);
     const now = printed(card)! - 1;
@@ -143,7 +143,7 @@ describe("a card in the hand whose points a modifier changed", () => {
     );
     expect(open.querySelector(".lifted-head .strip-chip-points")!.textContent).toBe(String(now));
     const buttons = [...open.querySelectorAll("button")].map((b) => b.textContent);
-    expect(buttons).toContain(`Spend ${now} point${now === 1 ? "" : "s"}`);
+    expect(buttons).toContain(`Play for ${now} point${now === 1 ? "" : "s"}`);
   });
 
   it("leaves the Discard pile's cards at their printed points", async () => {

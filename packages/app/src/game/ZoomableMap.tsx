@@ -6,7 +6,8 @@
 // whole list (shownZoom).
 // A tap on a country (#772) follows mapTaps.ts: it picks a glowing country, zooms into the region of a badge on the
 // whole map, or opens the country's details box, the one piece of state here that changes on a tap. Where two tap
-// targets overlap, the nearer centre wins. A click from the keyboard or a screen reader picks at once.
+// targets overlap, the nearer centre wins. A click from the keyboard or a screen reader picks at once. A quick tap
+// again on the country just picked, before it can be picked again, does nothing.
 import type { AnswerValue, CountryId, GameEvent, PublicState, RegionId } from "@terminal-dusk/engine";
 import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { picksByCountry } from "../countryChoices.ts";
@@ -39,7 +40,8 @@ import { pickState, tappable, type MapPicks } from "./map/mapPicks.ts";
 import { useListPicks } from "./map/pausedPicks.ts";
 import { MapPanel } from "./map/MapPanel.tsx";
 import type { MapMode } from "./map/MapPanel.tsx";
-import { aimedElsewhere, resolveTap, tappedCountry, targetOf } from "./map/mapTaps.ts";
+import { aimedElsewhere, repeatsPick, resolveTap, tappedCountry, targetOf } from "./map/mapTaps.ts";
+import type { LastPick } from "./map/mapTaps.ts";
 import type { MarkerHandlers, TapHow } from "./map/Marker.tsx";
 import { nextPulse } from "./map/pulse.ts";
 import { cssLength } from "./map/uiScale.ts";
@@ -119,6 +121,7 @@ function ZoomableMapInner({
   // The latest of what the handlers read, so the handlers stay the same object and the markers' memo holds.
   const latest = useRef({ picks, onAnswer, layout, pub });
   latest.current = { picks, onAnswer, layout, pub };
+  const lastPick = useRef<LastPick | null>(null);
 
   /** Opens the details box of `country`, on the side of it where it fits. */
   const openDetails = useCallback((country: CountryId) => {
@@ -166,6 +169,12 @@ function ZoomableMapInner({
           keyboard: how.keyboard,
           mouse: !how.keyboard && how.mouse === true,
         };
+        const at = performance.now();
+        if (repeatsPick(lastPick.current, { country, pick: context.pick, keyboard: how.keyboard, now: at })) {
+          lastPick.current = { country, at };
+          return;
+        }
+        lastPick.current = null;
         const action = resolveTap(context, () => {
           const region = regionOf(now.layout, now.pub, country);
           return region !== undefined && ctl?.frame(region.rect, region.id) === true;
@@ -175,10 +184,11 @@ function ZoomableMapInner({
           // The map changed height a moment ago (the chips' row on a phone), and the finger was aimed at another country.
           const was = ctl?.before() ?? null;
           if (pointed !== null && was !== null) {
-            const at = on(pointed, was);
-            if (aimedElsewhere(country, at, was.view, pointed.countries, pointed.target)) return;
+            const aimed = on(pointed, was);
+            if (aimedElsewhere(country, aimed, was.view, pointed.countries, pointed.target)) return;
           }
           setOpen(null);
+          lastPick.current = { country, at };
           now.onAnswer(choice.value);
         } else if (action !== "zoom") openDetails(country);
       },

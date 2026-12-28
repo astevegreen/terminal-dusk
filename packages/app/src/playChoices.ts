@@ -1,6 +1,6 @@
 // The play prompts' choices (#775): every card in the hand with the uses the decision allows for its kind (own, rival
 // or neutral, sorted as whoseCard in the engine's decisions.ts), each named for what it does on the card: "Play the
-// event", or "Spend 3 points" with "(SAE's event happens)" for a rival's card. The points are the card's label's;
+// event", or "Play for 3 points" with "(SAE's event happens)" for a rival's card. The points are the card's label's;
 // the UI works nothing out (hard rule 2). Split from cardPrompts.tsx, which draws them.
 import type { CardId, PlayUse, Side } from "@terminal-dusk/engine";
 import type { CardAffiliation, PromptProps } from "./promptTypes.ts";
@@ -19,23 +19,26 @@ function kindOf(card: CardId, side: Side, affiliation: CardAffiliation): "own" |
   return owner === side ? "own" : "rival";
 }
 
-/** "Spend 3 points", from the card's points as its label gives them; the UI works nothing out (hard rule 2). */
-function spendText(points: number | undefined): string {
-  if (points === undefined) return "Spend the points";
-  return `Spend ${points} point${points === 1 ? "" : "s"}`;
+/**
+ * "Play for 3 points", from the card's points as its label gives them; the UI works nothing out (hard rule 2). Never
+ * "Spend 3 points": players read that as the card's price, with no points to pay it.
+ */
+function pointsText(points: number | undefined): string {
+  if (points === undefined) return "Play for its points";
+  return `Play for ${points} point${points === 1 ? "" : "s"}`;
 }
 
 /**
- * What a use's button says on its card (#775): "Play the event", or "Spend 3 points", with "(SAE's event happens)"
- * after it for a rival's card, whose event happens unless its points go to the tech race, which cancels it
+ * What a use's button says on its card (#775): "Play the event", or "Play for 3 points", with "(SAE's event
+ * happens)" after it for a rival's card, whose event happens unless its points go to the tech race, which cancels it
  * (docs/design/core-loop.md; the rule is the engine's). The order question that follows does not name the tech race.
  */
 function playText(as: PlayUse, card: CardId, side: Side, { affiliation, points }: Readonly<PromptProps>): string {
   if (as === "event") return "Play the event";
   const owner = affiliation(card);
   const rival = owner !== undefined && owner !== "neutral" && owner !== side ? owner : undefined;
-  const spend = spendText(points?.(card));
-  return rival === undefined ? spend : `${spend} (${SIDE_NAME[rival]}'s event happens unless you tech race)`;
+  const text = pointsText(points?.(card));
+  return rival === undefined ? text : `${text} (${SIDE_NAME[rival]}'s event happens unless you tech race)`;
 }
 
 /** Every card in the hand, with the uses the decision allows for that card's kind. */

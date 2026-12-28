@@ -100,7 +100,7 @@ async function play(live: Live): Promise<void> {
   for (const name of names) {
     await lift(page, name);
     if (wants(live, "lifted card")) await check(live, "lifted card");
-    if (await useLifted(page, "Spend")) return;
+    if (await useLifted(page, "Play for")) return;
   }
   for (const name of names) {
     await lift(page, name);

@@ -291,7 +291,7 @@ export async function playFromStrip(page: Page): Promise<void> {
     if ((await chip.getAttribute("aria-expanded")) !== "true") await chip.click();
     const buttons = answerButtons(liftedCard(page));
     const names = await buttons.allTextContents();
-    const pick = names.find((n) => n.startsWith("Spend")) ?? names[0];
+    const pick = names.find((n) => n.startsWith("Play for")) ?? names[0];
     if (pick === undefined || !(await tapAnswer(page, buttons.getByText(pick, { exact: true })))) continue;
     await expect(liftedCard(page)).toHaveCount(0);
     return;

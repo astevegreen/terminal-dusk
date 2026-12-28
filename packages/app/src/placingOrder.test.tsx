@@ -64,7 +64,7 @@ describe("the spend button for a rival's card names the tech race (#1083)", () =
       affiliation: () => "sae" as const,
     };
     expect(buttonsOf(createElement(decisionPrompts.playCardAs, props)).map((b) => b.text)).toEqual([
-      "Spend the points (SAE's event happens unless you tech race)",
+      "Play for its points (SAE's event happens unless you tech race)",
     ]);
   });
 });

@@ -19,7 +19,7 @@ export type PromptData = Pick<
 > & {
   /** The card in play, when it is shown open with the waiting decision's buttons (#775). */
   played: CardId | undefined;
-  /** The points a card in the viewer's hand gives now (#914), for "Spend 3 points"; `points` is the printed value. */
+  /** The points a card in the viewer's hand gives now (#914), for "Play for 3 points"; `points` is the printed value. */
   handPoints: CardPoints | undefined;
 };
 

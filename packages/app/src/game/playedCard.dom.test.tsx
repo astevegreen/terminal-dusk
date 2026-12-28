@@ -122,7 +122,7 @@ describe("the card in play answers the engine's decisions one at a time, from th
     ]);
   });
 
-  it("opens straight after a hand card's Spend: the hand card closes and the card in play takes the next decision", async () => {
+  it("opens straight after a hand card's points button: the hand card closes and the card in play takes the next decision", async () => {
     const play: Decision = {
       id: "d0",
       side: "lio",
@@ -137,9 +137,9 @@ describe("the card in play answers the engine's decisions one at a time, from th
     expect(card()).toBeNull();
     await click(page.querySelector<HTMLElement>('.strip-chip[aria-label^="Test card 9,"]')!);
     const spend = [...page.querySelectorAll<HTMLButtonElement>(".game-lifted button")].find((b) =>
-      b.textContent?.startsWith("Spend"),
+      b.textContent?.startsWith("Play for"),
     )!;
-    expect(spend.textContent).toBe("Spend 3 points (SAE's event happens unless you tech race)");
+    expect(spend.textContent).toBe("Play for 3 points (SAE's event happens unless you tech race)");
     await click(spend);
     expect(sent).toEqual([{ kind: "playCardAs", card: PLAYED, as: "points" }]);
     // The engine moves the card from the hand to play and asks the next question about it.
