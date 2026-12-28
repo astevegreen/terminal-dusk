@@ -6,11 +6,12 @@ import path from "node:path";
 import { askFirstAvailable, askModel, buildPrompt, lightModels, parseReply } from "./agy.mjs";
 import { API, API_NOTE, CONTEXT, NO_API, apiFor, apiPrompt, geminiApi, parseApiReply, postApi } from "./gemini-api.mjs";
 
-// Sample ids, as agy names them. Only the fast Gemini ones are ever asked (agy.mjs, LIGHT); the rest show how the
-// API treats any other id.
-const HYDROGEN = "gemini-4-hydrogen-high";
-const FLASH = "gemini-3.8-flash-high";
-const ARGON = "gemini-4-argon-high";
+// Sample ids, as agy names them. Of Gemini's only Helium is ever asked (agy.mjs, LIGHT); the rest show how the API
+// treats any other id.
+const HELIUM = "gemini-helium-medium";
+const HYDROGEN = "gemini-4-hydrogen-medium";
+const FLASH = "gemini-3.8-flash-medium";
+const ARGON = "gemini-4-argon-medium";
 const OPUS = "claude-opus-5-5-high";
 const SONNET = "claude-sonnet-5-5-high";
 const NOW = Date.parse("2026-11-07T12:00:00Z");
@@ -65,7 +66,7 @@ test("the API refuses an audit with no material, a truncated diff, and a whole-r
   assert.throws(() => apiPrompt(buildPrompt("Review this.", material), cut, []), /truncated diff/);
   const ask = (model) => askModel(missing, buildPrompt("Tour the code.", material), model, [], NO_API);
   assert.throws(() => askFirstAvailable([ARGON, FLASH], ask, memory(), () => NOW), {
-    message: "Gemini 4 Argon (high): the Gemini API cannot read the repository, which this audit reads",
+    message: "Gemini 4 Argon (medium): the Gemini API cannot read the repository, which this audit reads",
   });
 });
 
@@ -77,10 +78,10 @@ test("where agy is not installed and a key is set, the same model answers, and t
   assert.equal(sent[0].url, `${API}/gemini-3.8-flash:generateContent`);
   // The API's id is agy's without the effort, so a new model needs no table here.
   const next = posts(ok("No findings."));
-  askModel(missing, buildPrompt("Review this.", material), HYDROGEN, [], geminiApi("k", next.post, read, []));
-  assert.equal(next.sent[0].url, `${API}/gemini-4-hydrogen:generateContent`);
+  askModel(missing, buildPrompt("Review this.", material), HELIUM, [], geminiApi("k", next.post, read, []));
+  assert.equal(next.sent[0].url, `${API}/gemini-helium:generateContent`);
   assert.equal(sent[0].key, "test-key");
-  assert.deepEqual(sent[0].body.generationConfig.thinkingConfig, { thinkingLevel: "high" });
+  assert.deepEqual(sent[0].body.generationConfig.thinkingConfig, { thinkingLevel: "medium" });
   assert.match(textOf(sent[0]), /\+one line\n$/);
 });
 
@@ -105,8 +106,8 @@ test("a busy model, and a 5xx, even as a page, pass the review on; a model that 
   const ask = viaApi(post, buildPrompt("Review this spec.", material));
   assert.throws(() => askFirstAvailable([ARGON, OPUS, FLASH, SONNET], ask, memory(), () => NOW), {
     message:
-      "no model answered: Gemini 4 Argon (high) was too busy; Claude Opus 5.5 (high) is not on the Gemini API; " +
-      "Gemini 3.8 Flash (high) was too busy; Claude Sonnet 5.5 (high) is not on the Gemini API",
+      "no model answered: Gemini 4 Argon (medium) was too busy; Claude Opus 5.5 (high) is not on the Gemini API; " +
+      "Gemini 3.8 Flash (medium) was too busy; Claude Sonnet 5.5 (high) is not on the Gemini API",
   });
   assert.equal(sent.length, 2);
   assert.throws(() => parseApiReply(failed(503, "The model is overloaded.")), /overloaded \(503\)/);
@@ -143,7 +144,7 @@ test("no credit, a bad key or a forbidden project stops the review, whatever Goo
     const ask = viaApi(post, buildPrompt("Review this.", material));
     assert.throws(
       () => askFirstAvailable([FLASH, ARGON], ask, memory(), () => NOW),
-      (err) => /^Gemini 3\.8 Flash \(high\): /.test(err.message) && message.test(err.message),
+      (err) => /^Gemini 3\.8 Flash \(medium\): /.test(err.message) && message.test(err.message),
     );
     assert.equal(sent.length, 1);
   }
@@ -217,7 +218,7 @@ test("a 5xx page that is not JSON passes on, and so does a model the API no long
   const allGone = posts(...lightModels(null).map(() => failed(404, "not found")));
   assert.throws(
     () => askFirstAvailable(lightModels(null), viaApi(allGone.post, prompt), memory(), () => NOW),
-    /no model answered: Gemini Helium \(high\) is not on the Gemini API; Gemini 4 Hydrogen \(high\) is not on the Gemini API; Gemini 3\.8 Flash \(high\) is not on the Gemini API$/,
+    /no model answered: Gemini Helium \(medium\) is not on the Gemini API$/,
   );
 });
 

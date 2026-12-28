@@ -26,8 +26,8 @@ export const RAILS = [
 
 import { sameAccount, trustedComment } from "../github-trust.mjs";
 
-// The models that audit a rail, in order: Gemini's fast models, Helium first, then agy's Opus (agy.mjs, ORDERS.rail;
-// tools/gemini-audit.mjs asks for that order; owner, 22 Dec 2026). When none of them is available the audit can't
+// The models that audit a rail, in order: Gemini Helium, then agy's Opus (agy.mjs, ORDERS.rail;
+// tools/gemini-audit.mjs asks for that order; owner, 22 and 27 Dec 2026). When none of them is available the audit can't
 // run, and the pull request retries (P2).
 
 // TD's agents and skills also wire hooks and tool limits in their front matter (the lanes' bash-guard, the

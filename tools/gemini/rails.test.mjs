@@ -141,20 +141,14 @@ test("off the rails an audit that could not run is a second review, with the rea
   assert.match(v.why, /could not answer \(no model answered\)/);
 });
 
-// Owner, 21 and 22 Dec 2026: the rail audit asks Helium, then the older fast models, then agy's Opus. Gemini's deep
-// models are never asked (19 Nov 2026, "extremely limited usage"). With all of them out, no model answered: the audit
-// is retried.
+// Owner, 27 Dec 2026: the rail audit asks Helium at medium effort, then agy's Opus at high, and no other Gemini model.
+// With both out, no model answered: the audit is retried.
 const RAIL_MODELS = reviewModels(() => ({ error: { code: "ENOENT" } }), "rail").models;
-const [HELIUM, HYDROGEN, FLASH, OPUS] = RAIL_MODELS;
+const [HELIUM, OPUS] = RAIL_MODELS;
 
-test("a rail audit asks Gemini's fast models, then Opus, never Sonnet or a deep Gemini model; none available retries", () => {
-  assert.deepEqual(RAIL_MODELS, [
-    "gemini-helium-high",
-    "gemini-4-hydrogen-high",
-    "gemini-3.8-flash-high",
-    "claude-opus-5-5-high",
-  ]);
-  assert.ok(!RAIL_MODELS.some((model) => /sonnet|argon|carbon|neon/.test(model)));
+test("a rail audit asks Helium, then Opus, never Sonnet or another Gemini model; none available retries", () => {
+  assert.deepEqual(RAIL_MODELS, ["gemini-helium-medium", "claude-opus-5-5-high"]);
+  assert.ok(!RAIL_MODELS.some((model) => /sonnet|argon|carbon|neon|hydrogen|flash/.test(model)));
   const asked = [];
   const outOfUsage = (model) => {
     asked.push(model);
@@ -162,12 +156,12 @@ test("a rail audit asks Gemini's fast models, then Opus, never Sonnet or a deep 
   };
   const store = { outUntil: () => null, markOut: () => {} };
   assert.throws(() => askFirstAvailable(RAIL_MODELS, outOfUsage, store, () => 0), /^Error: no model answered/);
-  assert.deepEqual(asked, [HELIUM, HYDROGEN, FLASH, OPUS]);
+  assert.deepEqual(asked, [HELIUM, OPUS]);
   const error = "no model answered: all of them are out of usage";
   assert.equal(decide({ review: ok("No findings."), rail: { ok: false, error }, hits }).verdict, "retry");
 });
 
-test("a rail audit doesn't wait on any one model: Opus answers when Gemini's are out of usage", () => {
+test("a rail audit doesn't wait on any one model: Opus answers when Helium is out of usage", () => {
   const asked = [];
   const ask = (model) => {
     asked.push(model);
@@ -177,10 +171,10 @@ test("a rail audit doesn't wait on any one model: Opus answers when Gemini's are
   const store = { outUntil: () => null, markOut: () => {} };
   const answer = askFirstAvailable(RAIL_MODELS, ask, store, () => 0);
   assert.equal(answer.model, OPUS);
-  assert.deepEqual(asked, [HELIUM, HYDROGEN, FLASH, OPUS]);
+  assert.deepEqual(asked, [HELIUM, OPUS]);
   assert.deepEqual(
     answer.passed.map((p) => p.model),
-    [HELIUM, HYDROGEN, FLASH],
+    [HELIUM],
   );
   assert.equal(railAnswer(answer.response).loosens, false);
 });

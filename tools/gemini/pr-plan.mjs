@@ -69,8 +69,8 @@ export function plan(pr, diff, prior, stopped, ghArgs) {
   return whole;
 }
 
-// One call. On a rail change it also asks the rail question (rail-audit.md, appended), of Gemini's fast models, then
-// agy's Opus (agy.mjs, ORDERS.rail); with none of them available it can't run, and the verdict is retry. It never
+// One call. On a rail change it also asks the rail question (rail-audit.md, appended), of Helium, then agy's
+// Opus (agy.mjs, ORDERS.rail); with neither available it can't run, and the verdict is retry. It never
 // goes to the Gemini API, which sees only the diff and the rules files: rails wait for agy (owner, 7 Nov: "Rails wait
 // for the PC"). onRail: the pull request touches a rail but this delta doesn't, so it gets the rail order, and no API
 // either, without the rail question.
