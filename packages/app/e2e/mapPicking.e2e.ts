@@ -98,7 +98,8 @@ async function expectDimTapIgnored(page: Page): Promise<void> {
   const before = await scaleOf(page);
   const marker = map.locator(`.dm-marker[data-country="${open[0]}"]`);
   // The country just picked ignores a tap that follows within a moment (repeatsPick); this one may be that country.
-  await page.waitForTimeout(1600);
+  const readyAt = (await page.evaluate(() => performance.now())) + 1600;
+  await page.waitForFunction((t) => performance.now() > t, readyAt);
   await tapMiddle(page, marker);
   const details = map.getByRole("dialog", { name: (await marker.getAttribute("title"))! });
   await expect(details).toBeVisible();
