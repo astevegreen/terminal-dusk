@@ -256,7 +256,7 @@ the status text and the Details panel say "Scoring the era" (Claude's reading an
 |            | +-------------+  3  Card name                    LIO card |           |
 |            | |   picture   |     The card's full text, never cut off.  |           |
 |            | |             |                                           |           |
-|            | +-------------+  [ Play the event ]  [ Play for 3 points ]   |           |
+|            | +-------------+  [ Play the event ]  [ Play for 3 points ]|           |
 |            +-----------------------------------------------------------+           |
 | [3 Card][ ^^^^ ][4 Card][1 Card][3 Card][2 Card][4 Card][2 Card]  SAE 7  Deck 40   |
 +------------------------------------------------------------------------------------+
