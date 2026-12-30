@@ -2,8 +2,9 @@
 // piece of the screen they explain, with a ring round that piece. OK brings the next words waiting, or folds the panel
 // and ring to a small "Coach" tab, which opens again by itself at the next step; between steps, with nothing to say, it
 // folds by itself, and its tab brings back the last words (playtest round 3). Why? opens the fuller words, for the
-// player who wants them (owner, 24 Dec 2026). End coaching ends the coaching for this game (owner's decision on #781). The ring is decoration; the panel names the piece for a screen reader. Where the two go is
-// coachLayout.ts's work.
+// player who wants them (owner, 24 Dec 2026). End coaching ends the coaching for this game (owner's decision on #781);
+// its closing line folds by itself once the game moves on (playtest round 5). The ring is decoration; the panel names
+// the piece for a screen reader. Where the two go is coachLayout.ts's work.
 import type { Lesson } from "@terminal-dusk/host";
 import type { PublicState } from "@terminal-dusk/engine";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -84,7 +85,11 @@ export function TutorialCoach({
   const [whyAt, setWhyAt] = useState<string | null>(null);
   // The step after which the player opened the panel again to read its last words.
   const [reopenedAt, setReopenedAt] = useState<string | null>(null);
-  const folded = quiet ? reopenedAt !== coaching.step : foldedAt === coaching.step;
+  // The frame End coaching was pressed at: from the next one on, the closing line is folded as between steps.
+  const [endedAt, setEndedAt] = useState<number | null>(null);
+  const ended = held.over && endedAt !== null && seq !== undefined && seq > endedAt;
+  const foldsItself = quiet || ended;
+  const folded = foldsItself ? reopenedAt !== coaching.step : foldedAt === coaching.step;
   const whyOpen = whyAt === coaching.step;
   const panel = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
@@ -93,7 +98,9 @@ export function TutorialCoach({
   const tab = useRef<HTMLButtonElement>(null);
   // A tap does not focus a button everywhere, so a press in the panel asks for focus itself.
   const pressed = useRef(false);
-  const piece = folded ? null : coaching.piece;
+  // A phone has no room for the coach beside the Lead cards panel, so it waits until that closes (playtest round 6).
+  const { opening } = useScreenFlags();
+  const piece = folded || opening ? null : coaching.piece;
   useCoachLayout(panel, ring, piece);
   useScrollCue(body);
   // Focus stays in the panel when what held it folds away or opens; focus on the game is never taken.
@@ -108,7 +115,7 @@ export function TutorialCoach({
   return (
     <>
       <div className="tutorial-ring" ref={ring} aria-hidden="true" hidden />
-      <div className="tutorial-coach" ref={panel} data-folded={folded}>
+      <div className="tutorial-coach" ref={panel} data-folded={folded} hidden={opening}>
         {/* First, as coachLayout.ts measures it: it scrolls when the panel is capped; the buttons stay below it. */}
         <div className="tutorial-coach-body" ref={body} hidden={folded}>
           {lesson.placeholder && <p className="tutorial-label">{PLACEHOLDER_LABEL}</p>}
@@ -131,6 +138,7 @@ export function TutorialCoach({
               onClick={() => {
                 // The button takes itself away, so focus moves to OK first.
                 ok.current?.focus();
+                setEndedAt(seq ?? null);
                 onSkip?.();
               }}
             >
@@ -158,7 +166,7 @@ export function TutorialCoach({
           onClick={() => {
             pressed.current = true;
             setFoldedAt(null);
-            if (quiet) setReopenedAt(coaching.step);
+            if (foldsItself) setReopenedAt(coaching.step);
           }}
         >
           Coach

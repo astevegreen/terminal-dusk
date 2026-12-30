@@ -78,6 +78,7 @@ export function TutorialGame({
         rules={firstDeckCardRules}
         points={points}
         unavailable={coaching.unavailable}
+        noIntervention={coaching.noIntervention}
         coach={
           <TutorialCoach
             lesson={lesson}

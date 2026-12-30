@@ -162,15 +162,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - The tap guard for notes that appear over the map remembers only the last change of height
   (`packages/app/src/game/map/notesWatch.ts`): two changes within 300 ms can let a stray tap through, or drop a good one.
   [24 Dec 2026, the recap of the rival's move]
-- The coach panel: after "End coaching" its closing line stays up until OK is pressed
-  (`packages/app/src/tutorial/TutorialCoach.tsx`). [23 Dec 2026, playtest round 5]
 - Small layout fault: "Next region" moves as the scoring card's height changes. [23 Dec 2026, playtest round 5]
 - A card played for points lists Tech race as a fourth button, which can push Place influence up a row and land where it
   was (`packages/app/src/game/handStrip.css:177` and `:210`); it goes at one tap, so two testers ran one by mistake. Keep
   each action's place fixed. [24 Dec 2026, playtest round 6]
-- In the tutorial's turns 2 and 3 nothing shows both lead cards: the Lead cards panel is off whenever there is a coach
-  (`withoutOpeningPanel` in `packages/app/src/vsAi/VsAiScreen.tsx`), though the coach explains the picks only in turn 1. A
-  tester was "suddenly spending points" from another card. [24 Dec 2026, playtest round 6]
 - A country out of reach for placing just dims: its box gives no reason, as it does for one that costs too much or is
   closed (`packages/app/src/game/choiceReasons.ts`). [24 Dec 2026, playtest round 6]
 - More small layout faults: the gift code box is an unstyled white field (`packages/app/src/purchases/PurchaseControls.tsx`);
@@ -202,10 +197,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - In Test mode, switching sides while an era's event panel is open keeps the first side's screen under the panel, and
   switching may keep the other side's summary of the last move (`moveNotes.ts:54`; read, not tried).
   [24 Dec 2026, #1292; 25 Dec 2026, #1301]
-- On the tutorial's turn 1 the Credibility warning (`packages/app/src/game/credibilityWarning.ts`) can say a step will be
-  lost though the coach left no intervention open, which costs nothing (`leftNoIntervention`,
-  `packages/app/src/tutorial/tutorialMatch.ts`). That function also looks at every card, not the one played, when a card
-  is played for its event. [27 Dec 2026, Gemini audit of #1338]
 - When the server refuses a sign-in made on the sign-in-to-buy page itself, the page stays on "signed in" with no word
   why and no Sign out, and Back then goes home instead of to the offer (`packages/app/src/purchases/SignInToBuy.tsx`,
   `refused` is read once; `openSignIn` in `packages/app/src/App.tsx`). [27 Dec 2026, Gemini audit of #1338]

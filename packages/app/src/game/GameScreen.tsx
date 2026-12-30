@@ -96,6 +96,7 @@ function GameScreenView({
   art = firstDeckArt,
   onAnswer,
   unavailable,
+  noIntervention,
   everyChoice = false,
   refusal,
   menu,
@@ -165,7 +166,7 @@ function GameScreenView({
               question={
                 sending ? <p className="game-waiting">{SENDING_TEXT}</p> : waitingPrompt(data, onAnswer, "thin")
               }
-              owed={waiting === null || sending ? null : credibilityWarning(frame)}
+              owed={waiting === null || sending ? null : credibilityWarning(frame, noIntervention)}
               refusal={refusal}
               alert={alert}
               result={pub.status.kind === "over" ? gameOverText(pub.status, frame.viewer) : null}

@@ -32,6 +32,7 @@
 .game-page:has(.end-panel) > .tutorial-coach {
   z-index: 2;
 }
+.game-page > .tutorial-coach[hidden],
 .tutorial-coach [hidden] {
   display: none;
 }

@@ -79,6 +79,8 @@ export async function measureSteps(page: Page): Promise<void> {
       const text = panel?.querySelector(".coaching-text")?.textContent;
       const chapter = panel?.querySelector(".coaching-title")?.textContent;
       if (!panel || !text || !chapter) return;
+      // The coach waits while the Lead cards panel is open (TutorialCoach.tsx): it is measured once that closes.
+      if (document.querySelector('[data-testid="opening-panel"]')) return;
       if (seen.some((step) => step.chapter === chapter && step.text === text)) return;
       const about = panel.querySelector(".coaching .sr-only")?.textContent ?? null;
       const named = Object.values(pieces).find((p) => about === `About: ${p.name}.`);

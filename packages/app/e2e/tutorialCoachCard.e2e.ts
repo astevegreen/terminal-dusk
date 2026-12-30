@@ -109,6 +109,9 @@ for (const screen of screens) {
     for (let step = 0; step < 200 && !(await over.isVisible()); step++) {
       await decisionOrGameOver(page);
       if (await over.isVisible()) break;
+      // The coach waits until the player closes the Lead cards panel (from turn 2).
+      const leads = page.getByTestId("opening-panel");
+      if (await leads.isVisible()) await leads.getByRole("button", { name: "Continue" }).click();
       await settled(page);
       const now = await shownNow(page);
       if (!seen.has(now) && (await coach(page).locator(".coaching-text").isVisible())) {
