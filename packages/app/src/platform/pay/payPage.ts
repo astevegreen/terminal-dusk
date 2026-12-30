@@ -1,6 +1,7 @@
 // What the pay page does (#685, Decision (architect) on the issue). The server's checkout address opens this page with
 // a Paddle transaction in `_ptxn`; Paddle's script, once started, opens that checkout itself. The price and the card
 // form are Paddle's: nothing here names a price, and the only token is the public client-side one.
+import { purchaseReturn } from "../webPurchaseReturn.ts";
 
 export type PaddleOptions = {
   token: string;
@@ -31,9 +32,10 @@ export const PAY_UNAVAILABLE = "Payment isn't available right now. Nothing was c
 export const PAY_NOTHING = "There is nothing to pay for here.";
 
 export async function startPayPage(page: PayPage): Promise<void> {
-  if (!new URLSearchParams(page.search).get("_ptxn")) return page.say(PAY_NOTHING);
+  const transaction = new URLSearchParams(page.search).get("_ptxn");
+  if (!transaction) return page.say(PAY_NOTHING);
   if (page.token === "") return page.say(PAY_UNAVAILABLE);
-  const done = `${page.origin}/?purchase=done`;
+  const done = `${page.origin}/${purchaseReturn(transaction)}`;
   let completed = false;
   try {
     const paddle = await page.loadPaddle();

@@ -152,11 +152,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `packages/app/src/online/OnlineScreen.props.test.tsx` checks only the props `OnlineScreen` hands to its flow; nothing
   renders the whole path down to `PlaySetup` inside `SetUpFlow`, which needs a signed-in game rig. [18 Dec 2026, #1219]
-- After a payment the home screen says only "Looking for your new purchase…" while the Full Game is still
-  for sale: say that the payment went through and nothing need be paid again (`packages/app/src/purchases/purchaseText.ts`,
-  `ARRIVAL`). [23 Dec 2026, playtest round 5]
-- A gift code refused with `alreadyOwned` leaves the menu offering the Full Game: `redeemCode` (`packages/app/src/platform/webPurchases.ts`)
-  throws before it reads again what the player owns, where the checkout reads it. [23 Dec 2026, playtest round 5]
 - While Era 1's scoring walks, the top bar already says "Era 2: The Shock" when the scoring came with a move still playing
   (seen at turn 3 of 10; `ScoringWalk.tsx`, `ScoringHold`: the `era` prop is probably not held back as the frame is).
   [23 Dec 2026, playtest round 5]
@@ -171,10 +166,12 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   each action's place fixed. [24 Dec 2026, playtest round 6]
 - A country out of reach for placing just dims: its box gives no reason, as it does for one that costs too much or is
   closed (`packages/app/src/game/choiceReasons.ts`). [24 Dec 2026, playtest round 6]
-- More small layout faults: the gift code box is an unstyled white field (`packages/app/src/purchases/PurchaseControls.tsx`);
-  at Fast, the rival's opening bid shows for one beat. [24 Dec 2026, playtest round 6]
-- The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
-  paying and the purchase arriving its buy button can be pressed again. [23 Dec 2026, playtest round 4]
+- At Fast, the rival's opening bid shows for one beat. [24 Dec 2026, playtest round 6]
+- A player who pays and closes the tab before the pay page returns to the app isn't remembered as having paid, so the game
+  stays for sale until the server has the purchase. Note the payment on the pay page when Paddle reports it complete
+  (`packages/app/src/platform/webCheckouts.ts`). Check in the first sandbox checkout (#717) that Paddle keeps `txn` in
+  the return address. Refuse there too when a payment is already noted: two pay pages open at once can both be paid.
+  [30 Dec 2026, #1349]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 - On a desktop, a card with a 3:4 picture is taller for 79 of the 96 cards when opened from the hand, by up to 71 px
   (`packages/app/src/game/cardFace.css`). Fix it before the first pictures ship. [24 Dec 2026, #1269]
@@ -200,9 +197,13 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - In Test mode, switching sides while an era's event panel is open keeps the first side's screen under the panel, and
   switching may keep the other side's summary of the last move (`moveNotes.ts:54`; read, not tried).
   [24 Dec 2026, #1292; 25 Dec 2026, #1301]
-- When the server refuses a sign-in made on the sign-in-to-buy page itself, the page stays on "signed in" with no word
-  why and no Sign out, and Back then goes home instead of to the offer (`packages/app/src/purchases/SignInToBuy.tsx`,
-  `refused` is read once; `openSignIn` in `packages/app/src/App.tsx`). [27 Dec 2026, Gemini audit of #1338]
+- In the tutorial's turn 1, the last card's "spend 2 more points on interventions" warning also stays away at the two
+  questions before the action menu, where the coach does go on to ask for an intervention (`leftNoIntervention`,
+  `packages/app/src/tutorial/tutorialMatch.ts`). No test shows that the flag reaches the screen through `TutorialScreen`,
+  `VsAiView` and `GameScreen`. [30 Dec 2026, #1350]
+- Screen tests to add: a banner that says "2+ needs a draw of 2 or more" (`choiceNotesShown.dom.test.tsx` shows only the
+  case with nothing to explain), and the played card's points when its event gives them or a trigger spends at turn end
+  (`playedChipOf`, `packages/app/src/game/handPoints.ts`). [30 Dec 2026, #1350]
 - A finished AI game's last save and its removal (`saveAiGame`, `clearAiGame`, `packages/app/src/vsAi/sessionOptions.ts`)
   don't wait for each other: on a slow store the removal could land first and leave the seen game under Continue.
   [27 Dec 2026, Gemini audit of #1338]

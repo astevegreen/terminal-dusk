@@ -38,7 +38,7 @@ describe("the pay page (#685)", () => {
     await startPayPage(p.deps);
     expect(p.calls).toEqual(["environment sandbox", "initialize"]);
     expect(p.started[0]!.token).toBe("test_clienttoken");
-    expect(p.started[0]!.checkout.settings.successUrl).toBe("https://app.test/?purchase=done");
+    expect(p.started[0]!.checkout.settings.successUrl).toBe("https://app.test/?purchase=done&txn=txn_01h8abc");
     expect(p.said).toEqual([]);
   });
 
@@ -62,7 +62,7 @@ describe("the pay page (#685)", () => {
     await startPayPage(p.deps);
     p.started[0]!.eventCallback({ name: "checkout.completed" });
     p.started[0]!.eventCallback({ name: "checkout.closed" });
-    expect(p.went).toEqual(["https://app.test/?purchase=done"]);
+    expect(p.went).toEqual(["https://app.test/?purchase=done&txn=txn_01h8abc"]);
   });
 
   it("says payment is unavailable, loading nothing from Paddle, when the build has no client token", async () => {
