@@ -27,10 +27,10 @@ import type { SignIn } from "./online/signIn.ts";
 import { realTimers } from "./online/timers.ts";
 import type { Timers } from "./online/timers.ts";
 import type { PlatformFiles } from "./platform/files.ts";
-import type { PlatformPurchases } from "./platform/purchases.ts";
+import type { PlatformPurchases, PurchaseArrival } from "./platform/purchases.ts";
 import type { KeyValueStore } from "./platform/storage.ts";
 import { PurchaseDeskContext } from "./purchases/desk.ts";
-import type { SignInReason } from "./purchases/desk.ts";
+import { usePurchaseDesk } from "./purchases/usePurchaseDesk.ts";
 import type { ReplayRecording } from "./replay/recording.ts";
 import { SaveReplayContext } from "./replay/saveContext.ts";
 import { TutorialNudge, useTutorialNudge } from "./tutorial/tutorialNudge.tsx";
@@ -75,8 +75,12 @@ export type AppProps = {
   /** False while what the player owns is not known (still checking, or the check failed or they are signed out), for
    *  the sign-in page before a purchase. Left out, it is known. */
   ownershipKnown?: boolean;
+  /** True when the server refused the player's sign-in at that check: the sign-in page asks them to sign in again. */
+  signInRefused?: boolean;
   /** The Platform's purchases (#685); left out, nothing is sold and the offer's buy button is off. */
   purchases?: PlatformPurchases;
+  /** A purchase just paid for that is not on the account yet: until it is, the game is not offered or sold again. */
+  arrival?: PurchaseArrival;
   /** The timers an online game polls with; appRoot.tsx passes the real ones, which are also the default. */
   timers?: Timers;
   /** The match id from a watch link (`?watch=<id>`): opens that game as a spectator instead of the home screen. */
@@ -93,8 +97,6 @@ export type AppProps = {
    *  game stays blank until they arrive. Left out, they are all here. */
   gamesPending?: boolean;
 };
-
-const FOR_BUYING = { reason: { kind: "buy" }, back: "home" } as const;
 
 export function App({
   clock,
@@ -113,7 +115,9 @@ export function App({
   notice,
   checking = false,
   ownershipKnown = true,
+  signInRefused = false,
   purchases,
+  arrival = "none",
   timers = realTimers,
   watch,
   testMode = false,
@@ -131,12 +135,8 @@ export function App({
     setResumed((was) => ({ saved, entry, times: (was?.times ?? 0) + 1 }));
     setScreen(entry);
   };
-  // What a purchase control opened the sign-in page for, and where Back goes from it.
-  const [signInFor, setSignInFor] = useState<{ reason: SignInReason; back: "home" | "offer" }>(FOR_BUYING);
-  // A gift code typed before signing in: kept in memory only, until it is redeemed or the player goes home.
-  const [giftCode, setGiftCode] = useState("");
   const goHome = (): void => {
-    setGiftCode("");
+    forgetGiftCode();
     setOpenMatch(null);
     setResumed(null);
     setScreen("home");
@@ -170,27 +170,16 @@ export function App({
     }),
     [aiGames],
   );
-  // The purchase controls on any screen below; a signed-out player is taken to a sign-in page that
-  // says what for, and goes on with it (purchases/SignInToBuy.tsx).
-  const desk = useMemo(
-    () =>
-      purchases
-        ? {
-            purchases: purchases.purchases,
-            note: purchases.note,
-            owned: owns,
-            openSignIn: (reason: SignInReason) => {
-              setWatching(null);
-              if (reason.kind === "redeem") setGiftCode(reason.code);
-              setSignInFor({ reason, back: screen === "offer" ? "offer" : "home" });
-              setScreen("signIn");
-            },
-            giftCode,
-            keepGiftCode: setGiftCode,
-          }
-        : null,
-    [purchases, owns, screen, giftCode],
-  );
+  const { desk, signInFor, forgetGiftCode } = usePurchaseDesk({
+    purchases,
+    arrival,
+    owned: owns,
+    screen,
+    onSignIn: () => {
+      setWatching(null);
+      setScreen("signIn");
+    },
+  });
   // The watch link has no sign-in (#811, owner's decision 1): its replay is asked for with the anon key.
   const watchReplay = useMemo(
     () => (online ? replayLoader(online.auth, () => Promise.resolve(null)) : undefined),
@@ -251,7 +240,7 @@ export function App({
       onTier={chooseTier}
       testMode={testMode}
       owns={owns}
-      checking={checking}
+      checking={checking || arrival !== "none"}
     />
   );
   // A watch link waits on a blank page for the games (#1031). A screen picked on the home menu waits on the home menu,
@@ -316,9 +305,11 @@ export function App({
     if (screen === "signIn" && signIn) {
       return (
         <SignInToBuy
+          key={signInFor.times}
           reason={signInFor.reason}
           signIn={signIn}
           known={ownershipKnown}
+          signInRefused={signInRefused}
           notice={notice}
           onBack={signInFor.back === "offer" ? () => setScreen("offer") : goHome}
           onHome={goHome}

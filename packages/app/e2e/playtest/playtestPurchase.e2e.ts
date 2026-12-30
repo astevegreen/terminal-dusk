@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { ARRIVAL } from "../../src/purchases/purchaseText.ts";
 import { GIFT_CODE, TEST_CARD } from "../buyer/shop.ts";
 import { testerEnv } from "./isolation.ts";
 import { spawnGameServer } from "./mcpClient.ts";
@@ -78,9 +79,9 @@ test("a tester pays with the test card, comes back and owns the full games", asy
 
     await checkout.getByLabel("Card number").fill(TEST_CARD);
     await checkout.getByRole("button", { name: "Pay" }).click();
-    await expect(page.getByText("Looking for your new purchase…")).toBeVisible();
+    await expect(page.getByText(ARRIVAL.waiting)).toBeVisible();
     expect(await readTruth(page)).toMatchObject({ screen: "home", bought: "paid" });
-    await expect(page.getByText("Looking for your new purchase…")).toBeHidden({ timeout: 30_000 });
+    await expect(page.getByText(ARRIVAL.waiting)).toBeHidden({ timeout: 30_000 });
 
     await page.getByRole("button", { name: "Play 1991 to 2027", exact: true }).click();
     await expect(page.getByText(/^The 1991 to 2027 game: 11 turns/)).toBeVisible();

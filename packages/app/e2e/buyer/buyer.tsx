@@ -5,7 +5,7 @@
 import { mountApp } from "../../src/appRoot.tsx";
 import { SESSION_KEY } from "../../src/online/signIn.ts";
 import { realTimers } from "../../src/online/timers.ts";
-import { memoryStore } from "../../src/platform/storage.ts";
+import { memoryStore, webStore } from "../../src/platform/storage.ts";
 import { webPlatformPurchases } from "../../src/platform/webPlatformPurchases.ts";
 import { shopFetch } from "./shop.ts";
 
@@ -29,6 +29,10 @@ mountApp(
     store,
     platform: "web",
     copy: () => {},
-    purchases: webPlatformPurchases(globalThis, realTimers),
+    purchases: webPlatformPurchases(globalThis, realTimers, {
+      // Kept through the trip to the pay page and a reload, as the browser's store is.
+      store: webStore(sessionStorage),
+      now: () => Date.now(),
+    }),
   },
 );

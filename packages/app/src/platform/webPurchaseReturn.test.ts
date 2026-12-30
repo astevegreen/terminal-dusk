@@ -2,10 +2,18 @@
 // the payment's news may reach the server late, and says so when it still isn't there.
 import { describe, expect, it } from "vitest";
 import { WEB_ROW } from "../entitlements/test/fakeEntitlements.ts";
-import { STORED } from "../online/test/signInRig.ts";
+import { START, STORED } from "../online/test/signInRig.ts";
 import { fakeTimers, settle } from "../transport/test/remoteGame.ts";
 import { purchaseRig } from "./test/purchaseRig.ts";
-import { RETURN_DELAYS, createPurchaseReturn, purchaseReturned, withoutPurchaseReturn } from "./webPurchaseReturn.ts";
+import { createCheckouts } from "./webCheckouts.ts";
+import {
+  RETURN_DELAYS,
+  createPurchaseReturn,
+  purchaseReturn,
+  purchaseReturned,
+  returnedTransaction,
+  withoutPurchaseReturn,
+} from "./webPurchaseReturn.ts";
 
 const OWNS = { status: 200, body: [WEB_ROW] };
 
@@ -13,7 +21,16 @@ async function returning(returned = true) {
   const rig = await purchaseRig(STORED);
   await settle();
   const timers = fakeTimers();
-  const arrival = createPurchaseReturn({ returned, entitlements: rig.entitlements, timers });
+  const now = (): number => START;
+  const arrival = createPurchaseReturn({
+    returned,
+    transaction: null,
+    checkouts: createCheckouts({ store: rig.store, now }),
+    signIn: rig.signIn,
+    entitlements: rig.entitlements,
+    timers,
+    now,
+  });
   const reads = (): number => rig.fake.reads().length;
   return { ...rig, timers, arrival, reads };
 }
@@ -26,7 +43,15 @@ describe("the address the payment page comes back to (#685)", () => {
     expect(purchaseReturned("")).toBe(false);
   });
 
+  it("names the transaction that was paid, when it is one", () => {
+    expect(purchaseReturned(purchaseReturn("txn_1a"))).toBe(true);
+    expect(returnedTransaction(purchaseReturn("txn_1a"))).toBe("txn_1a");
+    expect(returnedTransaction("?purchase=done")).toBeNull();
+    expect(returnedTransaction("?purchase=done&txn=%3Cx%3E")).toBeNull();
+  });
+
   it("is taken out of the address bar, keeping the rest", () => {
+    expect(withoutPurchaseReturn("https://app.test/?purchase=done&txn=txn_1a")).toBe("https://app.test/");
     expect(withoutPurchaseReturn("https://app.test/?purchase=done")).toBe("https://app.test/");
     expect(withoutPurchaseReturn("https://app.test/x?watch=m1&purchase=done#a")).toBe("https://app.test/x?watch=m1#a");
   });

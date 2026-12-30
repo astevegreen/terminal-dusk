@@ -17,12 +17,13 @@ function onlineSetup(): OnlineSetup | undefined {
   const url: unknown = import.meta.env.VITE_SUPABASE_URL;
   const anonKey: unknown = import.meta.env.VITE_SUPABASE_ANON_KEY;
   if (typeof url !== "string" || url === "" || typeof anonKey !== "string" || anonKey === "") return undefined;
+  const store = browserStore();
   return {
     auth: { url, anonKey, fetch: (input, init) => fetch(input, init) },
-    store: browserStore(),
+    store,
     platform: "web",
     copy: (text) => navigator.clipboard.writeText(text),
-    purchases: webPlatformPurchases(globalThis, realTimers),
+    purchases: webPlatformPurchases(globalThis, realTimers, { store, now: () => Date.now() }),
     connection: webConnection(globalThis),
   };
 }

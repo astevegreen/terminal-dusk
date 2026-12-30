@@ -1,97 +1,23 @@
 // @vitest-environment happy-dom
 // The web purchases on screen (#685): the Full Game offer's buy button, and Restore purchase and Redeem a gift code on
-// the offer and in the account area. The whole app, mounted in a stand-in page (happy-dom) against a fake server.
-// Nothing leaves the test, and the payment page is never opened: the address the app would open is recorded.
+// the offer and in the account area. The whole app on a fake server (test/purchaseScreen.tsx).
 import { act } from "react";
 import { beforeAll, describe, expect, it } from "vitest";
-import { appGames } from "../appGames.ts";
-import { EntitledApp } from "../entitlements/EntitledApp.tsx";
-import { WEB_ROW, fakeEntitlements } from "../entitlements/test/fakeEntitlements.ts";
-import type { OnlineSetup } from "../online/OnlineScreen.tsx";
-import { SESSION_KEY } from "../online/signIn.ts";
-import { OFFER_BUTTON } from "../home/HomeScreen.tsx";
-import { STORED } from "../online/test/signInRig.ts";
-import { memoryStore } from "../platform/storage.ts";
-import { WEB_PURCHASE_NOTE, webPlatformPurchases } from "../platform/webPlatformPurchases.ts";
-import { RETURN_DELAYS } from "../platform/webPurchaseReturn.ts";
-import { settle, testScreen } from "../test/screen.ts";
-import { fakeTimers } from "../transport/test/remoteGame.ts";
+import { fakeEntitlements } from "../entitlements/test/fakeEntitlements.ts";
 import { OFFER_BUY, OFFER_TEXT } from "../home/FullGameOffer.tsx";
+import { OFFER_BUTTON } from "../home/HomeScreen.tsx";
 import { OnlineScreen, SettingsScreen, SignInToBuy } from "../lazyScreens.tsx";
+import { STORED } from "../online/test/signInRig.ts";
+import { WEB_PURCHASE_NOTE } from "../platform/webPlatformPurchases.ts";
 import { preloadOnly } from "../test/preloadOnly.ts";
+import { settle } from "../test/screen.ts";
 import { OWNED, SIGNED_IN, SIGN_IN, SIGN_IN_AGAIN } from "./purchaseText.ts";
+import { CHECKOUT, CODE, OWNS, purchaseScreen, refusal } from "./test/purchaseScreen.tsx";
 
 // Only the screens these tests open are fetched (#1184), so they check at once.
 beforeAll(() => preloadOnly(OnlineScreen, SettingsScreen, SignInToBuy));
 
-const ORIGIN = "https://app.test";
-const CHECKOUT = `${ORIGIN}/pay/?_ptxn=txn_01h8abcDEF`;
-const OWNS = { status: 200, body: [WEB_ROW] };
-const CODE = "ABCDE-FGHIJ-KLMNP-QRSTU";
-const clock = (): number => STORED.expiresAt - 3_600_000;
-const newSeed = (): string => "s";
-const newAiSeed = (): number => 1;
-
-const { screen, render, button, press } = testScreen();
-
-const giftField = (): HTMLInputElement | null => screen.querySelector('input[name="gift-code"]');
-async function redeem(code: string): Promise<void> {
-  const input = giftField()!;
-  expect(input.closest("label")?.textContent).toContain("Redeem a gift code");
-  input.value = code;
-  await act(async () => input.form!.requestSubmit());
-  await settle();
-}
-/** The sign-in page's two steps, as the player in the fake server's stock replies. */
-async function signInHere(): Promise<void> {
-  for (const [field, value] of [
-    ["email", "ana@example.com"],
-    ["code", "123456"],
-  ] as const) {
-    const input = screen.querySelector<HTMLInputElement>(`input[name="${field}"]`)!;
-    input.value = value;
-    await act(async () => input.form!.requestSubmit());
-    await settle();
-  }
-}
-const alerts = (): string => [...screen.querySelectorAll('[role="alert"]')].map((a) => a.textContent).join("|");
-
-async function mount({
-  signedIn = true,
-  sells = true,
-  search = "",
-  fake = fakeEntitlements({ [STORED.refreshToken]: STORED.userId }),
-} = {}) {
-  const store = memoryStore();
-  if (signedIn) await store.set(SESSION_KEY, JSON.stringify(STORED));
-  /** Every address the app opened instead of itself. */
-  const opened: string[] = [];
-  const timers = fakeTimers();
-  const browser = {
-    location: {
-      href: `${ORIGIN}/${search}`,
-      origin: ORIGIN,
-      assign: (url: string | URL) => void opened.push(`${url}`),
-    },
-    history: { state: null, replaceState: () => {} },
-  };
-  const online: OnlineSetup = {
-    auth: { url: "https://fake.supabase.test", anonKey: "fake-anon-key", fetch: fake.fetch },
-    store,
-    platform: "web",
-    copy: () => {},
-    ...(sells ? { purchases: webPlatformPurchases(browser, timers) } : {}),
-  };
-  await render(<EntitledApp clock={clock} newSeed={newSeed} newAiSeed={newAiSeed} {...appGames} online={online} />);
-  await settle();
-  return { fake, opened, timers };
-}
-
-/** Opens the Full Game offer from the home page. */
-async function reachOffer(): Promise<void> {
-  await press(OFFER_BUTTON);
-  expect(screen.textContent).toContain(OFFER_TEXT);
-}
+const { screen, button, press, giftField, redeem, signInHere, alerts, mount, reachOffer } = purchaseScreen();
 
 describe("the Full Game offer on the web (#685)", () => {
   it("has an enabled buy button that, tapped signed out, opens sign-in and not the payment page", async () => {
@@ -122,6 +48,19 @@ describe("the Full Game offer on the web (#685)", () => {
     expect(button(OFFER_BUY)).toBeUndefined();
     await press("Back");
     expect(button(OFFER_BUTTON), "an owner's home menu offers nothing").toBeUndefined();
+  });
+
+  it("stops selling once a gift code is refused because the game is already owned", async () => {
+    const { fake } = await mount();
+    await reachOffer();
+    fake.answerCall(refusal(409, "alreadyOwned"));
+    fake.answerNext(OWNS);
+    await redeem(CODE);
+    expect(alerts()).toBe("You already own the Full Game.");
+    expect(screen.textContent).toContain(OWNED);
+    expect(button(OFFER_BUY)).toBeUndefined();
+    await press("Back");
+    expect(button(OFFER_BUTTON)).toBeUndefined();
   });
 
   it("keeps its buy button disabled, with no sentence or controls, where the Platform sells nothing", async () => {
@@ -216,6 +155,44 @@ describe("signing in to buy or redeem (playtest, 27 Dec 2026)", () => {
     expect(giftField()!.value).toBe(CODE);
     expect(fake.calls()).toHaveLength(1);
   });
+
+  it.each(["the checkout", "the check of what is owned"])(
+    "says why when the server refuses the sign-in just made here, at %s, and Back is still the offer",
+    async (where) => {
+      const { fake, opened } = await homeOffer();
+      await press(OFFER_BUY);
+      if (where === "the checkout") fake.answerCall(refusal(401, "notSignedIn"));
+      else fake.answerNext({ status: 401, body: {} });
+      await signInHere();
+      expect(alerts()).toBe(SIGN_IN_AGAIN);
+      expect(screen.textContent).not.toContain(SIGNED_IN.buy);
+      expect(button(OFFER_BUY)).toBeUndefined();
+      await press("Sign out");
+      expect(alerts()).toBe("");
+      fake.answerCall({ status: 200, body: { ok: true, url: CHECKOUT } });
+      await signInHere();
+      expect(opened).toEqual([CHECKOUT]);
+      await press("Home");
+      await reachOffer();
+      fake.answerCall(refusal(401, "notSignedIn"));
+      await press(OFFER_BUY);
+      expect(alerts()).toBe(SIGN_IN_AGAIN);
+      await press("Back");
+      expect(screen.textContent).toContain(OFFER_TEXT);
+    },
+  );
+
+  it("goes back to the offer after the server refused a code with the sign-in just made here", async () => {
+    const { fake } = await homeOffer();
+    await redeem(CODE);
+    await signInHere();
+    fake.answerCall(refusal(401, "notSignedIn"));
+    await redeem(giftField()!.value);
+    expect(alerts()).toBe(SIGN_IN_AGAIN);
+    await press("Back");
+    expect(screen.textContent).toContain(OFFER_TEXT);
+    expect(giftField()!.value).toBe(CODE);
+  });
 });
 
 describe("the account area (#685)", () => {
@@ -282,29 +259,5 @@ describe("the account area (#685)", () => {
     expect(alerts()).toContain(words);
     expect(screen.textContent).not.toContain("server words");
     expect(giftField()!.value).toBe(CODE);
-  });
-});
-
-describe("coming back from the payment page (#685)", () => {
-  it("says it is looking for the purchase, then offers Restore purchase if it is still not there", async () => {
-    const { fake, timers } = await mount({ search: "?purchase=done" });
-    expect(screen.textContent).toContain("Looking for your new purchase…");
-    for (let i = 0; i < RETURN_DELAYS.length; i++) {
-      await act(async () => timers.fire());
-      await settle();
-    }
-    expect(screen.textContent).toContain("Your purchase is still being processed");
-    expect(screen.textContent).not.toMatch(/placeholder/i);
-    fake.answerNext(OWNS);
-    await press("Restore purchase");
-    expect(screen.textContent).not.toContain("Your purchase is still being processed");
-  });
-
-  it("says nothing once the purchase is there", async () => {
-    const fake = fakeEntitlements({ [STORED.refreshToken]: STORED.userId });
-    fake.answerNext(OWNS);
-    fake.answerNext(OWNS);
-    await mount({ search: "?purchase=done", fake });
-    expect(screen.textContent).not.toContain("Looking for your new purchase…");
   });
 });

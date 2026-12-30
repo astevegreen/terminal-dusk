@@ -168,8 +168,20 @@ body:has(> #root > .home) {
   min-height: calc(44 * var(--ui-px)) !important;
   line-height: calc(44 * var(--ui-px)) !important;
 }
+/* The gift code box, drawn as the buttons are. */
 .full-game-offer input {
+  box-sizing: border-box;
+  max-width: 100%;
   min-height: calc(44 * var(--ui-px)) !important;
+  padding: calc(4 * var(--ui-px)) calc(8 * var(--ui-px));
+  border: 1px solid var(--game-edge);
+  border-radius: var(--home-radius);
+  background: var(--game-button-bg);
+  color: var(--game-fg);
+  font: inherit;
+}
+.full-game-offer input:disabled {
+  color: var(--game-disabled-fg);
 }
 .full-game-offer h2 {
   font-size: var(--type-base);
@@ -192,6 +204,15 @@ body:has(> #root > .home) {
 }
 .home-notice button {
   flex: none;
+}
+/* A purchase that is late: its words need the whole width, so its button goes under them, in the height of the row kept
+   for the offer, which is not made then. */
+.home-notice > .purchase-late {
+  flex-direction: column;
+  align-items: stretch;
+}
+.home-notice:has(> .purchase-late) ~ .home-entries .home-offer-room {
+  display: none;
 }
 /* The difficulty in one row of three. */
 .home-panel .difficulty {

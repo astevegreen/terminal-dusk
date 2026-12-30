@@ -24,7 +24,8 @@ export function FullGameOffer() {
     <section className="full-game-offer" aria-label={OFFER_TITLE}>
       <h2>{OFFER_TITLE}</h2>
       <p>{OFFER_TEXT}</p>
-      {/* The offer can still be on screen once the game is bought or a code redeemed: nothing is left to buy then. */}
+      {/* On purpose, the offer stays open once the game is bought or a code redeemed, and says it is owned: nothing is
+          left to buy then, and Back leads home. */}
       {desk?.owned ? <p>{OWNED}</p> : <BuyButton />}
       {desk && (
         <>

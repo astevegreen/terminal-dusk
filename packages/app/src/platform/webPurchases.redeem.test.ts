@@ -60,6 +60,15 @@ describe("redeemCode (#685)", () => {
     expect(await refusedAs(purchases.redeemCode(CODE))).toBe(expected);
   });
 
+  it("reads the rows again when the game is already owned, so the app stops offering it", async () => {
+    const { fake, entitlements, purchases } = await purchaseRig(STORED);
+    await settle();
+    fake.answerCall(refusal(409, "alreadyOwned"));
+    fake.answerNext(OWNS);
+    expect(await refusedAs(purchases.redeemCode(CODE))).toBe("alreadyOwned");
+    expect(entitlements.getSnapshot().owned).toEqual([WEB_ROW]);
+  });
+
   it("refuses with network when the server can't be reached or its success reply is unreadable", async () => {
     const { fake, purchases } = await purchaseRig(STORED);
     await settle();
@@ -118,6 +127,13 @@ describe("restore (#685)", () => {
     await settle();
     fake.answerNext("throw");
     expect(await refusedAs(purchases.restore())).toBe("network");
+  });
+
+  it("refuses as not signed in when the server refuses the sign-in", async () => {
+    const { fake, purchases } = await purchaseRig(STORED);
+    await settle();
+    fake.answerNext({ status: 401, body: {} });
+    expect(await refusedAs(purchases.restore())).toBe("notSignedIn");
   });
 
   it("refuses as signed out, asking nothing, while signed out", async () => {
