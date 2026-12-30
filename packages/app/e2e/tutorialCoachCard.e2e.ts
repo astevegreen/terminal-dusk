@@ -11,6 +11,9 @@ import { coveredAfterOk, coveredNow, settled } from "./coachCover.ts";
 import { QHD_MONITOR } from "./sizes.ts";
 import { fixRandom, instantMoves } from "./start.ts";
 
+// Three long tests, each with its own page and server: side by side, they don't hold up a CI group whose other worker is idle.
+test.describe.configure({ mode: "parallel" });
+
 let app: Awaited<ReturnType<typeof serveBuiltApp>>;
 test.beforeAll(async () => {
   app = await serveBuiltApp();
