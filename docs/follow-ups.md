@@ -16,7 +16,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 ## Rules engine and content
 
 - The card faces say "gets 1 point to use" and "1 extra point each time it spends points this turn", but the Yes/No answer
-  lines (`packages/app/src/answerLines.ts`), the log (`packages/app/src/eventPresentation.ts:265`) and the full rules
+  lines (`packages/app/src/answerLines.ts`), the log (`packages/app/src/eventWords.ts:49`) and the full rules
   text still say "spends 1 point on actions" and "each spend is worth 1 more". Draft the matching words for the owner
   first. [24 Dec 2026, plainer words on every card]
 - The score track starts even again (`packages/content/scenarios/six-region-map.json`, track `start: 0`; owner, 19
@@ -100,6 +100,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (`packages/app/e2e/plaqueRows.e2e.ts:19` leaves that case out). [25 Dec 2026, #1305]
 - The mouse wheel over a lasting chip doesn't zoom the map: the chips (`packages/app/src/game/lastingChips.tsx`) lie
   outside the element that listens (`map/mapControl.ts:251`). [25 Dec 2026, #1305]
+- In the tutorial on a phone, a player who answers past the Lead cards panel without closing it and then opens "Why?" on the
+  Credibility tip can have the coach cover one glowing country until they fold it (`packages/app/src/tutorial/TutorialCoach.tsx`).
+  [30 Dec 2026, tutorial and wording fixes]
 - One late tutorial tip (turn 3, card folded, a map full of glowing countries) has no free spot on a phone, so the coach
   sits over some of them; phones narrower than 844 px were not sized for. [25 Dec 2026, #1306]
 - The tutorial's reading of a card's points (`packages/host/src/tutorial/livePoints.ts`) ignores a spend's limits, and
