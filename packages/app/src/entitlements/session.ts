@@ -16,6 +16,8 @@ export type EntitlementSnapshot = Readonly<{
   state: EntitlementState;
   /** True once a read for this player has succeeded, so `owned` is an answer and not just "none yet". */
   known: boolean;
+  /** Set when the server refused the sign-in itself at the last read: only a new sign-in helps. */
+  refused?: true;
 }>;
 
 export type EntitlementSession = {
@@ -40,7 +42,13 @@ export function createEntitlementSession({
   let latest = 0;
 
   const publish = (next: EntitlementSnapshot): void => {
-    if (next.owned === snapshot.owned && next.state === snapshot.state && next.known === snapshot.known) return;
+    if (
+      next.owned === snapshot.owned &&
+      next.state === snapshot.state &&
+      next.known === snapshot.known &&
+      next.refused === snapshot.refused
+    )
+      return;
     snapshot = next;
     for (const listener of listeners) listener();
   };
@@ -48,9 +56,9 @@ export function createEntitlementSession({
   const ask = async (asked: string): Promise<LobbyResult<Entitlement[]>> => {
     try {
       const token = await signIn.accessToken();
-      // No token for a player sign-in still calls signed in: a failed read, so nothing is left "loading". A real
-      // sign-out has changed the player by now, and `load` drops the answer.
-      return token === null ? refuse("notSignedIn") : await readEntitlements(endpoint, token, asked);
+      // No token for a player sign-in still calls signed in: a failed read, so nothing is left "loading", and no
+      // refusal of the server's. A real sign-out has changed the player by now, and `load` drops the answer.
+      return token === null ? refuse("network") : await readEntitlements(endpoint, token, asked);
     } catch {
       // The token has expired and could not be refreshed just now: the player is still signed in.
       return refuse("network");
@@ -64,7 +72,10 @@ export function createEntitlementSession({
     const result = await ask(asked);
     if (mine !== latest) return newest;
     if (asked !== player) return;
-    publish(result.ok ? { owned: result.value, state: "loaded", known: true } : { ...snapshot, state: "failed" });
+    if (result.ok) return publish({ owned: result.value, state: "loaded", known: true });
+    const { owned, known } = snapshot;
+    const refused = result.error.code === "notSignedIn" ? ({ refused: true } as const) : {};
+    publish({ owned, known, state: "failed", ...refused });
   };
 
   const load = (): Promise<void> => {

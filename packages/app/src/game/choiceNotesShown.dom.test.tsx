@@ -76,7 +76,10 @@ describe("the notes on a country's choice", () => {
     await draw(menu, rivals);
     await press("Intervene");
     expect(markOf("e1")).toMatch(/^([1-9]\+|no)$/);
-    expect(banner()).toContain("4+ needs a draw of 4 or more.");
+    // The mark that shows is the one explained, and no other (promptMarks.test.ts has every case).
+    const needed = Number.parseInt(markOf("e1")!, 10);
+    if (needed > 1) expect(banner()).toContain(`${needed}+ needs a draw of ${needed} or more.`);
+    else expect(banner()).not.toContain("needs a draw");
     expect(banner()).not.toContain("causes a crisis");
   });
 

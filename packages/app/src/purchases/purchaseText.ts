@@ -14,6 +14,8 @@ export const ACCOUNT_TITLE = "The Full Game";
 export const OWNED = "You own the Full Game.";
 export const RESTORED = "Your Full Game is restored.";
 export const NOTHING_TO_RESTORE = "No purchase found on this account.";
+/** Restore purchase's answer in place of that one, for a player just back from paying. */
+export const NOT_HERE_YET = "The Full Game isn't on your account yet. Try again in a few minutes.";
 export const REDEEMED = "Gift code redeemed.";
 
 /** The sign-in page a purchase control opens (playtest, 27 Dec 2026): what for, never what the purchase contains. */
@@ -46,8 +48,9 @@ export const PURCHASE_REFUSAL: Record<PurchaseRefusal, string> = {
   network: "Couldn't reach the server. Check your connection and try again.",
 };
 
-/** What the home screen says after a return from the payment page, while the purchase isn't there yet. */
+/** What the app says after a return from the payment page, while the purchase isn't there yet. The pay page comes back
+ *  that way only once Paddle has completed the checkout, so the payment did go through. */
 export const ARRIVAL: Record<Exclude<PurchaseArrival, "none">, string> = {
-  waiting: "Looking for your new purchase…",
-  late: "Your purchase is still being processed. Press Restore purchase.",
+  waiting: "Your payment went through, so don't pay again. The Full Game is being added to your account…",
+  late: "Your payment went through, so don't pay again. The Full Game isn't here yet: press Restore purchase.",
 };

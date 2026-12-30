@@ -1,20 +1,21 @@
 // How each EventKind is presented. A new kind without an entry here fails the type check (hard rule 9).
 import { SIDES } from "@terminal-dusk/engine";
-import type {
-  CardId,
-  CountryId,
-  DeckId,
-  EventKind,
-  GameEvent,
-  HookId,
-  ModifierSpec,
-  Side,
-  VarValue,
-} from "@terminal-dusk/engine";
+import type { CardId, CountryId, EventKind, GameEvent, Side } from "@terminal-dusk/engine";
 import { SIDE_NAME, markerName, scoreText } from "./displayText.ts";
 import { firstDeckEraCardsOf, firstDeckEraTitle } from "@terminal-dusk/host/home";
 import { actedBy } from "./game/movePlayer/moveActor.ts";
 import type { GameNames } from "./displayText.ts";
+import {
+  HOOK_TEXT,
+  cardList,
+  chosenOrder,
+  deckText,
+  modifierText,
+  ownedDeckText,
+  pointsText,
+  shown,
+  worldDrawReason,
+} from "./eventWords.ts";
 
 /**
  * One game-log line per event, naming cards and eras by `names` and sides as LIO and SAE. `countries`, on the
@@ -35,45 +36,6 @@ export type EventPresentation = {
 /** The one country an event acts on. */
 const itsCountry = (event: { country: CountryId }): CountryId[] => [event.country];
 
-/** When a trigger's hook happens, in words. */
-const HOOK_TEXT: Record<HookId, string> = {
-  cardPlayed: "whenever a card is played this turn",
-  turnEnd: "at the end of this turn",
-};
-
-/** A marker's value as text: both sides' answers read "LIO yes, SAE no", in SIDES order. */
-const shown = (value: VarValue): string =>
-  typeof value === "object"
-    ? SIDES.map((side) => `${SIDE_NAME[side]} ${value[side] ? "yes" : "no"}`).join(", ")
-    : String(value);
-
-/** A Contingency deck in words: "the LIO Contingency deck", or "the World deck". */
-const deckText = (deck: DeckId): string =>
-  deck === "world" ? "the World deck" : `the ${SIDE_NAME[deck]} Contingency deck`;
-
-/**
- * Why a draw came from the World deck when its card named a side's deck, or null for any other draw: the other side
- * played that side's card, and a rival's card's draws from its owner's deck use the World deck (#923).
- */
-export function worldDrawReason(event: Extract<GameEvent, { kind: "contingencyDrawn" }>): string | null {
-  const owner = event.insteadOf;
-  if (owner === undefined) return null;
-  const player = SIDES.find((side) => side !== owner)!;
-  return `because ${SIDE_NAME[player]} played ${SIDE_NAME[owner]}'s card`;
-}
-
-/** A deck at the start of a sentence, a side's deck by its owner: "SAE's Contingency deck". */
-const ownedDeckText = (deck: DeckId): string =>
-  deck === "world" ? "The World deck" : SIDE_NAME[deck] + "'s Contingency deck";
-
-/** The bid winner's choice of order (#1097), in words: "LIO chose to place second: SAE places first." */
-const chosenOrder = (event: { side: Side; first: Side }): string =>
-  `${SIDE_NAME[event.side]} chose to place ${event.first === event.side ? "first" : "second"}: ` +
-  `${SIDE_NAME[event.first]} places first.`;
-
-/** Cards by name, in order, or "no cards". */
-const cardList = (cards: string[], names: GameNames): string => cards.map(names.card).join(", ") || "no cards";
-
 export const eventPresentation: EventPresentation = {
   cardDrawn: { beat: 0, log: (event, names) => `${SIDE_NAME[event.side]} drew ${names.card(event.card)}.` },
   cardDrawnHidden: { beat: 0, log: (event) => `${SIDE_NAME[event.side]} drew a card.` },
@@ -85,15 +47,16 @@ export const eventPresentation: EventPresentation = {
       return event.value === undefined ? `${head}.` : `${head}: ${shown(event.value)}.`;
     },
   },
+  // The points come before the side chooses what to spend them on, so the line says it has them (playtest round 5).
   pointsSpent: {
     beat: 1,
-    log: (event) => `${SIDE_NAME[event.side]} spent ${event.amount} point${event.amount === 1 ? "" : "s"}.`,
+    log: (event) => `${SIDE_NAME[event.side]} has ${pointsText(event.amount)} to spend.`,
   },
   influencePlaced: {
     beat: 1,
     countries: itsCountry,
     log: (event, names) =>
-      `${SIDE_NAME[event.side]} placed 1 influence in ${names.country(event.country)} for ${event.cost} point${event.cost === 1 ? "" : "s"}.`,
+      `${SIDE_NAME[event.side]} placed 1 influence in ${names.country(event.country)} for ${pointsText(event.cost)}.`,
   },
   influenceChanged: {
     beat: 1,
@@ -108,19 +71,23 @@ export const eventPresentation: EventPresentation = {
       const total = (side: "lio" | "sae") =>
         `${SIDE_NAME[side]} ${event.totals[side]}` +
         (event.tech === 1 && event.side === side ? " (incl. + 1 tech)" : "");
-      return (
-        `${SIDE_NAME[event.side]} realigned in ${names.country(event.country)}: ${total("lio")}, ${total("sae")}. ` +
-        (event.loser === null
-          ? "A tie: nothing changed."
-          : `${SIDE_NAME[event.loser]} lost ${event.removed} influence.`)
-      );
+      let result = "A tie: nothing changed.";
+      if (event.loser !== null) {
+        const loser = SIDE_NAME[event.loser];
+        // The lower total may have no influence there: it loses nothing.
+        result =
+          event.removed === 0
+            ? `${loser} had no influence there to lose.`
+            : `${loser} lost ${event.removed} influence.`;
+      }
+      return `${SIDE_NAME[event.side]} realigned in ${names.country(event.country)}: ${total("lio")}, ${total("sae")}. ${result}`;
     },
   },
   intervened: {
     beat: 1,
     countries: itsCountry,
     log: (event, names) =>
-      `${SIDE_NAME[event.side]} intervened in ${names.country(event.country)}: draw ${event.draw} + ${event.points} point${event.points === 1 ? "" : "s"} - 2 x stability ` +
+      `${SIDE_NAME[event.side]} intervened in ${names.country(event.country)}: draw ${event.draw} + ${pointsText(event.points)} - 2 x stability ` +
       `${event.stability}${event.tech === 1 ? " + 1 tech" : ""} = ${event.result}` +
       (event.result > 0 ? `; removed ${event.removed} rival influence, added ${event.added} own.` : "; no change."),
   },
@@ -180,8 +147,7 @@ export const eventPresentation: EventPresentation = {
   },
   abilityBonus: {
     beat: 1,
-    log: (event) =>
-      `${SIDE_NAME[event.side]}'s Unified command adds ${event.amount} point${event.amount === 1 ? "" : "s"}.`,
+    log: (event) => `${SIDE_NAME[event.side]}'s Unified command adds ${pointsText(event.amount)}.`,
   },
   contingencyDeckReshuffled: { beat: 1, log: (event) => `${ownedDeckText(event.deck)} was shuffled back together.` },
   modifierStarted: {
@@ -266,19 +232,14 @@ export const eventPresentation: EventPresentation = {
     beat: 1,
     log: (event, names) => {
       const bonus = event.bonus > 0 ? " +" + event.bonus : "";
-      const result = event.to === event.from ? "no move." : `the marker moves from ${event.from} to ${event.to}.`;
+      const result =
+        event.to === event.from
+          ? "no move."
+          : `the marker moves from ${scoreText(event.from)} to ${scoreText(event.to)}.`;
       return `${SIDE_NAME[event.side]}'s tech race attempt with ${names.card(event.card)} draws ${event.draw}${bonus}: ${result}`;
     },
   },
 };
-
-/** A modifier in the cards' own words (#921), such as "each spend by either side is worth 1 less (never below 1)". */
-function modifierText(mod: ModifierSpec): string {
-  const who = mod.side === "both" ? "either side" : SIDE_NAME[mod.side];
-  const change = `${Math.abs(mod.add)} ${mod.add > 0 ? "more" : "less"}`;
-  const floor = mod.min === undefined ? "" : ` (never below ${mod.min})`;
-  return `each spend by ${who} is worth ${change}${floor}`;
-}
 
 /** One log line for an event, naming cards and eras by `names`. */
 export function logLine(event: GameEvent, names: GameNames): string {

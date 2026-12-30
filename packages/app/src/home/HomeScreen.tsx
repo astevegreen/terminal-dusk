@@ -75,7 +75,8 @@ export function Home({
   onTier?: ((tier: AiTier) => void) | undefined;
   /** Whether the player owns the Full Game; left out, they do, and it is not offered. */
   owns?: boolean | undefined;
-  /** True until the check of what the player owns has answered: the Full Game is not offered yet. */
+  /** True until the check of what the player owns has answered, and while a purchase just paid for is on its
+   *  way: the Full Game is not offered then. */
   checking?: boolean | undefined;
 }>) {
   return (

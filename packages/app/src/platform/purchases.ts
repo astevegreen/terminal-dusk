@@ -2,6 +2,7 @@
 // The screens know only these shapes; what a platform does behind them stays under platform/ (hard rule 8).
 import type { EntitlementSession } from "../entitlements/session.ts";
 import type { LobbyEndpoint } from "../online/lobbyHttp.ts";
+import type { SignIn } from "../online/signIn.ts";
 
 /** Why a purchase action did not happen, as a code a screen can put in words. */
 export type PurchaseRefusal =
@@ -25,8 +26,10 @@ export class PurchaseError extends Error {
   }
 }
 
-/** What came of `unlock`: the player must sign in first, the payment page is opening, or it could not be opened. */
-export type PurchaseResult = { status: "signIn" } | { status: "opened" } | { status: "refused"; code: PurchaseRefusal };
+/** What came of `unlock`: the player must sign in first, the payment page is opening, a purchase they paid for already is
+ *  on its way (`getArrival` says so from then on), or the payment page could not be opened. */
+export type PurchaseResult =
+  { status: "signIn" } | { status: "arriving" } | { status: "opened" } | { status: "refused"; code: PurchaseRefusal };
 
 export type Purchases = {
   /** Starts a purchase of the Full Game. */
@@ -57,6 +60,8 @@ export type PurchaseAccount = {
   /** Null when signed out; rejects when an expired token can't be refreshed just now. */
   accessToken(): Promise<string | null>;
   entitlements: EntitlementSession;
+  /** Who is signed in: a purchase just made is its player's only. */
+  signIn: Pick<SignIn, "getSnapshot" | "subscribe">;
 };
 
 export type PurchasesFactory = (account: PurchaseAccount) => PlatformPurchases;

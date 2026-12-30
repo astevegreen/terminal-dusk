@@ -41,6 +41,8 @@ export type GameScreenProps = {
    * from the host on every screen (choiceReasons.ts).
    */
   unavailable?: Unavailable | undefined;
+  /** The tutorial's coach leaves the player no intervention to choose now, so the Credibility warning stays quiet. */
+  noIntervention?: boolean | undefined;
   /** Test mode's: offer every choice, so the rules refuse it (the coach's reasons still show; Decision (architect), #916). */
   everyChoice?: boolean;
   refusal?: string | null | undefined;

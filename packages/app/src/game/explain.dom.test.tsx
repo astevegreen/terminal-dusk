@@ -48,6 +48,14 @@ describe("the words follow the map's own numbers", () => {
     expect(words).toContain("scored more there; all of it together moves the marker 7 steps at most.");
   });
 
+  it("says that cards, a crisis and Credibility move the score track too, not only the eras' scoring", () => {
+    const pub = { ...pubAt(2), map: sixMap };
+    expect(explainScore(pub)).toContain("Some cards, a crisis and falling short of Credibility can move it too.");
+    const without = { ...sixMap };
+    delete without.credibility;
+    expect(explainScore({ ...pub, map: without })).toContain("Some cards and a crisis can move it too.");
+  });
+
   it("leaves the cap out on a map without one", () => {
     const pub = pubAt(2);
     const { track, regions } = pub.map!.scoring!;

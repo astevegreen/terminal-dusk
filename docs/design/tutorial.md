@@ -26,7 +26,10 @@ What stays from the first tutorial (owner, 27 Nov 2026, in chat):
 - **Everybody plays on past Era 1**, and the end of the game shows no offer (owner, 27 Dec 2026: "let's make the whole
   game available for free and change what purchasing it unlocks"; docs/architecture.md, "Product calls"). This replaces
   "Stop at Era 1, offer unlock" (owner, 27 Nov 2026), under which a free player's tutorial ended there.
-- **"End coaching"** ends all the coaching at any time (owner, 23 Dec 2026, in chat: "1").
+- **"End coaching"** ends all the coaching at any time (owner, 23 Dec 2026, in chat: "1"). Its closing line
+  folds away by itself once the game moves on (playtest round 5).
+- **The Lead cards panel** shows from turn 2, as in any game; in turn 1 the coach explains the picks instead. The coach
+  waits until the player closes the panel (playtest round 6).
 
 What it costs: a learner may finish without trying a realignment or the tech race. The tips say both exist.
 

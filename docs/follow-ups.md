@@ -16,7 +16,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 ## Rules engine and content
 
 - The card faces say "gets 1 point to use" and "1 extra point each time it spends points this turn", but the Yes/No answer
-  lines (`packages/app/src/answerLines.ts`), the log (`packages/app/src/eventPresentation.ts:265`) and the full rules
+  lines (`packages/app/src/answerLines.ts`), the log (`packages/app/src/eventWords.ts:49`) and the full rules
   text still say "spends 1 point on actions" and "each spend is worth 1 more". Draft the matching words for the owner
   first. [24 Dec 2026, plainer words on every card]
 - The score track starts even again (`packages/content/scenarios/six-region-map.json`, track `start: 0`; owner, 19
@@ -93,11 +93,12 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - Test Ban Treaty's answer lines never say "(worth N now)" for its point spent at once when a modifier is in force:
   `SPEND` (`packages/app/src/answerLines.ts:29`) takes "placing influence" to mean a turn-end spend. China Joins the
   WTO, Article 5 Invoked and Litvinenko Poisoning have such spends too. [25 Dec 2026, card overhaul]
-- The score track's explanation names only the eras' scoring as what moves the marker, not cards
-  (`explainScore`, `packages/app/src/game/explainText.ts:16`). [25 Dec 2026, card overhaul]
 - Rarely, when a frame holds both an era's scoring and the next turn's card move of the score, and the scoring moved
   nothing, the scoring walk's marker already shows the card's move (`placeAt`, `packages/app/src/game/ScoringWalk.tsx:188`).
   [25 Dec 2026, card overhaul]
+- In the tutorial on a phone, a player who answers past the Lead cards panel without closing it and then opens "Why?" on the
+  Credibility tip can have the coach cover one glowing country until they fold it (`packages/app/src/tutorial/TutorialCoach.tsx`).
+  [30 Dec 2026, tutorial and wording fixes]
 - One late tutorial tip (turn 3, card folded, a map full of glowing countries) has no free spot on a phone, so the coach
   sits over some of them; phones narrower than 844 px were not sized for. [25 Dec 2026, #1306]
 - The tutorial's reading of a card's points (`packages/host/src/tutorial/livePoints.ts`) ignores a spend's limits, and
@@ -144,30 +145,15 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `packages/app/src/online/OnlineScreen.props.test.tsx` checks only the props `OnlineScreen` hands to its flow; nothing
   renders the whole path down to `PlaySetup` inside `SetUpFlow`, which needs a signed-in game rig. [18 Dec 2026, #1219]
-- After a payment the home screen says only "Looking for your new purchase…" while the Full Game is still
-  for sale: say that the payment went through and nothing need be paid again (`packages/app/src/purchases/purchaseText.ts`,
-  `ARRIVAL`). [23 Dec 2026, playtest round 5]
-- A gift code refused with `alreadyOwned` leaves the menu offering the Full Game: `redeemCode` (`packages/app/src/platform/webPurchases.ts`)
-  throws before it reads again what the player owns, where the checkout reads it. [23 Dec 2026, playtest round 5]
 - The tap guard for notes that appear over the map remembers only the last change of height
   (`packages/app/src/game/map/notesWatch.ts`): two changes within 300 ms can let a stray tap through, or drop a good one.
   [24 Dec 2026, the recap of the rival's move]
-- The coach panel: after "End coaching" its closing line stays up until OK is pressed
-  (`packages/app/src/tutorial/TutorialCoach.tsx`). [23 Dec 2026, playtest round 5]
-- Small wording and layout faults: "SAE lost 0 influence" after a realignment (`packages/app/src/eventPresentation.ts:108`);
-  a tech race success "from 0 to -1" for LIO (`:254`); "LIO spent 4 points" before the player chose what on; the played
-  card's header shows its printed points, not the points being spent; "Are you sure?" on leaving the tutorial
-  doesn't say the game is lost (`packages/app/src/game/homeItem.tsx:17`).
-  [23 Dec 2026, playtest round 5]
-- In the tutorial's turns 2 and 3 nothing shows both lead cards: the Lead cards panel is off whenever there is a coach
-  (`withoutOpeningPanel` in `packages/app/src/vsAi/VsAiScreen.tsx`), though the coach explains the picks only in turn 1. A
-  tester was "suddenly spending points" from another card. [24 Dec 2026, playtest round 6]
-- More small wording and layout faults: Credibility can read "5 of 2" (`credibility` words, `packages/app/src/displayText.ts:153`);
-  "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); the gift code box is an unstyled
-  white field (`packages/app/src/purchases/PurchaseControls.tsx`); at Fast, the rival's opening bid shows for one beat.
-  [24 Dec 2026, playtest round 6]
-- The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
-  paying and the purchase arriving its buy button can be pressed again. [23 Dec 2026, playtest round 4]
+- At Fast, the rival's opening bid shows for one beat. [24 Dec 2026, playtest round 6]
+- A player who pays and closes the tab before the pay page returns to the app isn't remembered as having paid, so the game
+  stays for sale until the server has the purchase. Note the payment on the pay page when Paddle reports it complete
+  (`packages/app/src/platform/webCheckouts.ts`). Check in the first sandbox checkout (#717) that Paddle keeps `txn` in
+  the return address. Refuse there too when a payment is already noted: two pay pages open at once can both be paid.
+  [30 Dec 2026, #1349]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 - On a desktop, a card with a 3:4 picture is taller for 79 of the 96 cards when opened from the hand, by up to 71 px
   (`packages/app/src/game/cardFace.css`). Fix it before the first pictures ship. [24 Dec 2026, #1269]
@@ -193,15 +179,13 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - In Test mode, switching sides while an era's event panel is open keeps the first side's screen under the panel, and
   switching may keep the other side's summary of the last move (`moveNotes.ts:54`; read, not tried).
   [24 Dec 2026, #1292; 25 Dec 2026, #1301]
-- `packages/app/src/eventPresentation.ts` is at 350 lines, the limit; split it before the next event kind.
-  [24 Dec 2026, #1292]
-- On the tutorial's turn 1 the Credibility warning (`packages/app/src/game/credibilityWarning.ts`) can say a step will be
-  lost though the coach left no intervention open, which costs nothing (`leftNoIntervention`,
-  `packages/app/src/tutorial/tutorialMatch.ts`). That function also looks at every card, not the one played, when a card
-  is played for its event. [27 Dec 2026, Gemini audit of #1338]
-- When the server refuses a sign-in made on the sign-in-to-buy page itself, the page stays on "signed in" with no word
-  why and no Sign out, and Back then goes home instead of to the offer (`packages/app/src/purchases/SignInToBuy.tsx`,
-  `refused` is read once; `openSignIn` in `packages/app/src/App.tsx`). [27 Dec 2026, Gemini audit of #1338]
+- In the tutorial's turn 1, the last card's "spend 2 more points on interventions" warning also stays away at the two
+  questions before the action menu, where the coach does go on to ask for an intervention (`leftNoIntervention`,
+  `packages/app/src/tutorial/tutorialMatch.ts`). No test shows that the flag reaches the screen through `TutorialScreen`,
+  `VsAiView` and `GameScreen`. [30 Dec 2026, #1350]
+- Screen tests to add: a banner that says "2+ needs a draw of 2 or more" (`choiceNotesShown.dom.test.tsx` shows only the
+  case with nothing to explain), and the played card's points when its event gives them or a trigger spends at turn end
+  (`playedChipOf`, `packages/app/src/game/handPoints.ts`). [30 Dec 2026, #1350]
 - A finished AI game's last save and its removal (`saveAiGame`, `clearAiGame`, `packages/app/src/vsAi/sessionOptions.ts`)
   don't wait for each other: on a slow store the removal could land first and leave the seen game under Continue.
   [27 Dec 2026, Gemini audit of #1338]

@@ -17,6 +17,7 @@ export function SignInToBuy({
   reason,
   signIn,
   known,
+  signInRefused,
   notice,
   onBack,
   onHome,
@@ -25,6 +26,8 @@ export function SignInToBuy({
   signIn: SignIn;
   /** What the signed-in player owns has been read: nobody is sent to pay before it is. */
   known: boolean;
+  /** The server refused the sign-in when that was read, also one just made here. */
+  signInRefused: boolean;
   /** What the app says about that read, such as a failure with Try again. */
   notice?: ReactNode;
   /** Back from the sign-in steps, to where the control was. */
@@ -34,10 +37,11 @@ export function SignInToBuy({
 }>) {
   const desk = useContext(PurchaseDeskContext);
   const snapshot = useSyncExternalStore(signIn.subscribe, signIn.getSnapshot, signIn.getSnapshot);
-  // A player who was already signed in was sent here because the server refused that sign-in: going straight on would
-  // only be refused again, so they sign out first.
-  const [refused, setRefused] = useState(snapshot.kind === "signedIn");
-  if (refused && snapshot.kind !== "signedIn") setRefused(false);
+  // A player who was already signed in when this page opened was sent here, from another screen or from this one, because
+  // the server refused that sign-in: going straight on would only be refused again, so they sign out first.
+  const [sentBack, setSentBack] = useState(snapshot.kind === "signedIn");
+  if (sentBack && snapshot.kind !== "signedIn") setSentBack(false);
+  const refused = snapshot.kind === "signedIn" && (sentBack || signInRefused);
   const { title, note } = SIGN_IN[reason.kind];
   if (snapshot.kind !== "signedIn" || refused) {
     return (

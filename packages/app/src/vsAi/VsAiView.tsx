@@ -61,6 +61,7 @@ export function VsAiView({
   rules,
   points = fixturePoints,
   unavailable,
+  noIntervention,
   coach,
   onHome,
   confirmHome,
@@ -82,6 +83,8 @@ export function VsAiView({
   points?: CardPoints | undefined;
   /** Why the tutorial's coach refuses an answer (#641, #916); left out, the coach refuses none. */
   unavailable?: Unavailable | undefined;
+  /** The tutorial's coach leaves no intervention to choose now (credibilityWarning.ts). */
+  noIntervention?: boolean | undefined;
   /** The tutorial's coaching, drawn over the game (#642); left out in every other game. */
   coach?: ReactNode;
 }>) {
@@ -139,6 +142,7 @@ export function VsAiView({
           points={points}
           onAnswer={(value) => void session.answer(value)}
           unavailable={unavailable}
+          noIntervention={noIntervention}
           refusal={snapshot.refusal}
           menu={
             <>
@@ -153,15 +157,15 @@ export function VsAiView({
             </>
           }
           detailsNote={difficultyText(snapshot.tier)}
-          // The tutorial ends on the same Game over panel (#1084); its coach explains the lead cards, so it has no
-          // Lead cards panel over the coach.
+          // The tutorial ends on the same Game over panel (#1084); its coach explains turn 1's lead cards, so the
+          // Lead cards panel shows from turn 2 (playtest round 6).
           endPanels={{
             onReplay: snapshot.replayReady ? () => setWatching(session.replay()) : undefined,
             onNewGame,
             onHome,
             onResultShown: () => session.resultShown(),
             replayNote: canSave ? REPLAY_SAVE_IT : REPLAY_NOT_KEPT,
-            withoutOpeningPanel: coach !== undefined,
+            withoutOpeningPanel: coach !== undefined && frame.view.public.turn <= 1,
           }}
         />
       ) : (

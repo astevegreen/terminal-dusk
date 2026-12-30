@@ -213,7 +213,7 @@ test("the same face opens from the hand, the Discard sheet, the Removed sheet, a
   await expect(liftedCard(page).getByRole("button")).toHaveText(["Close"]);
   await page.keyboard.press("Escape");
   await expect(liftedCard(page)).toHaveCount(0);
-  await show(page, { inPlay: [card], ask: "menu" });
+  await show(page, { inPlay: [card], ask: "menu", spend: "printed" });
   expect(await faceOf(playedCard(page))).toBe(fromHand);
 });
 
@@ -344,7 +344,7 @@ test('for a realignment, the tab sits above "Stop realigning" over the hand and 
 
 test("in a game with no map, the card in play still opens whole and folds to a full-height tab", async ({ page }) => {
   await openCardsPage(page);
-  await show(page, { noMap: true, inPlay: [await longestCard(page)], ask: "menu" });
+  await show(page, { noMap: true, inPlay: [await longestCard(page)], ask: "menu", spend: "printed" });
   await expect(page.locator(".game.game-no-map")).toHaveCount(1);
   const card = playedCard(page);
   await card.locator(".card-rules-full > summary").click();

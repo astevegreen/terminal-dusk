@@ -37,6 +37,8 @@ export type TutorialCoaching = {
   allows: (answer: AnswerValue) => boolean;
   /** Why the coach refuses an answer, in one short line, or null (#916). */
   unavailable: Unavailable;
+  /** The coach leaves the learner no intervention to choose now, so passing one up costs no Credibility. */
+  noIntervention: boolean;
   over: boolean;
   piece: TutorialPiece | null;
   /**
@@ -58,6 +60,7 @@ export const NO_COACHING: TutorialCoaching = {
   style: null,
   allows: () => true,
   unavailable: () => null,
+  noIntervention: false,
   over: false,
   piece: null,
   step: "",
@@ -119,9 +122,9 @@ export function createTutorialMatch(
     if (coaching.over) return false;
     const open = inner.legalAnswers(LEARNER).filter((a) => coaching.allows(a));
     if (value.kind === "chooseAction") return !open.some((a) => a.kind === "chooseAction" && a.action === "intervene");
-    // Played for its event, a card gives up its points: a chance passed up when the coach allowed them.
+    // Played for its event, a card gives up its points: a chance passed up when the coach allowed that card's.
     if (value.kind === "playCardAs" && value.as === "event")
-      return !open.some((a) => a.kind === "playCardAs" && a.as === "points");
+      return !open.some((a) => a.kind === "playCardAs" && a.as === "points" && a.card === value.card);
     return true;
   };
 
@@ -137,10 +140,13 @@ export function createTutorialMatch(
       style: output.style,
       allows: output.allows,
       unavailable: output.unavailable,
+      noIntervention: false,
       over: output.coachingOver,
       piece: output.piece,
       step: stepName(output, coaching.step),
     };
+    const open = inner.legalAnswers(LEARNER).filter((a) => coaching.allows(a));
+    coaching = { ...coaching, noIntervention: open.length > 0 && open.every(leftNoIntervention) };
     // Those listening now: one that subscribes while being told is not told twice.
     const told = Array.from(listeners);
     for (const listener of told) {

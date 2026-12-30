@@ -64,7 +64,7 @@ describe("the in-game menu's Home item", () => {
     await render(tutorial(onHome));
     await press("Home");
     expect(onHome).not.toHaveBeenCalled();
-    expect(screen.textContent).toContain("Are you sure?");
+    expect(screen.textContent).toContain("Are you sure? This game is not saved: once you go home, it is gone.");
     await press("Stay");
     expect(onHome).not.toHaveBeenCalled();
     expect(screen.textContent).not.toContain("Are you sure?");

@@ -30,6 +30,8 @@ export async function purchaseRig(stored?: Session, before?: (fake: ReturnType<t
       opened.push(url);
     },
     origin: APP_ORIGIN,
+    arriving: () => Promise.resolve(false),
+    leaving: () => Promise.resolve(),
   });
   entitlements.start();
   return { fake, store, signIn, entitlements, purchases, opened };

@@ -19,8 +19,13 @@ export function explainScore(pub: PublicState): string[] {
   const cap =
     scoring.maxMove === undefined ? "" : `; all of it together moves the marker ${steps(scoring.maxMove)} at most`;
   const tie = pub.map?.techRace === undefined ? "" : ", and the tech race breaks a tie";
+  const movers =
+    pub.map?.credibility === undefined
+      ? "Some cards and a crisis"
+      : "Some cards, a crisis and falling short of Credibility";
   return [
     `At each era's end, every region scores and moves the marker towards the side that scored more there${cap}.`,
+    `${movers} can move it too.`,
     `A side that gets it to its own end, ${steps(scoring.track.end)} from the middle, wins at once; otherwise the side ahead after the last era wins${tie}.`,
   ];
 }

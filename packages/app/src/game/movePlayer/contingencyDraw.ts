@@ -5,7 +5,7 @@
 // 6); the public `contingency` of the held frame is folded with the events of the frame being played, as countryBeat.ts
 // does for influence. What the draw decided is read from the event right after it (the event the draw was for).
 import type { ContingencyDeck, DeckId, GameEvent } from "@terminal-dusk/engine";
-import { worldDrawReason } from "../../eventPresentation.ts";
+import { worldDrawReason } from "../../eventWords.ts";
 
 export type Decks = Record<DeckId, ContingencyDeck>;
 

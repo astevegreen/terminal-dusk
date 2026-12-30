@@ -5,20 +5,26 @@ import { act } from "react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { PurchaseError } from "../platform/purchases.ts";
-import type { PurchaseResult, Purchases } from "../platform/purchases.ts";
+import type { PurchaseArrival, PurchaseResult, Purchases } from "../platform/purchases.ts";
 import { settle, testScreen } from "../test/screen.ts";
 import { BuyButton, RestoreAndRedeem } from "./PurchaseControls.tsx";
 import { PurchaseDeskContext } from "./desk.ts";
 
 const { screen, render, button, press } = testScreen();
 
-async function show(purchases: Partial<Purchases>, controls: ReactNode, giftCode = "") {
+async function show(
+  purchases: Partial<Purchases>,
+  controls: ReactNode,
+  giftCode = "",
+  arrival: PurchaseArrival = "none",
+) {
   const openSignIn = vi.fn();
   const keepGiftCode = vi.fn();
   const desk = {
     purchases: { unlock: vi.fn(), restore: vi.fn(), ...purchases },
     note: "a note",
     owned: false,
+    arrival,
     openSignIn,
     giftCode,
     keepGiftCode,
@@ -60,6 +66,32 @@ describe("the purchase controls (#685)", () => {
     await settle();
     expect(unlock).toHaveBeenCalledOnce();
     expect(button("Get the Full Game")!.disabled).toBe(false);
+  });
+
+  it.each(["waiting", "late"] as const)(
+    "can't buy while a purchase just made is %s, by a press or by itself",
+    async (arrival) => {
+      const unlock = vi.fn(() => Promise.resolve<PurchaseResult>({ status: "opened" }));
+      await show({ unlock }, <BuyButton auto />, "", arrival);
+      expect(button("Get the Full Game")!.disabled).toBe(true);
+      await press("Get the Full Game");
+      expect(unlock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("neither opens sign-in nor calls it a failure when a payment made in another tab is on its way", async () => {
+    const unlock = () => Promise.resolve<PurchaseResult>({ status: "arriving" });
+    const { openSignIn } = await show({ unlock }, <BuyButton />);
+    await press("Get the Full Game");
+    expect(openSignIn).not.toHaveBeenCalled();
+    expect(screen.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it("takes a player whose sign-in the server refuses at the buy button to sign-in", async () => {
+    const unlock = () => Promise.resolve<PurchaseResult>({ status: "refused", code: "notSignedIn" });
+    const { openSignIn } = await show({ unlock }, <BuyButton />);
+    await press("Get the Full Game");
+    expect(openSignIn.mock.calls).toEqual([[{ kind: "buy" }]]);
   });
 
   it("leaves the gift code field out where the Platform takes no codes", async () => {

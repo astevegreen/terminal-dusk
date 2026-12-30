@@ -4,17 +4,20 @@
 import { isObject, postFunction } from "../online/lobbyHttp.ts";
 import { PurchaseError } from "./purchases.ts";
 import type { PurchaseAccount, PurchaseRefusal, PurchaseResult, Purchases } from "./purchases.ts";
+import { isTransaction } from "./webCheckouts.ts";
 
-export type WebPurchasesSetup = PurchaseAccount & {
+export type WebPurchasesSetup = Omit<PurchaseAccount, "signIn"> & {
   /** Leaves the app for an address, in the same tab. */
   navigate(url: string): void;
   /** The app's own origin: the only place a checkout address may point. */
   origin: string;
+  /** Whether a purchase the player already paid for is on its way. */
+  arriving(): Promise<boolean>;
+  /** Called with the transaction before the app leaves for its checkout. */
+  leaving(transaction: string): Promise<void>;
 };
 
 type Reply = Awaited<ReturnType<typeof postFunction>>;
-
-const TRANSACTION = /^txn_[A-Za-z0-9]+$/;
 
 /** The refusal codes of the `checkout` and `redeem` functions that are passed on as they are. */
 const CHECKOUT_CODES: readonly PurchaseRefusal[] = ["alreadyOwned", "checkoutUnavailable", "tooManyRequests"];
@@ -35,12 +38,13 @@ function refusalOf(reply: Reply, passedOn: readonly PurchaseRefusal[]): Purchase
 const success = (reply: Reply): Record<string, unknown> | null =>
   reply?.ok && isObject(reply.body) && reply.body.ok === true ? reply.body : null;
 
-/** The address when it is the app's own pay page with a transaction, otherwise null. */
-function payPage(address: unknown, origin: string): string | null {
+/** The address, and its transaction, when it is the app's own pay page with one; otherwise null. */
+function payPage(address: unknown, origin: string): { url: string; transaction: string } | null {
   if (typeof address !== "string" || !URL.canParse(address)) return null;
   const url = new URL(address);
-  const transaction = url.searchParams.get("_ptxn") ?? "";
-  return url.origin === origin && url.pathname === "/pay/" && TRANSACTION.test(transaction) ? url.href : null;
+  const transaction = url.searchParams.get("_ptxn");
+  if (url.origin !== origin || url.pathname !== "/pay/" || !isTransaction(transaction)) return null;
+  return { url: url.href, transaction };
 }
 
 export function createWebPurchases(setup: WebPurchasesSetup): Required<Purchases> {
@@ -58,9 +62,10 @@ export function createWebPurchases(setup: WebPurchasesSetup): Required<Purchases
 
   const checkout = async (bearer: string): Promise<PurchaseResult> => {
     const reply = await postFunction(endpoint, bearer, "checkout", {});
-    const url = payPage(success(reply)?.url, setup.origin);
-    if (url !== null) {
-      setup.navigate(url);
+    const page = payPage(success(reply)?.url, setup.origin);
+    if (page !== null) {
+      await setup.leaving(page.transaction);
+      setup.navigate(page.url);
       return { status: "opened" };
     }
     const code = refusalOf(reply, CHECKOUT_CODES);
@@ -78,16 +83,18 @@ export function createWebPurchases(setup: WebPurchasesSetup): Required<Purchases
       } catch {
         return { status: "refused", code: "network" };
       }
-      return bearer === null ? { status: "signIn" } : checkout(bearer);
+      if (bearer === null) return { status: "signIn" };
+      // Asked at the last moment: the payment may have been made in another tab, after this one drew its buy button.
+      return (await setup.arriving()) ? { status: "arriving" } : checkout(bearer);
     },
     async restore() {
       await entitlements.reload();
-      const { state } = entitlements.getSnapshot();
-      if (state === "signedOut") throw new PurchaseError("notSignedIn");
+      const { state, refused } = entitlements.getSnapshot();
+      if (state === "signedOut" || refused) throw new PurchaseError("notSignedIn");
       if (state === "failed") throw new PurchaseError("network");
     },
-    async redeemCode(code) {
-      const typed = code.trim();
+    async redeemCode(words) {
+      const typed = words.trim();
       if (typed === "") throw new PurchaseError("badCode");
       const bearer = await token();
       if (bearer === null) throw new PurchaseError("notSignedIn");
@@ -96,7 +103,10 @@ export function createWebPurchases(setup: WebPurchasesSetup): Required<Purchases
       if (status !== "redeemed" && status !== "alreadyYours") {
         // The function answers `illegalAnswer` to words that are no gift code at all.
         if (serverCode(reply?.body) === "illegalAnswer") throw new PurchaseError("badCode");
-        throw new PurchaseError(refusalOf(reply, REDEEM_CODES));
+        const code = refusalOf(reply, REDEEM_CODES);
+        // The app is behind the server, as at checkout.
+        if (code === "alreadyOwned") await entitlements.reload();
+        throw new PurchaseError(code);
       }
       await entitlements.reload();
     },

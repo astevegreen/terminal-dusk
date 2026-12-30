@@ -83,6 +83,8 @@ for (const size of SWEEP_SIZES) {
         await show(page, { era: gameEra, gameEra, inPlay: [card] }); // NOSONAR: one card after another
         await page.evaluate(() => document.fonts.ready); // NOSONAR
         await expectPlacesKept(page, `${gameEra}, ${card}`); // NOSONAR
+        // The longest card carries one line more, "Points now 3: 2 printed on the card".
+        await expect(page.getByTestId("points-why")).toHaveCount(card === longest ? 1 : 0); // NOSONAR
         await shoot(page, `${size.width}-${size.scale}-${gameEra}-${card}`); // NOSONAR
       }
     }
