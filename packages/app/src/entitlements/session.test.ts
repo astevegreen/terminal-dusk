@@ -86,6 +86,20 @@ describe("a signed-in player (#686)", () => {
     expect(entitlements.getSnapshot()).toEqual({ owned: [WEB_ROW], state: "failed", known: true });
   });
 
+  it("says when the server refused the sign-in, until a read succeeds; an unreachable server is no refusal", async () => {
+    const { fake, entitlements } = await setUp(STORED);
+    entitlements.start();
+    await settle();
+    fake.answerNext({ status: 401, body: {} });
+    await entitlements.reload();
+    expect(entitlements.getSnapshot()).toMatchObject({ state: "failed", refused: true });
+    await entitlements.reload();
+    expect(entitlements.getSnapshot().refused).toBeUndefined();
+    fake.answerNext("throw");
+    await entitlements.reload();
+    expect(entitlements.getSnapshot().refused).toBeUndefined();
+  });
+
   it("drops what a later read no longer lists (a refund, then Restore)", async () => {
     const { fake, entitlements } = await setUp(STORED);
     fake.answerNext(OWNS);

@@ -151,9 +151,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `packages/app/src/online/OnlineScreen.props.test.tsx` checks only the props `OnlineScreen` hands to its flow; nothing
   renders the whole path down to `PlaySetup` inside `SetUpFlow`, which needs a signed-in game rig. [18 Dec 2026, #1219]
-- After a payment the home screen says only "Looking for your new purchase…" while the Full Game is still
-  for sale: say that the payment went through and nothing need be paid again (`packages/app/src/purchases/purchaseText.ts`,
-  `ARRIVAL`). [23 Dec 2026, playtest round 5]
 - While Era 1's scoring walks, the top bar already says "Era 2: The Shock" when the scoring came with a move still playing
   (seen at turn 3 of 10; `ScoringWalk.tsx`, `ScoringHold`: the `era` prop is probably not held back as the frame is).
   [23 Dec 2026, playtest round 5]
@@ -181,8 +178,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); at Fast, the rival's
   opening bid shows for one beat.
   [24 Dec 2026, playtest round 6]
-- The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
-  paying and the purchase arriving its buy button can be pressed again. [23 Dec 2026, playtest round 4]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 - On a desktop, a card with a 3:4 picture is taller for 79 of the 96 cards when opened from the hand, by up to 71 px
   (`packages/app/src/game/cardFace.css`). Fix it before the first pictures ship. [24 Dec 2026, #1269]
@@ -214,9 +209,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   lost though the coach left no intervention open, which costs nothing (`leftNoIntervention`,
   `packages/app/src/tutorial/tutorialMatch.ts`). That function also looks at every card, not the one played, when a card
   is played for its event. [27 Dec 2026, Gemini audit of #1338]
-- When the server refuses a sign-in made on the sign-in-to-buy page itself, the page stays on "signed in" with no word
-  why and no Sign out, and Back then goes home instead of to the offer (`packages/app/src/purchases/SignInToBuy.tsx`,
-  `refused` is read once; `openSignIn` in `packages/app/src/App.tsx`). [27 Dec 2026, Gemini audit of #1338]
 - A finished AI game's last save and its removal (`saveAiGame`, `clearAiGame`, `packages/app/src/vsAi/sessionOptions.ts`)
   don't wait for each other: on a slow store the removal could land first and leave the seen game under Continue.
   [27 Dec 2026, Gemini audit of #1338]

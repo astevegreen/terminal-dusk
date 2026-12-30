@@ -129,6 +129,13 @@ describe("restore (#685)", () => {
     expect(await refusedAs(purchases.restore())).toBe("network");
   });
 
+  it("refuses as not signed in when the server refuses the sign-in", async () => {
+    const { fake, purchases } = await purchaseRig(STORED);
+    await settle();
+    fake.answerNext({ status: 401, body: {} });
+    expect(await refusedAs(purchases.restore())).toBe("notSignedIn");
+  });
+
   it("refuses as signed out, asking nothing, while signed out", async () => {
     const { fake, purchases } = await purchaseRig();
     await settle();

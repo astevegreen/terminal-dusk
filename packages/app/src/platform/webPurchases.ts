@@ -82,8 +82,8 @@ export function createWebPurchases(setup: WebPurchasesSetup): Required<Purchases
     },
     async restore() {
       await entitlements.reload();
-      const { state } = entitlements.getSnapshot();
-      if (state === "signedOut") throw new PurchaseError("notSignedIn");
+      const { state, refused } = entitlements.getSnapshot();
+      if (state === "signedOut" || refused) throw new PurchaseError("notSignedIn");
       if (state === "failed") throw new PurchaseError("network");
     },
     async redeemCode(words) {

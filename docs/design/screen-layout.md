@@ -440,8 +440,9 @@ watch link, as today.
   reads every era, with no "Full Game" note since every era is free to play (owner, 27 Dec 2026). It plays no card and
   starts no game.
 - **The Full Game** opens the offer: what the purchase unlocks today, the buy button, and restoring or redeeming a code.
-  It shows only to a player who doesn't own it, and to nobody while the app is still checking. No other entry is locked
-  or tagged, and no game ends with the offer (owner, 27 Dec 2026).
+  It shows only to a player who doesn't own it, and to nobody while the app is still checking or a purchase just paid
+  for is on its way: the panel then says the payment went through, and nothing can be bought anywhere until it is there.
+  No other entry is locked or tagged, and no game ends with the offer (owner, 27 Dec 2026).
 - **Settings** holds Move speed, sound volume and the default AI difficulty, and, when you are signed in, the account
   items: sign out and delete account. The home panel keeps its mute toggle.
 - **Sign-in** says why it is asked for and what the address is used for: the code, and the mail about a waiting turn.

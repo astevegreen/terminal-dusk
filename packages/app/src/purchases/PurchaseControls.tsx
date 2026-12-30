@@ -35,7 +35,7 @@ function useRequest() {
 }
 
 /** An answer in words. "Restored" says what is owned now, which may be nothing. */
-function Said({ answer, owned }: Readonly<{ answer: Answer; owned: boolean }>) {
+function Said({ answer, desk }: Readonly<{ answer: Answer; desk: PurchaseDesk | null }>) {
   const line = useRef<HTMLParagraphElement>(null);
   // Where the offer sits in a panel that scrolls (a phone), the answer is brought into view and not left below the edge.
   useEffect(() => {
@@ -48,7 +48,8 @@ function Said({ answer, owned }: Readonly<{ answer: Answer; owned: boolean }>) {
         {text.PURCHASE_REFUSAL[answer.refused]}
       </p>
     );
-  const restored = owned ? text.RESTORED : text.NOTHING_TO_RESTORE;
+  const notFound = desk && desk.arrival !== "none" ? text.NOT_HERE_YET : text.NOTHING_TO_RESTORE;
+  const restored = desk?.owned ? text.RESTORED : notFound;
   return (
     <p ref={line}>
       <output>{answer === "restored" ? restored : text.REDEEMED}</output>
@@ -56,33 +57,32 @@ function Said({ answer, owned }: Readonly<{ answer: Answer; owned: boolean }>) {
   );
 }
 
-/** The buy button: off where the Platform sells nothing. `auto` presses it once by itself, for a player who pressed it
- *  before signing in. */
+/** The buy button: off where the Platform sells nothing, and while a purchase just paid for is on its way, so nobody
+ *  pays twice. A sign-in the server refuses is made again on the sign-in page. `auto` presses it once by itself, for a
+ *  player who pressed it before signing in. */
 export function BuyButton({ auto = false }: Readonly<{ auto?: boolean }>) {
   const desk = useContext(PurchaseDeskContext);
   const { busy, answer, ask } = useRequest();
   const buy = async (from: PurchaseDesk): Promise<Answer> => {
     const result = await from.purchases.unlock();
-    if (result.status === "signIn") from.openSignIn({ kind: "buy" });
-    return result.status === "refused" ? { refused: result.code } : null;
+    if (result.status === "refused" && result.code !== "notSignedIn") return { refused: result.code };
+    if (result.status !== "opened") from.openSignIn({ kind: "buy" });
+    return null;
   };
+  const press = (from: PurchaseDesk): void => void ask(() => buy(from));
+  const open = desk?.arrival === "none";
   const pressed = useRef(false);
   useEffect(() => {
-    if (!auto || desk === null || pressed.current) return;
+    if (!auto || !open || desk === null || pressed.current) return;
     pressed.current = true;
-    void ask(() => buy(desk));
+    press(desk);
   }, [auto]);
   return (
     <>
-      <button
-        type="button"
-        style={TAP}
-        disabled={!desk || busy}
-        onClick={desk ? () => void ask(() => buy(desk)) : undefined}
-      >
+      <button type="button" style={TAP} disabled={!open || busy} onClick={desk ? () => press(desk) : undefined}>
         {text.OFFER_BUY}
       </button>
-      <Said answer={answer} owned={desk?.owned ?? false} />
+      <Said answer={answer} desk={desk} />
     </>
   );
 }
@@ -144,10 +144,16 @@ export function RestoreAndRedeem() {
           </button>
         </form>
       )}
-      <Said answer={answer} owned={desk.owned} />
+      <Said answer={answer} desk={desk} />
     </div>
   );
 }
+
+const Arriving = ({ arrival }: Readonly<{ arrival: Exclude<PurchaseArrival, "none"> }>) => (
+  <p>
+    <output>{text.ARRIVAL[arrival]}</output>
+  </p>
+);
 
 /** The account area's part about the Full Game; nothing where the Platform sells nothing. */
 export function AccountPurchases() {
@@ -161,6 +167,7 @@ export function AccountPurchases() {
       ) : (
         <>
           <BuyButton />
+          {desk.arrival !== "none" && <Arriving arrival={desk.arrival} />}
           <p>{desk.note}</p>
         </>
       )}
@@ -173,10 +180,8 @@ export function AccountPurchases() {
 export function PurchaseNotice({ arrival, onRestore }: Readonly<{ arrival: PurchaseArrival; onRestore: () => void }>) {
   if (arrival === "none") return null;
   return (
-    <div>
-      <p>
-        <output>{text.ARRIVAL[arrival]}</output>
-      </p>
+    <div className={arrival === "late" ? "purchase-late" : undefined}>
+      <Arriving arrival={arrival} />
       {arrival === "late" && (
         <button type="button" style={TAP} onClick={onRestore}>
           {text.RESTORE}

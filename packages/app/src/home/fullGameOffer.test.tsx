@@ -51,6 +51,7 @@ describe("the Full Game offer", () => {
       purchases,
       note: "A note on the purchase.",
       owned,
+      arrival: "none",
       openSignIn: () => {},
       giftCode,
       keepGiftCode: () => {},

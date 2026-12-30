@@ -3,6 +3,8 @@
 // home menu opens, each at least 44 px to tap at phone and desktop sizes and on a phone held upright (375x667).
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { RETURN_DELAYS } from "../src/platform/webPurchaseReturn.ts";
+import { ARRIVAL } from "../src/purchases/purchaseText.ts";
 import { openOffer } from "./fullGameOffer.ts";
 import { box, expectTapTargets, shoot } from "./measure.ts";
 import { pageSize } from "./start.ts";
@@ -79,4 +81,33 @@ test("the home menu's offer sells the Full Game, with Restore and a gift code (#
     await shoot(page, testInfo, "purchases", `${name}-open`);
     await offer.getByText("Restore or redeem a gift code", { exact: true }).click();
   }
+});
+
+test("back from paying, the home panel says so, fits, and nothing is for sale until the purchase is there", async ({
+  page,
+}, testInfo) => {
+  await page.clock.install();
+  await page.goto(`${BUYER_PAGE}?purchase=done`);
+  const panel = page.locator(".home-panel");
+  const expectSaidAndFits = async (words: string): Promise<void> => {
+    await expect(page.getByText(words)).toBeVisible();
+    await expect(page.getByRole("button", { name: "The Full Game", exact: true })).toHaveCount(0);
+    expect(await panel.evaluate((el) => el.scrollHeight - el.clientHeight), "how far the panel scrolls").toBe(0);
+    await expectTapTargets(page);
+  };
+  await expectSaidAndFits(ARRIVAL.waiting);
+  await shoot(page, testInfo, "purchases", "home-arriving");
+
+  await page.getByRole("button", { name: "Play online" }).click();
+  const account = page.getByRole("region", { name: "The Full Game" });
+  await expect(account.getByRole("button", { name: "Get the Full Game" })).toBeDisabled();
+  await expect(account.getByText(ARRIVAL.waiting)).toBeVisible();
+  await shoot(page, testInfo, "purchases", "account-arriving");
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+
+  // Each look waits for the one before to be answered.
+  for (const delay of RETURN_DELAYS) await page.clock.runFor(delay + 100);
+  await expectSaidAndFits(ARRIVAL.late);
+  await expect(page.getByRole("button", { name: "Restore purchase" })).toBeVisible();
+  await shoot(page, testInfo, "purchases", "home-late");
 });
