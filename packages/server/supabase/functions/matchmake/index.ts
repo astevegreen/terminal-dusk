@@ -1,11 +1,12 @@
 // The `matchmake` Edge Function (docs/architecture.md, Decision 5, "Scheduled jobs", Matchmaking; #681): the scheduled
 // job calls it every minute to pair open ranked tickets. Only wiring lives here; every decision is in src/matchmake.ts
-// and src/sweepEdge.ts, which are tested. A call must present the service role key.
-// The Supabase runtime provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; none are in the repository.
+// and src/sweepEdge.ts, which are tested. A call must present the sweep secret (SWEEP_SECRET).
+// The Supabase runtime provides SUPABASE_URL and its key (src/serverKey.ts); none are in the repository.
 // It does not log (.claude/rules/server.md).
 import { createClient } from "@supabase/supabase-js";
 import type { FetchRequest, MakeResponse } from "../../../src/edge.ts";
 import { secureInviteRandom } from "../../../src/inviteEdge.ts";
+import { requiredEnv, serverKey } from "../../../src/serverKey.ts";
 import { SupabaseEntitlementStore } from "../../../src/supabaseEntitlementStore.ts";
 import { SupabaseNotifyStore } from "../../../src/supabaseNotifyStore.ts";
 import { SupabaseSeekStore } from "../../../src/supabaseSeekStore.ts";
@@ -19,17 +20,13 @@ type DenoRuntime = {
 type ResponseClass = new (...args: Parameters<MakeResponse<unknown>>) => unknown;
 const runtime = globalThis as unknown as { Deno: DenoRuntime; Response: ResponseClass };
 
-const required = (name: string): string => {
-  const value = runtime.Deno.env.get(name);
-  if (!value) throw new Error(`The ${name} environment variable is not set.`);
-  return value;
-};
-
-const serviceKey = required("SUPABASE_SERVICE_ROLE_KEY");
-const db = createClient(required("SUPABASE_URL"), serviceKey, {
+const db = createClient(requiredEnv(runtime.Deno.env, "SUPABASE_URL"), serverKey(runtime.Deno.env), {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 const { matchId, seed } = secureInviteRandom();
+
+// Unset or empty, the function refuses every call.
+const sweepSecret = runtime.Deno.env.get("SWEEP_SECRET") ?? "";
 
 runtime.Deno.serve(
   matchmakeFetchHandler(
@@ -41,7 +38,7 @@ runtime.Deno.serve(
         matchId,
         seed,
       },
-      serviceKey,
+      sweepSecret,
       now: () => Date.now(),
     },
     (body, init) => new runtime.Response(body, init),

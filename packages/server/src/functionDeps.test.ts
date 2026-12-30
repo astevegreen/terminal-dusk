@@ -46,7 +46,7 @@ describe("submitFunctionDeps", () => {
 });
 
 describe("sweepDeadlinesFunctionDeps", () => {
-  const deps = sweepDeadlinesFunctionDeps(db, { rulesets: [ruleset], serviceKey: "key", now: () => 5 });
+  const deps = sweepDeadlinesFunctionDeps(db, { rulesets: [ruleset], sweepSecret: "key", now: () => 5 });
 
   it("stores the replay of a game it ends: it passes the Supabase archive store (#811, criterion 9)", () => {
     expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
@@ -58,7 +58,7 @@ describe("sweepDeadlinesFunctionDeps", () => {
 
   it("sweeps SupabaseStore with the given key, clock and rulesets", () => {
     expect(deps.store).toBeInstanceOf(SupabaseStore);
-    expect(deps.serviceKey).toBe("key");
+    expect(deps.sweepSecret).toBe("key");
     expect(deps.now()).toBe(5);
     expect(deps.rulesetFor("first-deck" as Ruleset["id"])).toBe(ruleset);
     expect(deps.rulesetFor("unknown" as Ruleset["id"])).toBeNull();
@@ -86,12 +86,12 @@ describe("replayFunctionDeps", () => {
 
 describe("expireReplaysFunctionDeps (#862)", () => {
   const log = () => {};
-  const deps = expireReplaysFunctionDeps(db, { serviceKey: "key", now: () => 17, log });
+  const deps = expireReplaysFunctionDeps(db, { sweepSecret: "key", now: () => 17, log });
 
   it("deletes from the Supabase archive store, reading game ends from SupabaseStore, with the key, clock and logger", () => {
     expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
     expect(deps.ends).toBeInstanceOf(SupabaseStore);
-    expect(deps.serviceKey).toBe("key");
+    expect(deps.sweepSecret).toBe("key");
     expect(deps.now()).toBe(17);
     expect(deps.log).toBe(log);
   });

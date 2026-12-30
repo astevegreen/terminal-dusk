@@ -299,7 +299,7 @@ The `replay` edge function (#811) is how clients read a finished game's archive:
 
 **A buyer's last 5** (owner, 27 Dec 2026; `OWNER_KEPT_REPLAYS`): past the 5 days, a finished game's replay is kept while it is among the 5 newest finished games of one of its players who owns a copy now, on any platform. Voided games take no place. The server-only database function `kept_replays` decides it, both for `replay` and for the daily clean-up, so what is served and what is deleted agree. After a refund the replays past their 5 days go with the next clean-up. A kept replay is stored frames, so it still plays after a rules change; one the app can't draw says so (`ReplayGuard`).
 
-The `expire-replays` edge function (#862) deletes expired replays. pg_cron calls it once a day at 03:30 UTC with the service role key. It lists the `replays` bucket's file names and reads only each listed match's `status` and `updated_at`. It then deletes every `<matchId>.json.gz` whose game is over and ended more than 5 days ago, except a buyer's last 5, by the same rule `replay` refuses with. If it can't tell which are kept, it deletes nothing and fails. It never opens a file and deletes no row. It keeps a file whose match is still active or has no row. It is safe to run twice, also at once, and logs only counts and match ids.
+The `expire-replays` edge function (#862) deletes expired replays. pg_cron calls it once a day at 03:30 UTC. It lists the `replays` bucket's file names and reads only each listed match's `status` and `updated_at`. It then deletes every `<matchId>.json.gz` whose game is over and ended more than 5 days ago, except a buyer's last 5, by the same rule `replay` refuses with. If it can't tell which are kept, it deletes nothing and fails. It never opens a file and deletes no row. It keeps a file whose match is still active or has no row. It is safe to run twice, also at once, and logs only counts and match ids.
 
 `submit` updates `match` only `where seq = expectedSeq`, so two simultaneous answers cannot both succeed.
 
@@ -310,6 +310,8 @@ The `expire-replays` edge function (#862) deletes expired replays. pg_cron calls
 - **Notifications**: one alert when it becomes a player's turn. Skip push if the player was active in the last 60 seconds. Email only if the turn is still unseen after about 20 minutes. No separate warning near the deadline.
 - **Finalize** (when a game ends): update Glicko-2 ratings and results by side, write the replay archive to storage, then delete the bulky rows.
 - **Replay clean-up** (once a day, not every minute): `expire-replays` deletes the stored replays of games that ended more than 5 days ago, except each buyer's last 5 (see above).
+
+pg_cron starts each job by calling its edge function with a secret of its own, `SWEEP_SECRET`, in the `x-sweep-secret` header. The secret starts the jobs and opens nothing else; the project's database key is never sent. Without the secret set on both sides, nothing is sent and every call is refused. A daily job, `clear-job-history`, deletes the record of job runs older than 7 days.
 
 **Accounts and purchases**
 

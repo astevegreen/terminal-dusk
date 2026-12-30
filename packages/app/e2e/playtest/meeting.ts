@@ -1,5 +1,6 @@
 // How the scripted rival finds the tester on the local stack (rival.ts): their open invite or ranked search, read with
-// the service key, and the pairing the real server's every-minute job does (packages/server/src/matchmake.ts).
+// the service key, and the pairing the real server's every-minute job does (packages/server/src/matchmake.ts), asked for
+// as that job does, with the sweep secret.
 import type { RankedPreset } from "../../src/online/ranked.ts";
 import type { StackKeys } from "../../src/transport/test/localStack.ts";
 
@@ -25,8 +26,10 @@ export async function openSearch(keys: StackKeys, player: string): Promise<Prese
   return (await rows<{ preset: Preset }>(keys, query))[0]?.preset ?? null;
 }
 
-/** Pairs the open ranked searches now. */
-export async function pairSearches(keys: StackKeys): Promise<void> {
-  const reply = await fetch(`${keys.url}/functions/v1/matchmake`, { method: "POST", headers: service(keys) });
+/** Pairs the open ranked searches now. `secret` is the SWEEP_SECRET the stack's functions were started with. */
+export async function pairSearches(keys: StackKeys, secret = process.env.SWEEP_SECRET): Promise<void> {
+  if (!secret) throw new Error("ranked games need SWEEP_SECRET: see docs/playtests/README.md, The online game");
+  const headers = { "x-sweep-secret": secret };
+  const reply = await fetch(`${keys.url}/functions/v1/matchmake`, { method: "POST", headers });
   if (reply.status !== 200) throw new Error(`could not pair the searches: status ${reply.status}`);
 }

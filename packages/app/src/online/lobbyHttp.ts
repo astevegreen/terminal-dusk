@@ -49,10 +49,11 @@ const KNOWN: readonly unknown[] = SERVER_CODES;
 /** A reply as read: its status and body, where an unreadable body is `undefined`. Null means `fetch` threw. */
 export type Reply = { status: number; ok: boolean; body: unknown };
 
-const headers = (e: LobbyEndpoint, token: string): Record<string, string> => ({
+/** `token` is null for a signed-out caller, who sends no Authorization: the project's public key is not a sign-in. */
+const headers = (e: LobbyEndpoint, token: string | null): Record<string, string> => ({
   apikey: e.anonKey,
   Accept: "application/json",
-  Authorization: `Bearer ${token}`,
+  ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
 });
 
 async function send(e: LobbyEndpoint, url: string, init: Parameters<FetchLike>[1]): Promise<Reply | null> {
@@ -70,7 +71,12 @@ async function send(e: LobbyEndpoint, url: string, init: Parameters<FetchLike>[1
 }
 
 /** POSTs a JSON body to one Edge Function. */
-export const postFunction = (e: LobbyEndpoint, token: string, fn: string, body: unknown): Promise<Reply | null> =>
+export const postFunction = (
+  e: LobbyEndpoint,
+  token: string | null,
+  fn: string,
+  body: unknown,
+): Promise<Reply | null> =>
   send(e, `${e.url}/functions/v1/${fn}`, {
     method: "POST",
     headers: { ...headers(e, token), "Content-Type": "application/json" },

@@ -16,10 +16,11 @@ export const SERVE_HINT =
 export async function callFunction(
   keys: StackKeys,
   name: string,
-  call: { method: string; token?: string | null; body?: unknown },
+  call: { method: string; token?: string | null; sweepSecret?: string; body?: unknown },
 ): Promise<{ status: number; json: unknown }> {
   const headers: Record<string, string> = { apikey: keys.anonKey, "content-type": "application/json" };
   if (call.token) headers.authorization = `Bearer ${call.token}`;
+  if (call.sweepSecret !== undefined) headers["x-sweep-secret"] = call.sweepSecret;
   const init =
     call.body === undefined
       ? { method: call.method, headers }

@@ -19,7 +19,7 @@ import {
   deadlineWorld,
   EXPIRED_MATCH,
   expireReplaysWorld,
-  SERVICE_KEY,
+  SWEEP_SECRET,
   sweepRequest,
 } from "./test/sweeps.ts";
 
@@ -29,7 +29,7 @@ type Subject = {
   world: (now?: () => number) => Promise<{
     call: (request: HttpRequest) => Promise<HttpReply>;
     ran: () => { dueCalls: number[]; changed: () => Promise<boolean> };
-    setKey: (key: string) => void;
+    setSecret: (secret: string) => void;
   }>;
 };
 
@@ -50,7 +50,7 @@ async function matchmakeWorld(now: () => number = () => 1_700_000_000_000) {
   const dueCalls: number[] = [];
   let lastClock = Number.NaN;
   const deps = {
-    serviceKey: SERVICE_KEY,
+    sweepSecret: SWEEP_SECRET,
     now: () => (lastClock = now()),
     matchmake: {
       entitlements,
@@ -79,7 +79,7 @@ const subjects: Subject[] = [
       return {
         call: (request) => handleMatchmake(w.deps, request),
         ran: () => ({ dueCalls: w.dueCalls, changed: async () => (await w.seeks.open()).length === 0 }),
-        setKey: (key) => (w.deps.serviceKey = key),
+        setSecret: (secret) => (w.deps.sweepSecret = secret),
       };
     },
   },
@@ -94,7 +94,7 @@ const subjects: Subject[] = [
           dueCalls: w.dueCalls,
           changed: async () => JSON.stringify(w.store.stored("match-K7QZ-deadline")) !== before,
         }),
-        setKey: (key) => (w.deps.serviceKey = key),
+        setSecret: (secret) => (w.deps.sweepSecret = secret),
       };
     },
   },
@@ -105,7 +105,7 @@ const subjects: Subject[] = [
       return {
         call: (request) => handleExpireReplays(w.deps, request),
         ran: () => ({ dueCalls: w.dueCalls, changed: () => Promise.resolve(!w.archives.has(EXPIRED_MATCH)) }),
-        setKey: (key) => (w.deps.serviceKey = key),
+        setSecret: (secret) => (w.deps.sweepSecret = secret),
       };
     },
   },
@@ -116,7 +116,7 @@ const subjects: Subject[] = [
       return {
         call: (request) => handleSweepTurnAlerts(w.deps, request),
         ran: () => ({ dueCalls: w.dueCalls, changed: async () => w.mailer.sent.length > 0 }),
-        setKey: (key) => (w.deps.serviceKey = key),
+        setSecret: (secret) => (w.deps.sweepSecret = secret),
       };
     },
   },
@@ -135,22 +135,22 @@ describe.each(subjects)("$name handler: who may run the sweep", (subject) => {
     }
   });
 
-  it("a missing or wrong Authorization header is 401 and runs nothing", async () => {
+  it("a missing or wrong secret is 401 and runs nothing", async () => {
     const wrong = [
       null,
       "",
-      SERVICE_KEY,
-      `bearer ${SERVICE_KEY}`,
-      `Bearer  ${SERVICE_KEY}`,
-      `Bearer ${SERVICE_KEY} `,
-      `Bearer ${SERVICE_KEY}x`,
-      `Bearer ${SERVICE_KEY.slice(0, -1)}`,
-      `Bearer ${SERVICE_KEY.slice(0, -1)}X`,
-      "Bearer anon-key",
+      `Bearer ${SWEEP_SECRET}`,
+      ` ${SWEEP_SECRET}`,
+      `${SWEEP_SECRET} `,
+      `${SWEEP_SECRET}x`,
+      SWEEP_SECRET.slice(0, -1),
+      `${SWEEP_SECRET.slice(0, -1)}X`,
+      SWEEP_SECRET.toUpperCase(),
+      "anon-key",
     ];
-    for (const authorization of wrong) {
+    for (const secret of wrong) {
       const w = await subject.world();
-      const reply = await w.call(sweepRequest("POST", authorization));
+      const reply = await w.call(sweepRequest("POST", secret));
       expect(reply.status).toBe(401);
       expect(errorOf(reply)).toMatchObject({ code: "notAuthorized" });
       expect(w.ran().dueCalls).toEqual([]);
@@ -158,13 +158,24 @@ describe.each(subjects)("$name handler: who may run the sweep", (subject) => {
     }
   });
 
-  it("an empty configured key refuses every call with 401, even a header of `Bearer ` with nothing after it", async () => {
-    for (const authorization of ["Bearer ", "Bearer", "", null, `Bearer ${SERVICE_KEY}`]) {
+  it("no Authorization header opens it: neither the server's own key nor the secret sent as one", async () => {
+    for (const token of ["service-role-key", SWEEP_SECRET]) {
       const w = await subject.world();
-      w.setKey("");
-      const reply = await w.call(sweepRequest("POST", authorization));
+      const reply = await w.call({ method: "POST", authorization: `Bearer ${token}`, body: "" });
       expect(reply.status).toBe(401);
       expect(w.ran().dueCalls).toEqual([]);
+    }
+  });
+
+  it("with no secret set, or a blank one, every call is 401, even one that sends the same nothing", async () => {
+    for (const unset of ["", " "]) {
+      for (const secret of ["", " ", null, SWEEP_SECRET]) {
+        const w = await subject.world();
+        w.setSecret(unset);
+        const reply = await w.call(sweepRequest("POST", secret));
+        expect(reply.status).toBe(401);
+        expect(w.ran().dueCalls).toEqual([]);
+      }
     }
   });
 
@@ -213,7 +224,7 @@ describe("sweep-deadlines: the deps' archive store reaches the sweep (#811, crit
 });
 
 describe("matchmake: what the sweep does when allowed", () => {
-  it("the right key pairs the two tickets and the reply counts one paired", async () => {
+  it("the right secret pairs the two tickets and the reply counts one paired", async () => {
     const w = await matchmakeWorld();
     const reply = await handleMatchmake(w.deps, sweepRequest("POST"));
     expect(reply.status).toBe(200);
@@ -221,7 +232,7 @@ describe("matchmake: what the sweep does when allowed", () => {
     expect(await w.seeks.open()).toEqual([]);
   });
 
-  it("the fetch handler refuses a call without the key and runs nothing", async () => {
+  it("the fetch handler refuses a call without the secret and runs nothing", async () => {
     const w = await matchmakeWorld();
     const handler = matchmakeFetchHandler(w.deps, (body: string | null, init: { status: number }) => ({
       body,

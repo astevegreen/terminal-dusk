@@ -38,18 +38,26 @@ export async function readBody(request: FetchRequest, max = MAX_BODY_BYTES): Pro
 /** The UTF-8 length of `text` in bytes. */
 const utf8Length = (text: string): number => utf8(text).length;
 
+/** One header's value; null when it is missing or the headers can't be read. */
+function header(request: FetchRequest, name: string): string | null {
+  try {
+    return request.headers.get(name);
+  } catch {
+    return null;
+  }
+}
+
 /** A fetch-style handler around a plain-data one. An unreadable body counts as an empty one (a 400 for POST). */
 export function serveFetch<R>(
   handle: (request: HttpRequest) => Promise<HttpReply>,
   respond: MakeResponse<R>,
 ): (request: FetchRequest) => Promise<R> {
   return async (request) => {
-    let authorization: string | null = null;
-    try {
-      authorization = request.headers.get("authorization");
-    } catch {}
+    const authorization = header(request, "authorization");
+    const sweepSecret = header(request, "x-sweep-secret");
     const body = await readBody(request);
-    const reply = body === null ? tooLarge() : await handle({ method: request.method, authorization, body });
+    const reply =
+      body === null ? tooLarge() : await handle({ method: request.method, authorization, sweepSecret, body });
     return respond(reply.status === 204 ? null : reply.body, { status: reply.status, headers: reply.headers });
   };
 }

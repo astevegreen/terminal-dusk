@@ -317,9 +317,10 @@ jobs:
         working-directory: packages/server
         run: |
           export SEND_EMAIL_HOOK_SECRET="v1,whsec_$(openssl rand -base64 32)"
+          export SWEEP_SECRET="$(openssl rand -hex 32)"
           # The served Edge Functions read only this git-ignored file, not the shell (src/migrations/localStack.ts).
-          printf 'LOCAL_MAIL_URL=http://host.docker.internal:44324\nSEND_EMAIL_HOOK_SECRET=%s\n' "$SEND_EMAIL_HOOK_SECRET" \
-            > supabase/functions/.env
+          printf 'LOCAL_MAIL_URL=http://host.docker.internal:44324\nSEND_EMAIL_HOOK_SECRET=%s\nSWEEP_SECRET=%s\n' \
+            "$SEND_EMAIL_HOOK_SECRET" "$SWEEP_SECRET" > supabase/functions/.env
           # The ports were reserved in the job's first step; one the runner held from before can still block a start
           # (or Docker's registry can refuse a pull), and each passed on a rerun. So a failed start shows what holds
           # the ports, stops what it began and tries once more.

@@ -20,6 +20,7 @@ const FUNCTIONS = [
   "call_sweep",
   "chargeback_receipt",
   "claim_checkout",
+  "clear_job_history",
   "close_account",
   "commit_match",
   "create_invite",

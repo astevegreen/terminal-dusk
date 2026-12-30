@@ -18,7 +18,7 @@ import {
   DEADLINE_MATCH,
   deadlineWorld,
   PLAYERS,
-  SERVICE_KEY,
+  SWEEP_SECRET,
   sweepRequest,
 } from "./test/sweeps.ts";
 
@@ -27,14 +27,14 @@ const ZERO_DEADLINES = { extended: 0, timedOut: 0, answered: 0, conflict: 0, ski
 const ZERO_ALERTS = { sent: 0, stale: 0, noAddress: 0, taken: 0, failed: 0 };
 const failure = () => Promise.reject(new Error(`database down at ${DEADLINE_MATCH} ${ALERT_MATCH}`));
 
-/** Checks the reply holds none of the match ids, player ids, addresses, seed or key. */
+/** Checks the reply holds none of the match ids, player ids, addresses, seed or secret. */
 function expectNothingPrivate(reply: HttpReply): void {
   const text = JSON.stringify(reply);
   for (const secret of [DEADLINE_MATCH, ALERT_MATCH, ...Object.values(PLAYERS), ...Object.values(ADDRESS_OF)]) {
     expect(text).not.toContain(secret);
   }
   expect(text).not.toContain(SEED);
-  expect(text).not.toContain(SERVICE_KEY);
+  expect(text).not.toContain(SWEEP_SECRET);
   expect(text).not.toContain("K7QZ");
 }
 
@@ -142,7 +142,7 @@ describe("sweep-turn-alerts handler: running the turn alert sweep", () => {
     const first = await handleSweepTurnAlerts(w.deps, sweepRequest("POST"));
     expect(w.mailer.sent.length).toBeGreaterThan(0);
     expectNothingPrivate(first);
-    for (const request of [sweepRequest("POST"), sweepRequest("PUT"), sweepRequest("POST", "Bearer nope")]) {
+    for (const request of [sweepRequest("POST"), sweepRequest("PUT"), sweepRequest("POST", "nope")]) {
       expectNothingPrivate(await handleSweepTurnAlerts(w.deps, request));
     }
   });
@@ -157,12 +157,9 @@ describe("sweep Edge Function glue: fetch requests to the handlers and back", ()
     text: async () => "",
   });
 
-  it("passes the method and the Authorization header through and makes a JSON response", async () => {
+  it("passes the method and the secret header through and makes a JSON response", async () => {
     const w = deadlineWorld();
-    const made = await sweepDeadlinesFetchHandler(
-      w.deps,
-      make,
-    )(request("POST", { authorization: `Bearer ${SERVICE_KEY}` }));
+    const made = await sweepDeadlinesFetchHandler(w.deps, make)(request("POST", { "x-sweep-secret": SWEEP_SECRET }));
     expect(made.init.status).toBe(200);
     expect(made.init.headers["Content-Type"]).toBe("application/json");
     expect(JSON.parse(made.body!)).toEqual({ results: { ...ZERO_DEADLINES, timedOut: 1 } });

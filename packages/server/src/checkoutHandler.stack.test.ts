@@ -45,11 +45,9 @@ await onLocalStack(
       await cleanUp(service, [], users);
     }, 60_000);
 
-    it("a call with no sign-in, or with a bad token, gets 401; the anon key gets the handler's notSignedIn", async () => {
-      // With no token or a malformed one, Supabase's gateway answers with its own 401 body before the function runs.
-      expect((await call(null)).status).toBe(401);
-      expect((await call("not-a-real-token")).status).toBe(401);
-      // The anon key is a valid token, so it reaches the handler.
+    it("a call with no sign-in, with a bad token, or with only the anon key, gets the handler's notSignedIn", async () => {
+      expect(await call(null)).toEqual(refusal(401, "notSignedIn"));
+      expect(await call("not-a-real-token")).toEqual(refusal(401, "notSignedIn"));
       expect(await call(keys.anonKey)).toEqual(refusal(401, "notSignedIn"));
     }, 60_000);
 

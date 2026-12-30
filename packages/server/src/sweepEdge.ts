@@ -1,8 +1,8 @@
 // The sweep Edge Functions' handlers (docs/architecture.md, Decision 5, "Scheduled jobs"): `sweep-deadlines`
 // runs `sweepDeadlines`, `sweep-turn-alerts` runs `sweepTurnAlerts`, `matchmake` runs `matchmake` and
 // `expire-replays` runs `expireReplays` (daily, #862) when the scheduled jobs call them. Only
-// the server may call them, so a call must present the service role key. Kept here, not in the Deno entries,
-// so every decision is tested. The reply holds only counts: never a match id, player id, address or the key.
+// the server may call them, so a call must present the sweep secret (SWEEP_SECRET, which opens nothing else). Kept here, not in the Deno entries,
+// so every decision is tested. The reply holds only counts: never a match id, player id, address or the secret.
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
 import type { ArchiveStore } from "./archiveStore.ts";
 import type { DeadlineStore } from "./deadlineStore.ts";
@@ -22,8 +22,8 @@ import { sweepTurnAlerts } from "./sweepTurnAlerts.ts";
 import type { TurnAlertDeps, TurnAlertResult } from "./sweepTurnAlerts.ts";
 import { sameText } from "./webhookSignature.ts";
 
-/** What every sweep handler needs: the service role key a caller must present, and the clock. */
-export type SweepAccess = { serviceKey: string; now: () => number };
+/** What every sweep handler needs: the secret a caller must present, and the clock. */
+export type SweepAccess = { sweepSecret: string; now: () => number };
 /** `archives` takes the replay archive of a game the sweep ends (#811); `undefined` only in tests that want none. */
 export type SweepDeadlinesDeps = SweepAccess & {
   store: MatchStore & DeadlineStore;
@@ -118,7 +118,7 @@ export function sweepTurnAlertsFetchHandler<R>(
 }
 
 /**
- * Only POST (else 405), only with `Authorization: Bearer <service role key>` exactly (else 401), only with a
+ * Only POST (else 405), only with the sweep secret, exactly, as its `x-sweep-secret` header (else 401), only with a
  * clock giving a whole number 0 or more (else 500). Then runs the sweep once and counts its results. Never throws.
  */
 async function handleSweep<S extends string>(
@@ -129,8 +129,8 @@ async function handleSweep<S extends string>(
 ): Promise<HttpReply> {
   try {
     if (request.method !== "POST") return refuse(405, "methodNotAllowed", "Only POST is accepted.");
-    if (!authorized(access.serviceKey, request.authorization)) {
-      return refuse(401, "notAuthorized", "This function needs the service role key.");
+    if (!authorized(access.sweepSecret, request.sweepSecret)) {
+      return refuse(401, "notAuthorized", "This function needs the sweep secret.");
     }
     const now = access.now();
     if (typeof now !== "number" || !Number.isSafeInteger(now) || now < 0) {
@@ -142,10 +142,10 @@ async function handleSweep<S extends string>(
   }
 }
 
-/** Whether `authorization` is exactly `Bearer <key>`, compared without an early exit. An empty key refuses all. */
-function authorized(key: string, authorization: string | null): boolean {
-  if (typeof key !== "string" || key.length === 0 || typeof authorization !== "string") return false;
-  return sameText(authorization, `Bearer ${key}`);
+/** Whether `given` is exactly the secret, compared without an early exit. An empty secret refuses all. */
+function authorized(secret: string, given: string | null | undefined): boolean {
+  if (typeof secret !== "string" || secret.trim() === "" || typeof given !== "string") return false;
+  return sameText(given, secret);
 }
 
 /** How many results have each status, with every status present (0 when none). */

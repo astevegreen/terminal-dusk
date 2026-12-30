@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { checkoutDeps, checkoutFetchHandler } from "../../../src/checkoutEdge.ts";
 import type { FetchRequest, MakeResponse } from "../../../src/edge.ts";
 import type { CheckoutFetch } from "../../../src/paddleCheckout.ts";
+import { requiredEnv, serverKey } from "../../../src/serverKey.ts";
 
 type DenoRuntime = {
   env: { get(name: string): string | undefined };
@@ -17,13 +18,7 @@ const runtime = globalThis as unknown as {
   console: { log(line: string): void };
 };
 
-function required(name: string): string {
-  const value = runtime.Deno.env.get(name);
-  if (!value) throw new Error(`Missing environment variable ${name}`);
-  return value;
-}
-
-const db = createClient(required("SUPABASE_URL"), required("SUPABASE_SERVICE_ROLE_KEY"), {
+const db = createClient(requiredEnv(runtime.Deno.env, "SUPABASE_URL"), serverKey(runtime.Deno.env), {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 // PADDLE_* are function secrets and APP_URL the web app's address (#717 sets them). Without all five the function

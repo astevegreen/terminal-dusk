@@ -21,6 +21,10 @@ function section(toml, name) {
   return out;
 }
 
+test("a table is open to nobody until a migration grants it, as on a new hosted project", () => {
+  assert.equal(section(config, "api").auto_expose_new_tables, "false");
+});
+
 test("analytics (the log store and its crash-looping collector) is off in the local stack", () => {
   assert.equal(section(config, "analytics").enabled, "false");
 });

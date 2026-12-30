@@ -65,9 +65,12 @@ describe("serveFetch", () => {
     expect(handle).not.toHaveBeenCalled();
   });
 
-  it("passes the method, the Authorization header and the body to the handler", async () => {
+  it("passes the method, the Authorization and sweep secret headers and the body to the handler", async () => {
     const handle = vi.fn(async () => reply(200, { ok: true }));
     await serveFetch(handle, respond)(request('{"a":1}', { authorization: "Bearer t" }));
-    expect(handle).toHaveBeenCalledWith({ method: "POST", authorization: "Bearer t", body: '{"a":1}' });
+    const sent = { method: "POST", authorization: "Bearer t", body: '{"a":1}' };
+    expect(handle).toHaveBeenLastCalledWith({ ...sent, sweepSecret: null });
+    await serveFetch(handle, respond)(request('{"a":1}', { authorization: "Bearer t", "x-sweep-secret": "s" }));
+    expect(handle).toHaveBeenLastCalledWith({ ...sent, sweepSecret: "s" });
   });
 });

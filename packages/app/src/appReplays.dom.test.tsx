@@ -76,10 +76,12 @@ describe("the home menu's Replays", () => {
     const watched = given.at(-1)!;
     expect(watched.matchId).toBe("finished-1");
     expect(watched.auth).toBe(online.auth);
-    // The replay is asked for as a watch link asks: no sign-in, the anon key as bearer.
+    // The replay is asked for as a watch link asks: with no sign-in, only the public key.
     fake.answerNext({ status: 404, body: {} });
     expect(await watched.loadReplay!("finished-1")).toBeNull();
-    expect(fake.requests.at(-1)?.headers.Authorization).toBe(`Bearer ${fake.endpoint.anonKey}`);
+    const headers = fake.requests.at(-1)?.headers;
+    expect(headers).toMatchObject({ apikey: fake.endpoint.anonKey });
+    expect(headers).not.toHaveProperty("Authorization");
 
     fake.answerNext({ status: 200, body: [ROW] });
     await press("Viewer for finished-1");
