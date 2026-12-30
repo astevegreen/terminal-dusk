@@ -36,6 +36,11 @@
 .game:has(> .game-drawer[data-pinned="true"]:not([hidden])) > .game-scoring {
   margin-right: var(--game-drawer-pinned-w);
 }
+/* At the card's foot, so "Next region" stays in one place while the words above it take more or fewer lines. */
+.game > .game-scoring > .scoring-buttons {
+  margin-top: auto;
+  padding-top: calc(4 * var(--ui-px));
+}
 /* On a phone the lasting changes' chips have a row of their own above the map (#1038), which left a tall card's buttons
    past the screen's foot: the card takes that row too, and the chips stand beside it (#1106). */
 @media (max-width: 1199.98px) {
@@ -44,10 +49,14 @@
     /* Era 1's wide lettering fills the card: its longest words fit with the name and the step on one line. */
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-content: start;
+    /* The name, the worth, the sides and the move keep to the top, the buttons to the foot (below). */
+    grid-template-rows: repeat(4, auto) 1fr;
     padding-block: calc(4 * var(--ui-px));
     > .scoring-buttons {
-      margin-top: calc(2 * var(--ui-px));
+      grid-row: 5;
+      align-self: end;
+      margin-top: 0;
+      padding-top: calc(2 * var(--ui-px));
     }
     > .scoring-name {
       align-self: baseline;
@@ -155,7 +164,6 @@
 .game .scoring-buttons {
   display: flex;
   gap: calc(6 * var(--ui-px));
-  margin-top: calc(4 * var(--ui-px));
 }
 .game .game-scoring button,
 .game .game-scoring-total button {
