@@ -99,6 +99,9 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - In the tutorial on a phone, a player who answers past the Lead cards panel without closing it and then opens "Why?" on the
   Credibility tip can have the coach cover one glowing country until they fold it (`packages/app/src/tutorial/TutorialCoach.tsx`).
   [30 Dec 2026, tutorial and wording fixes]
+- On a phone at whole-map zoom, the "Blue Marble imagery" credit covers part of the last line of a country's details box when
+  the box opens low (seen on Japan). The reason a country can't be picked adds up to two lines, so it may show more often.
+  [30 Dec 2026, map and card fixes]
 - One late tutorial tip (turn 3, card folded, a map full of glowing countries) has no free spot on a phone, so the coach
   sits over some of them; phones narrower than 844 px were not sized for. [25 Dec 2026, #1306]
 - The tutorial's reading of a card's points (`packages/host/src/tutorial/livePoints.ts`) ignores a spend's limits, and
