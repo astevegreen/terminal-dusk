@@ -153,9 +153,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   `ARRIVAL`). [23 Dec 2026, playtest round 5]
 - A gift code refused with `alreadyOwned` leaves the menu offering the Full Game: `redeemCode` (`packages/app/src/platform/webPurchases.ts`)
   throws before it reads again what the player owns, where the checkout reads it. [23 Dec 2026, playtest round 5]
-- While Era 1's scoring walks, the top bar already says "Era 2: The Shock" when the scoring came with a move still playing
-  (seen at turn 3 of 10; `ScoringWalk.tsx`, `ScoringHold`: the `era` prop is probably not held back as the frame is).
-  [23 Dec 2026, playtest round 5]
 - The draw beside a realigned country ("LIO 5 v SAE 2") is white on near-white (`packages/app/src/game/map/countryFx.css`).
   [23 Dec 2026, playtest round 5]
 - The tap guard for notes that appear over the map remembers only the last change of height

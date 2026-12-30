@@ -68,11 +68,14 @@ type MovePlayerProps = {
  * The screen while frames wait: `frame` (held: no decision, nobody pending) on it and on the scoring hold around it,
  * and no answers or end panels on the screen itself. The scoring hold is also told the decision held back from the
  * frame (`heldFor`): a scoring frame's walk still closes a menu or drawer left open with it, as when nothing waits.
+ * The caller names the newest frame's era, so both are told the held frame's own: the strip names the era on screen.
  */
 function withHeld(element: Screen, frame: Frame, heldFor: string | null): ReactElement {
   const inner = element.props.children;
-  if (isValidElement(inner)) return cloneElement(element, { frame, heldFor }, withHeld(inner as Screen, frame, null));
-  const props: Record<string, unknown> = { frame, onAnswer: undefined, endPanels: undefined };
+  const { era } = frame.view.public;
+  const own = era === undefined ? { frame } : { frame, era };
+  if (isValidElement(inner)) return cloneElement(element, { ...own, heldFor }, withHeld(inner as Screen, frame, null));
+  const props: Record<string, unknown> = { ...own, onAnswer: undefined, endPanels: undefined };
   return cloneElement(element, props);
 }
 
