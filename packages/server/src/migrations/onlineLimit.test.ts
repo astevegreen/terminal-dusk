@@ -138,7 +138,10 @@ await onLocalStack("online limit migration on the local Supabase stack", (keys) 
     for (let round = 0; round < 5; round++) {
       const player = newPlayer();
       const joins = [await joinable(player, 1), await joinable(player, 1)];
-      expect((await Promise.all(joins.map((join) => join()))).toSorted()).toEqual(["accepted", "limit"]);
+      expect((await Promise.all(joins.map((join) => join()))).toSorted((a, b) => a.localeCompare(b))).toEqual([
+        "accepted",
+        "limit",
+      ]);
     }
   }, 60_000);
 

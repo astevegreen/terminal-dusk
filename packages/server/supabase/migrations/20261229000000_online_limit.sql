@@ -88,6 +88,7 @@ security invoker
 set search_path = ''
 as $$
 declare
+  c_unavailable constant text := 'unavailable';
   m public.match;
   v_host uuid;
   v_count integer;
@@ -96,7 +97,7 @@ begin
   where code = p_code and joiner_id is null;
 
   if not found then
-    return 'unavailable';
+    return c_unavailable;
   end if;
 
   perform pg_advisory_xact_lock(least(hashtext(v_host::text), hashtext(p_joiner::text)));
@@ -107,7 +108,7 @@ begin
   for update;
 
   if not found then
-    return 'unavailable';
+    return c_unavailable;
   end if;
 
   m := jsonb_populate_record(null::public.match, p_match);
@@ -117,7 +118,7 @@ begin
   select count(*) into v_count from public.match r
   where r.status ->> 'kind' <> 'over' and (r.lio_player = v_host or r.sae_player = v_host);
   if v_count >= p_host_limit then
-    return 'unavailable';
+    return c_unavailable;
   end if;
 
   select public.online_game_count(p_joiner, m.created_at) into v_count;

@@ -112,7 +112,7 @@ export function inviteLimitsContract(setup: () => InviteStoreHarness, timeout?: 
           h.store.accept(made[i]!.code, joiner, h.write({ lio: joiner, sae: host }), { joiner: ROOM, host: 1 }),
         ),
       );
-      expect(results.toSorted()).toEqual(["accepted", "unavailable"]);
+      expect(results.toSorted((a, b) => a.localeCompare(b))).toEqual(["accepted", "unavailable"]);
     },
     timeout,
   );
