@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-// An era's opening card (one that starts an era) is another thing and keeps its name.
-const OLD_NAME = /(?<!(?:era's|natural)\s)opening[\s-]+(card|pick)/i;
+// An era's first card is an "era opener" (owner, 30 Dec 2026, #1206), so no page needs the old name for that either.
+const OLD_NAME = /opening[\s-]+(card|pick)/i;
 
 function filesUnder(dir: string, keep: (path: string) => boolean): string[] {
   return readdirSync(dir).flatMap((name) => {
