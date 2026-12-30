@@ -96,17 +96,26 @@ export async function createInvite(
     if (deadline === null) return refuse("invalidInvite", "The deadline needs a rule and 1, 3 or 7 days.");
     const limit = await limitOf(deps, host, platform);
     if (limit === null) return refuse("storageFailed", "The host's entitlements could not be read.");
-    for (let tries = 0; tries < CODE_TRIES; tries++) {
-      const code = (deps.code ?? inviteCode)();
-      const invite = { code, host, sides, createdAt: now, ...(deadline === undefined ? {} : { deadline }) };
-      const saved = await deps.invites.save(invite, limit);
-      if (saved === "saved") return { ok: true, value: { code } };
-      if (saved === "limit") return { ok: false, error: onlineLimitRefusal(limit) };
-      if (saved === "full")
-        return refuse("inviteLimit", "You already have 5 open invites. Cancel one, or wait for a friend to join one.");
-    }
-    return refuse("storageFailed", "No free invite code was found. Try again.");
+    const invite = { host, sides, createdAt: now, ...(deadline === undefined ? {} : { deadline }) };
+    return saveWithNewCode(deps, invite, limit);
   });
+}
+
+/** Saves `invite` under a code nobody has, unless its host has `limit` online games or 5 open invites already. */
+async function saveWithNewCode(
+  deps: InviteDeps,
+  invite: Omit<Invite, "code">,
+  limit: number,
+): Promise<InviteOutcome<{ code: string }>> {
+  for (let tries = 0; tries < CODE_TRIES; tries++) {
+    const code = (deps.code ?? inviteCode)();
+    const saved = await deps.invites.save({ code, ...invite }, limit);
+    if (saved === "saved") return { ok: true, value: { code } };
+    if (saved === "limit") return { ok: false, error: onlineLimitRefusal(limit) };
+    if (saved === "full")
+      return refuse("inviteLimit", "You already have 5 open invites. Cancel one, or wait for a friend to join one.");
+  }
+  return refuse("storageFailed", "No free invite code was found. Try again.");
 }
 
 /**

@@ -99,8 +99,8 @@ export class MemoryInviteStore implements InviteStore {
   save(invite: Invite, limit: number): Promise<SaveResult> {
     return later((): SaveResult => {
       if (this.#matches.onlineGames(invite.host, invite.createdAt) >= limit) return "limit";
-      if (this.#invites.has(invite.code)) return "clash";
       if (this.#open(invite.host, invite.createdAt).length >= MAX_OPEN_INVITES) return "full";
+      if (this.#invites.has(invite.code)) return "clash";
       this.#invites.set(invite.code, { ...copy(invite), accepted: null });
       return "saved";
     });

@@ -109,6 +109,8 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
       expect(await Promise.all(made.map((one) => h.store.save(one, ROOM)))).toEqual(made.map(() => "saved"));
       const sixth = mine();
       expect(await h.store.save(sixth, ROOM)).toBe("full");
+      // Full comes before a clash, so a host with no place left is told so whatever the code.
+      expect(await h.store.save({ ...sixth, code: made[0]!.code }, ROOM)).toBe("full");
       expect(await h.store.find(sixth.code)).toBeNull();
       // Another host has their own five.
       expect(await h.store.save({ ...invite(h), host: h.third }, ROOM)).toBe("saved");

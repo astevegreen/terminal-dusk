@@ -31,7 +31,7 @@ export async function userIdByEmail(keys: StackKeys, email: string): Promise<str
   return (await allUsers(keys)).find((u) => u.email?.toLowerCase() === email.toLowerCase())?.id ?? null;
 }
 
-/** Gives the user with this email the full game on the web, so they may create a game. */
+/** Gives the user with this email the full game on the web, so they may have more than one online game. */
 export async function grantWebByEmail(keys: StackKeys, email: string): Promise<void> {
   const id = await userIdByEmail(keys, email);
   if (id === null) throw new Error("the creator's account was not found by its email");

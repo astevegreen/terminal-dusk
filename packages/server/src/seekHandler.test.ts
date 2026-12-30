@@ -6,6 +6,7 @@ import { MemorySeekStore } from "./seekStore.ts";
 import { handleSeek } from "./seekHandler.ts";
 import type { SeekHandlerDeps } from "./seekHandler.ts";
 import { MemoryStore } from "./store.ts";
+import { fill } from "./test/fillGames.ts";
 import { json as body, post } from "./test/handler.ts";
 
 const TOKENS: Record<string, string> = { "token-owner": "owner", "token-free": "free", "token-other": "other" };
@@ -28,7 +29,7 @@ function world() {
     authenticate: (token) => Promise.resolve(TOKENS[token] ?? null),
     now: () => 1_700_000_000_000,
   };
-  return { deps, seeks };
+  return { deps, seeks, matches };
 }
 
 const CREATE = { action: "create", preset: "normal", side: "lio", platform: "web" };
@@ -81,6 +82,15 @@ describe("seek handler", () => {
     const reply = await handleSeek(w.deps, post("token-owner", CREATE));
     expect(reply.status).toBe(409);
     expect((body(reply) as { error: { code: string } }).error.code).toBe("limitReached");
+  });
+
+  it("refuses an owner's twenty-first online game with 409 onlineGameLimit and stores nothing", async () => {
+    const w = world();
+    fill(w.matches, "owner", 20);
+    const reply = await handleSeek(w.deps, post("token-owner", CREATE));
+    expect(reply.status).toBe(409);
+    expect((body(reply) as { error: { code: string } }).error.code).toBe("onlineGameLimit");
+    expect(await w.seeks.open()).toEqual([]);
   });
 
   it("refuses an unknown preset with 422 and a body without an action with 400", async () => {
