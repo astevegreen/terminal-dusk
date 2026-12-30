@@ -64,7 +64,8 @@ describe("the notes on a country's choice", () => {
   });
 
   it("says the cost in words in the List, whose hint explains no mark", async () => {
-    await draw(placing, rivals);
+    // Every country is in reach here, as one out of reach has a reason of its own under its name.
+    await draw({ ...placing, options: { points: 3, countries: map.countries.map((c) => c.id) } }, rivals);
     await press("List");
     expect(page.querySelector(".map-pick-why")!.textContent).toBe("Costs 2 points: your rival controls it");
     expect(page.querySelectorAll(".map-pick-why")).toHaveLength(1);

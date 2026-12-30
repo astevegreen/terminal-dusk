@@ -5,6 +5,8 @@
 // way, and one out of reach says so; no tap answers. (The tutorial coach's reason above the hand: tutorial.e2e.ts.)
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { ratio } from "./contrastList.ts";
+import { over, parseColour } from "./cssReader.ts";
 import type { CardsChange, CardsPage } from "./cards/cards.tsx";
 import { zoomDeep } from "./deepZoom.ts";
 import { tapMiddle } from "./mapTaps.ts";
@@ -96,6 +98,23 @@ test("a country out of reach for placing dims and says why, zoomed in too", asyn
   await expect(line).toBeInViewport({ ratio: 1 });
   const dir = process.env["SHOTS_DIR"];
   if (dir !== undefined) await page.screenshot({ path: `${dir}/reach-${page.viewportSize()!.width}.png` });
+});
+
+test("in the List, a country out of reach says why in words that read, in every era's theme", async ({ page }) => {
+  await openCardsPage(page);
+  await show(page, { ask: "placeFew" });
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  const off = page.locator('.map-pick[aria-disabled="true"]').first();
+  await expect(off).toContainText("Out of reach: place next to your influence");
+  for (const theme of ["terminal", "newsDesk", "dashboard"]) {
+    const seen = await off.evaluate((button, name) => {
+      button.closest<HTMLElement>(".game")!.dataset["theme"] = name;
+      const row = button.closest(".map-badge, .map-box")!;
+      return [button, row].map((el) => getComputedStyle(el).backgroundColor).concat(getComputedStyle(button).color);
+    }, theme);
+    const [own, row, text] = seen.map((c) => parseColour(c)!);
+    expect(ratio(text!, over(own!, row!)), `${theme}: ${seen.join(", ")}`).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 // A keyboard-only player reaches a dimmed country's reason by Tab (#916 follow-up): the country takes focus, its name

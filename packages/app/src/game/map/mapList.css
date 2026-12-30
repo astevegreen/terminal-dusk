@@ -101,6 +101,10 @@
 .game .map-pick {
   font-weight: bold;
 }
+/* One that cannot be taken: on its country's own dim fill, where the disabled colour reads. */
+.game .map-pick[aria-disabled="true"] {
+  background: none;
+}
 /* Why the choice cannot be taken (#916), under its name in the button. */
 .game .map-pick-why {
   display: block;
