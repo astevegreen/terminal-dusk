@@ -171,6 +171,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - The phone shells need their own `files` part of `Platform` (`packages/app/src/platform/files.ts`): a web view can't
   download, so Save replay should go through the share sheet there. [30 Dec 2026, kept replays]
 - `tools/deploy-server.mjs` has never run against a real project, as there is none yet. On its first use, check that the
+  CLI reaches the database once signed in (signed out, on this PC, it stops at "IPv6 is not supported"), that the
   migrations and all functions arrive and that a new match gets the new ruleset id. [24 Dec 2026, reviewer on #1283;
   30 Dec 2026, deploy script]
 - When an era starts with an event, `beforeEvent` (`packages/app/src/game/scoringWalk.ts:78`) holds back only influence,

@@ -67,7 +67,10 @@ export async function main(argv, { git, bundle, supabase, out, err }) {
   if (!deploy) {
     out("Migrations waiting:");
     if (supabase([...migrations, "--dry-run"]) !== 0) {
-      err("The project's migrations could not be read. Nothing was changed.");
+      err(
+        "The project's migrations could not be read. Nothing was changed. Without a sign-in the CLI may blame the " +
+          "network (IPv6) instead: run `pnpm exec supabase login` from packages/server, then try again.",
+      );
       return 1;
     }
     out("Nothing was changed. To deploy, run the same command with --deploy at its end.");
@@ -98,9 +101,11 @@ export async function main(argv, { git, bundle, supabase, out, err }) {
 }
 
 function gitOutput(args) {
-  const { status, stdout, error } = spawnSync("git", args, { cwd: ROOT, encoding: "utf8", windowsHide: true });
-  if (error || status !== 0) throw new Error(`git ${args[0]} failed, so nothing was deployed.`);
-  return stdout;
+  // git from PATH, as the gates run it: the owner starts this by hand in their own terminal.
+  // eslint-disable-next-line sonarjs/no-os-command-from-path
+  const r = spawnSync("git", args, { cwd: ROOT, encoding: "utf8", windowsHide: true }); // NOSONAR (javascript:S4036)
+  if (r.error || r.status !== 0) throw new Error(`git ${args[0]} failed, so nothing was deployed.`);
+  return r.stdout;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

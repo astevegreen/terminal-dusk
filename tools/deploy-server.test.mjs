@@ -82,7 +82,7 @@ test("a failed function deploy says the migrations are in", async () => {
 test("an unreadable project is not reported as nothing waiting", async () => {
   const { exit, err } = await deploy(["--project", REF], { fails: "db push" });
   assert.equal(exit, 1);
-  assert.match(err[0], /could not be read/);
+  assert.match(err[0], /could not be read.*Nothing was changed.*supabase login/);
 });
 
 test("the project must be named by its ref, and nothing runs without one", async () => {
