@@ -44,7 +44,7 @@ Fill this in as you go (on paper or in your password manager, not in the repo):
 4. On the product page, **New price**:
    - Description: `Full Game`.
    - Billing: **One-time** (not recurring). Quantity limit 1 if offered.
-   - Amount: **the price you choose on #685.** That is an open design question and Claude has not picked a
+   - Amount: **the price you choose.** That is an open design question and Claude has not picked a
      number. For the test only, any amount works, and you can change the price later by making a new price and
      repeating step 7 for `PADDLE_PRICE_ID` (B).
 5. Save and copy the price id (starts `pri_`). This is **B**.
@@ -120,9 +120,8 @@ Variables tab → New repository variable**, a _variable_, not a secret):
 | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------- |
 | `VITE_PADDLE_CLIENT_TOKEN` | C     | `packages/app/src/platform/pay/payMain.ts`, through the preview build in `.github/workflows/preview.yml` |
 
-`VITE_PADDLE_ENV` (`sandbox`) is set by the workflow itself, not by you. **The preview workflow reads the variable
-only once PR #964 is merged** (it is still a draft as of 10 Dec 2026); until then the variable does nothing. After
-it is set, run the **preview deploy** again (push to main, or re-run the latest run of the "preview" workflow) so
+`VITE_PADDLE_ENV` (`sandbox`) is set by the workflow itself, not by you. The preview workflow reads the variable
+at each build. After it is set, run the **preview deploy** again (push to main, or re-run the latest run of the "preview" workflow) so
 the web app is rebuilt with the token.
 
 ## 8. Check it worked
@@ -144,7 +143,7 @@ the web app is rebuilt with the token.
 5. **Refund check (optional).** In Paddle → Transactions → your test order → **Refund**; the game should lose the
    full-game entitlement after the `adjustment.*` delivery.
 
-If the pay page says it "can't take payment", C is not in the build yet (PR #964 not merged, or the preview not
+If the pay page says it "can't take payment", C is not in the build yet (the variable is unset, or the preview not
 redeployed). If checkout says unavailable, a function secret in step 7a is missing or the price (B) is not on the
 product (A). Tell Claude which of these you see, never the key values.
 
