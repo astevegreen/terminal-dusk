@@ -71,6 +71,21 @@ function shaped(shape: Shape = {}): Frame {
   };
 }
 
+describe("the warning in the tutorial's coached turn", () => {
+  it("says nothing while the coach leaves no intervention to choose, which costs nothing", () => {
+    for (const kind of ["playCardAs", "chooseAction"] as const) {
+      const frame = shaped({ kind, playsMade: kind === "chooseAction" ? 3 : 2 });
+      expect(credibilityWarning(frame), kind).toContain("Last card:");
+      expect(credibilityWarning(frame, true), kind).toBeNull();
+    }
+  });
+
+  it("still warns once an earlier answer passed up an open country: the step is owed then", () => {
+    expect(credibilityWarning(shaped({ target: ["lio"] }), true)).toContain("Last card:");
+    expect(credibilityWarning(shaped({ open: false, target: ["lio"] }), true)).toContain("no country open");
+  });
+});
+
 describe("the warning before the last card of a turn", () => {
   it("says how many points are missing and that falling short gives the other side a step", () => {
     expect(credibilityWarning(shaped())).toBe(

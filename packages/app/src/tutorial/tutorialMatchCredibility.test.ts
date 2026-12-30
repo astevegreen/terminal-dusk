@@ -3,6 +3,7 @@
 // the real first lesson's; one fixture changes its last box to ask for placing while countries are open.
 import { TUTORIAL_LESSONS, type Frame, type Lesson } from "@terminal-dusk/host";
 import type { AnswerValue, GameEvent, Side } from "@terminal-dusk/engine";
+import { interveneTargets } from "@terminal-dusk/host/first-deck";
 import { describe, expect, it } from "vitest";
 import { firstOrBid } from "../test/openingBid.ts";
 import { createTutorialMatch, type TutorialMatch } from "./tutorialMatch.ts";
@@ -15,6 +16,14 @@ function placingLast(): Lesson {
   const step = lesson.chapters.find((c) => c.id === "intervene")!.steps[0]!;
   delete step.variants;
   step.allow = [{ kind: "chooseAction", action: "place" }];
+  return lesson;
+}
+
+/** The real lesson, its box on SAE's card also open to any card played for its event. */
+function eventAllowed(): Lesson {
+  const lesson = structuredClone(real);
+  const step = lesson.chapters.find((c) => c.id === "rival-card")!.steps[0]!;
+  step.allow = [...step.allow!, { kind: "playCardAs", as: "event" }];
   return lesson;
 }
 
@@ -95,6 +104,35 @@ describe("Credibility in the tutorial's turn 1", () => {
     });
     expect(ended).toBe(true);
     expect(lioIn(game, "credibilityGap")).toEqual([]);
+  });
+
+  it("is not owed for a card played for its event when the coach allowed only another card's points", async () => {
+    const isEvent = (a: AnswerValue): boolean => a.kind === "playCardAs" && a.as === "event";
+    const atCard = (g: Game): boolean =>
+      g.match.legalAnswers("lio").some((a) => isEvent(a) && g.match.coaching().allows(a));
+    const before = await play(eventAllowed(), atCard);
+    const allowed = before.match.legalAnswers("lio").filter((a) => before.match.coaching().allows(a));
+    const points = allowed.filter((a) => a.kind === "playCardAs" && a.as === "points");
+    expect(points, "only SAE's card is allowed for its points").toMatchObject([{ card: "e1-sae-001" }]);
+    const pub = before.lio().view.public;
+    const own = allowed.find(isEvent)!;
+    expect(interveneTargets(pub, "lio"), "a country is open").not.toEqual([]);
+    const sent = await before.match.transportFor("lio").submit({
+      decisionId: before.lio().decision!.id,
+      expectedSeq: before.lio().seq,
+      value: own,
+    });
+    expect(sent.ok).toBe(true);
+    expect(before.lio().view.public.credibilityTurn?.target).not.toContain("lio");
+  });
+
+  it("tells the screen when the coach leaves no intervention to choose, for its warning", async () => {
+    const steered = await play(placingLast(), lastMenu);
+    expect(steered.match.coaching().noIntervention).toBe(true);
+    steered.match.skip();
+    expect(steered.match.coaching().noIntervention, "once the coaching is ended").toBe(false);
+    expect((await play(real, lastMenu)).match.coaching().noIntervention, "the coach asks for one").toBe(false);
+    expect((await play(real, turnTwo)).match.coaching().noIntervention, "from turn 2").toBe(false);
   });
 
   it("is counted as usual from turn 2", async () => {

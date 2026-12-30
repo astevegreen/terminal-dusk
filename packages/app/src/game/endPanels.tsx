@@ -30,7 +30,7 @@ export type EndPanelProps = {
   onResultShown?: (() => void) | undefined;
   /** Said with See the replay: a game against the AI, whose replay is kept nowhere. */
   replayNote?: string | undefined;
-  /** The tutorial draws no Lead cards panel: its coach explains the picks (#1084). */
+  /** In the tutorial's turn 1: no Lead cards panel, as its coach explains the picks (#1084). */
   withoutOpeningPanel?: boolean | undefined;
 };
 

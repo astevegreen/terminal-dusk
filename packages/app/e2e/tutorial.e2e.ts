@@ -251,6 +251,8 @@ test("the tutorial plays on past Era 1 for a player who owns nothing, with no Fu
   const gameOver = status.getByText(/^Game over: /);
   const turn4 = status.getByText("Turn 4 of 10");
   const coach = page.getByRole("status", { name: "Coach" });
+  const leads = page.getByTestId("opening-panel");
+  let leadsShown = 0;
   let basics = false;
   for (let step = 0; step < 300 && !(await turn4.isVisible()); step++) {
     await decisionOrGameOver(page);
@@ -259,11 +261,21 @@ test("the tutorial plays on past Era 1 for a player who owns nothing, with no Fu
       basics = true;
       await expectNothingGreyed(page);
     }
+    // From turn 2 both lead cards show in their panel, and the coach waits until it closes (playtest round 6).
+    if (await leads.isVisible()) {
+      leadsShown++;
+      await expect(status.getByText("Turn 1 of 10")).toHaveCount(0);
+      await expect(leads.getByRole("listitem")).toHaveText([/^(LIO|SAE) picked \S/, /^(LIO|SAE) picked \S/]);
+      await expect(page.locator(".tutorial-coach")).toBeHidden();
+      await leads.getByRole("button", { name: "Continue" }).click();
+      await expect(page.locator(".tutorial-coach")).toBeVisible();
+    }
     await answerOnce(page);
   }
   await expect(turn4).toBeVisible();
   await expect(gameOver).toHaveCount(0);
   expect(basics, "the first tip showed").toBe(true);
+  expect(leadsShown, "the lead cards showed after turn 1").toBeGreaterThan(0);
   await expect(offerOn(page)).toHaveCount(0);
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
 

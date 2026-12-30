@@ -297,6 +297,9 @@ test("OK folds the coach to a tab until the next step; End coaching ends it (#78
     await expect(liftedCard(page).locator("button:is(:disabled, [aria-disabled='true'])")).toHaveCount(0);
   }
   await answerOnce(page);
+  // The closing line folds away by itself once the game moves on, with no OK (playtest round 5).
+  await expect(named("Coach")).toBeVisible();
+  await expect(panel.getByText("That's the coaching.")).toBeHidden();
   await expect(page.getByText(/^AI refused:/)).toHaveCount(0);
   await expectNoPageScroll(page);
 });

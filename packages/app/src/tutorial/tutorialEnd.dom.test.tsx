@@ -143,18 +143,54 @@ function expectEndView(): void {
   expect(replayControls()).toBeNull();
 }
 
+/** Plays on one answer at a time, the AI's held back until the page has shown the frame, until `done`. */
+async function stepUntil(started: TutorialSession, done: () => boolean): Promise<void> {
+  for (let step = 0; step < 600 && !done(); step++) {
+    let looks = 0;
+    const released = ai.release() > 0;
+    await play(started, () => released || looks++ > 0);
+  }
+  expect(done(), "got there").toBe(true);
+}
+
+const leadPanel = (): Element | null => screen.querySelector('[data-testid="opening-panel"]');
+
 describe("while the tutorial's game runs", () => {
   it(
-    "shows the coach and no Lead cards panel once both sides' lead cards are known (#1084)",
+    "shows the coach and no Lead cards panel in turn 1, whose picks the coach explains (#1084)",
     async () => {
+      ai = standInAi({ hold: true });
       const started = await openGame();
       let opening = NO_OPENING;
-      await play(started, (s) => {
-        opening = rememberOpening(opening, s.session.getSnapshot().frame!);
-        return openingPicks(opening, pub(s)) !== null;
+      let revealed = false;
+      await stepUntil(started, () => {
+        if (pub(started).turn > 1) return true;
+        opening = rememberOpening(opening, started.session.getSnapshot().frame!);
+        revealed ||= openingPicks(opening, pub(started)) !== null;
+        expect(coachText()).not.toBe("");
+        expect(leadPanel()).toBeNull();
+        return false;
       });
-      expect(coachText()).not.toBe("");
-      expect(screen.querySelector('[data-testid="opening-panel"]')).toBeNull();
+      expect(revealed, "turn 1's lead cards were revealed").toBe(true);
+    },
+    GAME_LIMIT,
+  );
+
+  it(
+    "shows both lead cards in turns 2 and 3, which the coach no longer explains",
+    async () => {
+      ai = standInAi({ hold: true });
+      const started = await openGame();
+      const shown = new Map<number, string>();
+      await stepUntil(started, () => {
+        const words = leadPanel()?.textContent;
+        if (words) shown.set(pub(started).turn, words);
+        return pub(started).turn > 3;
+      });
+      for (const turn of [2, 3]) {
+        expect(shown.get(turn), `turn ${turn}`).toMatch(/LIO picked /);
+        expect(shown.get(turn), `turn ${turn}`).toMatch(/SAE picked /);
+      }
     },
     GAME_LIMIT,
   );
