@@ -1,4 +1,4 @@
-// Every box of a country plaque's number row stays on the plaque (#1106): both sides' influence, the stability and,
+// Every box of a country plaque's number row stays on the plaque (#1106), and its figures in the box: both sides' influence, the stability and,
 // while a country is being picked, the mark of what it takes ("×2", "4+", "4+!", "no"). Read on every country's plaque
 // with every kind of mark, in the three eras' themes, on the whole map and zoomed all the way in, at 844x390 (screen
 // density 2 and 3), 1280x800 and 2560x1440. On the test page with the real game view (e2e/notes/), with the frame set
@@ -16,8 +16,7 @@ const MARKS = ["×2", "1+", "4+", "6+", "no", "4+!", "6+!", "no!"];
 
 /**
  * LIO's and SAE's influence as written in the boxes: single figures (the digits are all one width), one side in double
- * figures, and both. Both in double figures beside a crisis mark does not fit and is left out: nothing caps influence,
- * but it takes twenty points in one country.
+ * figures, and both: nothing caps influence.
  */
 const UNMARKED: [string, string][] = [
   ["8", "8"],
@@ -35,9 +34,7 @@ const MARKED: [string, string][] = [
 type Written = { lio: string; sae: string; says: string };
 
 const writtenRows = (rows: [string, string][], marks: string[]): Written[] =>
-  rows
-    .flatMap(([lio, sae]) => (marks.length === 0 ? [""] : marks).map((says) => ({ lio, sae, says })))
-    .filter(({ lio, sae, says }) => !(says.endsWith("!") && lio === "10" && sae === "10"));
+  rows.flatMap(([lio, sae]) => (marks.length === 0 ? [""] : marks).map((says) => ({ lio, sae, says })));
 
 /**
  * Writes each of `rows` into every plaque's number row and returns the boxes that reach past their plaque, as
@@ -62,7 +59,15 @@ const pastThePlaque = (page: Page, rows: Written[]): Promise<string[]> =>
       return [...plaque.querySelectorAll(".dm-nums > *")].flatMap((box) => {
         const r = box.getBoundingClientRect();
         const past = Math.max(around.left - r.left, r.right - around.right, r.bottom - around.bottom);
-        return past > 0.1 ? [`${box.className} ${past.toFixed(1)} px`] : [];
+        // What is written in the box must not run out of it either, under the box beside it.
+        const words = document.createRange();
+        words.selectNodeContents(box);
+        const w = words.getBoundingClientRect();
+        const spilt = Math.max(r.left - w.left, w.right - r.right) / (around.width / 60);
+        return [
+          ...(past > 0.1 ? [`${box.className} ${past.toFixed(1)} px`] : []),
+          ...(spilt > 0.5 ? [`${box.className} runs out of its box`] : []),
+        ];
       });
     };
     const markers = [...document.querySelectorAll<HTMLElement>(".dm-marker")];

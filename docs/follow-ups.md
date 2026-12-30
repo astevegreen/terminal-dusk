@@ -98,8 +98,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - Rarely, when a frame holds both an era's scoring and the next turn's card move of the score, and the scoring moved
   nothing, the scoring walk's marker already shows the card's move (`placeAt`, `packages/app/src/game/ScoringWalk.tsx:188`).
   [25 Dec 2026, card overhaul]
-- A plaque with 10 or more for both sides beside a red crisis mark runs a few px past its edge
-  (`packages/app/e2e/plaqueRows.e2e.ts:19` leaves that case out). [25 Dec 2026, #1305]
 - The mouse wheel over a lasting chip doesn't zoom the map: the chips (`packages/app/src/game/lastingChips.tsx`) lie
   outside the element that listens (`map/mapControl.ts:251`). [25 Dec 2026, #1305]
 - One late tutorial tip (turn 3, card folded, a map full of glowing countries) has no free spot on a phone, so the coach
@@ -153,8 +151,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   `ARRIVAL`). [23 Dec 2026, playtest round 5]
 - A gift code refused with `alreadyOwned` leaves the menu offering the Full Game: `redeemCode` (`packages/app/src/platform/webPurchases.ts`)
   throws before it reads again what the player owns, where the checkout reads it. [23 Dec 2026, playtest round 5]
-- The draw beside a realigned country ("LIO 5 v SAE 2") is white on near-white (`packages/app/src/game/map/countryFx.css`).
-  [23 Dec 2026, playtest round 5]
 - The tap guard for notes that appear over the map remembers only the last change of height
   (`packages/app/src/game/map/notesWatch.ts`): two changes within 300 ms can let a stray tap through, or drop a good one.
   [24 Dec 2026, the recap of the rival's move]
