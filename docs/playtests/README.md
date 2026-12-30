@@ -82,6 +82,8 @@ It plays on the local copy of the game's server, never a real one. Docker must b
 ```
 cd packages/server
 export SEND_EMAIL_HOOK_SECRET="v1,whsec_$(openssl rand -base64 32)"
+export SWEEP_SECRET="$(openssl rand -hex 32)"
+echo "SWEEP_SECRET=$SWEEP_SECRET" > supabase/functions/.env
 pnpm stack:start
 pnpm exec supabase migration up
 set -a; eval "$(pnpm exec supabase status -o env)"; set +a
@@ -91,6 +93,9 @@ pnpm playtest:online --models haiku --personas newcomer --triage
 
 - `migration up` matters: a local database kept from an earlier week lacks later changes, and the lobby then says it
   cannot reach the server.
+- `SWEEP_SECRET` is for ranked games only: the rival uses it to ask the server to pair the two searches. The server
+  reads it from that git-ignored file when it starts, so stop a server that is still running first. The `echo` line
+  replaces the whole file: add the email lines below again after it.
 - Each tester gets an account of their own that owns the Full Game, and starts signed in, or signs in by email
   (below). The account and its games are removed when they stop. A round also removes accounts left by a round that was
   cut short.
@@ -111,8 +116,8 @@ pnpm playtest:online --models haiku --personas newcomer --triage
 with one more tool, `read_email`, which shows the newest message in their inbox. The mail never leaves this computer: it
 goes to the server's mail catcher.
 
-It needs one more file before `pnpm stack:start`: `packages/server/supabase/functions/.env` (gitignored), with these two
-lines, where the secret is the one exported above:
+It needs two more lines in `packages/server/supabase/functions/.env` before `pnpm stack:start`, where the secret is the
+one exported above:
 
 ```
 LOCAL_MAIL_URL=http://host.docker.internal:44324

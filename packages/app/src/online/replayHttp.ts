@@ -25,12 +25,12 @@ function recordingOf(body: unknown, matchId: string): ReplayRecording | null {
 
 /**
  * A `loadReplay` for one project. `token` is the sign-in's access token; null (or a failing read) means signed out,
- * and the anon key is the bearer, as a watch link has no sign-in.
+ * and the request then carries no sign-in, as a watch link needs none.
  */
 export function replayLoader(endpoint: LobbyEndpoint, token: () => Promise<string | null>): LoadReplay {
   return async (matchId) => {
     try {
-      const bearer = (await token().catch(() => null)) ?? endpoint.anonKey;
+      const bearer = await token().catch(() => null);
       const reply = await postFunction(endpoint, bearer, "replay", { matchId });
       if (reply === null) return null;
       if (reply.status === 410 && isObject(reply.body) && isObject(reply.body.error)) {

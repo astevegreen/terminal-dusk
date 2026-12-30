@@ -109,6 +109,10 @@ const DOORS: Door[] = [
       "supabase/migrations/20261229000000_online_limit.sql: ranked or matchmaking code (ranked, seek)",
       // #862: replaces call_sweep to add expire-replays, so it repeats the seek migration's 'matchmake' name.
       "supabase/migrations/20261203000000_expire_replays.sql: ranked or matchmaking code (matchmake)",
+      // Replaces call_sweep again, for the same four jobs, to send the sweep secret.
+      "supabase/migrations/20261231010000_sweep_secret.sql: ranked or matchmaking code (matchmake)",
+      // Lets only the server use the seek table, which this door's own code writes.
+      "supabase/migrations/20261231000000_service_role_grants.sql: ranked or matchmaking code (seek)",
     ],
     async tryAs(entitlements, platform, running = 0) {
       const matches = new MemoryStore();

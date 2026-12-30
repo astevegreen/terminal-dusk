@@ -15,7 +15,8 @@ export const HOW_TO_START =
   "`SEND_EMAIL_HOOK_SECRET=<the same value you exported for supabase start>`. The secret goes in that file too " +
   "because the Edge Function runs in its own container, which reads only that file, not your shell. Also " +
   "`export` the same SEND_EMAIL_HOOK_SECRET in the shell that runs `pnpm test:stack`, so the catcher test can " +
-  "sign its call. Never use a real address or secret, and nothing hosted reads that file.";
+  "sign its call. The sweep functions refuse every call until that file also has a line `SWEEP_SECRET=<any random value>`; " +
+  "`export` the same value for `pnpm test:stack`. Never use a real address or secret, and nothing hosted reads that file.";
 // Why the test itself doesn't apply the migration: that needs a direct Postgres connection or a child process,
 // both Node APIs this package's tsconfig doesn't have (no Node types). The test:migrations script does it instead.
 
@@ -33,6 +34,9 @@ export function stackKeys(e: Env = env): StackKeys | null {
   const serviceKey = first(e, "SUPABASE_SERVICE_ROLE_KEY", "SERVICE_ROLE_KEY", "SECRET_KEY");
   return url && anonKey && serviceKey ? { url, anonKey, serviceKey } : null;
 }
+
+/** The secret the served sweep functions were started with (SWEEP_SECRET in their env file), or null when unset. */
+export const stackSweepSecret = (e: Env = env): string | null => first(e, "SWEEP_SECRET") ?? null;
 
 /**
  * Whether the stack checks must run: in CI with the stack's URL and keys set (CI's stack job sets them; its jobs

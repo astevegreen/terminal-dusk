@@ -33,11 +33,15 @@ describe("replayLoader's request (criterion 10)", () => {
     expect(JSON.parse(init.body!)).toEqual({ matchId: "m-1" });
   });
 
-  it("uses the anon key as the bearer when signed out, or when the token cannot be read", async () => {
+  it("sends no Authorization header when signed out, or when the token cannot be read", async () => {
     const r = rig({ status: 404 });
     await replayLoader(r.endpoint, withToken(null))("m-1");
     await replayLoader(r.endpoint, () => Promise.reject(new Error("refresh failed")))("m-1");
-    expect(r.sent.map((s) => s.init.headers?.Authorization)).toEqual(["Bearer anon", "Bearer anon"]);
+    expect(r.sent).toHaveLength(2);
+    for (const { init } of r.sent) {
+      expect(init.headers).toMatchObject({ apikey: "anon" });
+      expect(init.headers).not.toHaveProperty("Authorization");
+    }
   });
 });
 

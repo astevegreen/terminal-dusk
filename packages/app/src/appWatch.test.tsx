@@ -35,7 +35,7 @@ describe("a watch link's screen (#768)", () => {
     for (const card of firstDeckRuleset.cards) expect(points!(card.id)).toBe(wanted(card.id));
   });
 
-  it("is handed a loadReplay that asks with no sign-in, the anon key as bearer (#811, criterion 13)", async () => {
+  it("is handed a loadReplay that asks with no sign-in, only the public key (#811, criterion 13)", async () => {
     const sent: Record<string, string>[] = [];
     const fetch = (_url: string, init: { headers?: Record<string, string> }) => {
       sent.push(init.headers ?? {});
@@ -46,7 +46,8 @@ describe("a watch link's screen (#768)", () => {
     const { loadReplay } = given.at(-1)!;
     expect(loadReplay).toBeDefined();
     expect(await loadReplay!("match-1")).toBeNull();
-    expect(sent[0]!.Authorization).toBe("Bearer k");
+    expect(sent[0]).toMatchObject({ apikey: "k" });
+    expect(sent[0]).not.toHaveProperty("Authorization");
   });
 
   it("is handed the app's Platform connection, for the lost connection notice", () => {

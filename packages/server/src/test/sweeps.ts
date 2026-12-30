@@ -15,7 +15,7 @@ import { overAt } from "./contracts/replayEndStore.ts";
 import { createdWithClock, DAY, rulesetFor } from "./deadlines.ts";
 import { created, NOW } from "./match.ts";
 
-export const SERVICE_KEY = "service-key-K7QZ-do-not-echo";
+export const SWEEP_SECRET = "sweep-secret-K7QZ-do-not-echo";
 export const PLAYERS = { lio: "player-K7QZ-lio", sae: "player-K7QZ-sae" };
 export const DEADLINE_MATCH = "match-K7QZ-deadline";
 export const ALERT_MATCH = "match-K7QZ-alert";
@@ -27,10 +27,11 @@ export const ADDRESS_OF: Record<string, string> = {
 export const DEADLINE_AT = NOW + DAY;
 export const ALERT_AT = NOW + TURN_ALERT_DELAY_MS;
 
-/** A plain-data request with the given method and Authorization header. */
-export const sweepRequest = (method: string, authorization: string | null = `Bearer ${SERVICE_KEY}`): HttpRequest => ({
+/** A plain-data request with the given method and sweep secret header, and no sign-in. */
+export const sweepRequest = (method: string, sweepSecret: string | null = SWEEP_SECRET): HttpRequest => ({
   method,
-  authorization,
+  authorization: null,
+  sweepSecret,
   body: "",
 });
 
@@ -55,7 +56,7 @@ export function deadlineWorld(now: () => number = () => DEADLINE_AT): DeadlineWo
   return {
     store,
     dueCalls,
-    deps: { store: counted, rulesetFor, archives: undefined, notify: undefined, serviceKey: SERVICE_KEY, now },
+    deps: { store: counted, rulesetFor, archives: undefined, notify: undefined, sweepSecret: SWEEP_SECRET, now },
   };
 }
 
@@ -92,7 +93,7 @@ export async function expireReplaysWorld(now: () => number = () => NOW + 6 * DAY
   const deps: ExpireReplaysDeps = {
     archives: counted,
     ends: store,
-    serviceKey: SERVICE_KEY,
+    sweepSecret: SWEEP_SECRET,
     now: () => (lastClock = now()),
     log: (line) => lines.push(line),
   };
@@ -131,5 +132,5 @@ export async function alertSweepWorld(now: () => number = () => ALERT_AT): Promi
     emailOf: (player: string) => ADDRESS_OF[player] ?? null,
     appUrl: "https://play.example.test",
   };
-  return { store, notify, mailer, dueCalls, deps: { alerts, serviceKey: SERVICE_KEY, now } };
+  return { store, notify, mailer, dueCalls, deps: { alerts, sweepSecret: SWEEP_SECRET, now } };
 }

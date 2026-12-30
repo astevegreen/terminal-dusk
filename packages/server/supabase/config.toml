@@ -6,6 +6,8 @@ project_id = "terminal-dusk"
 # could not start there. Every other file that names a port (the mail catcher's address, the hook below) follows these.
 [api]
 port = 44321
+# As a new hosted project: a table is open to nobody, the server included, until a migration grants it.
+auto_expose_new_tables = false
 
 [db]
 port = 44322
@@ -42,7 +44,7 @@ secrets = "env(SEND_EMAIL_HOOK_SECRET)"
 entrypoint = "./functions/auth-email/bundle.js"
 verify_jwt = false
 
-# The scheduled job calls the sweeps with the service role key, which each handler checks itself (src/sweepEdge.ts).
+# The scheduled job calls the sweeps with the sweep secret, which each handler checks itself (src/sweepEdge.ts).
 [functions.sweep-deadlines]
 entrypoint = "./functions/sweep-deadlines/bundle.js"
 verify_jwt = false
@@ -51,18 +53,18 @@ verify_jwt = false
 entrypoint = "./functions/sweep-turn-alerts/bundle.js"
 verify_jwt = false
 
-# The ranked matchmaking sweep (#681): same service role check as the other sweeps.
+# The ranked matchmaking sweep (#681): same secret as the other sweeps.
 [functions.matchmake]
 entrypoint = "./functions/matchmake/bundle.js"
 verify_jwt = false
 
-# The daily replay clean-up (#862): same service role check as the sweeps (src/sweepEdge.ts).
+# The daily replay clean-up (#862): same secret as the sweeps (src/sweepEdge.ts).
 [functions.expire-replays]
 entrypoint = "./functions/expire-replays/bundle.js"
 verify_jwt = false
 
 # A finished game's replay is open to anyone with its watch link, signed in or not (#811, owner's decision 1):
-# signed-out watchers call it with the anon key, and the handler signs callers in itself (src/replayHandler.ts).
+# signed-out watchers call it with no sign-in, and the handler signs callers in itself (src/replayHandler.ts).
 [functions.replay]
 entrypoint = "./functions/replay/bundle.js"
 verify_jwt = false
@@ -73,23 +75,32 @@ verify_jwt = false
 entrypoint = "./functions/paddle-webhook/bundle.js"
 verify_jwt = false
 
+# The players' own functions. verify_jwt understands only the older kind of project key, so it is off and each handler
+# asks the auth server who is calling (src/functionGuards.test.ts tries each without a sign-in).
 [functions.checkout]
 entrypoint = "./functions/checkout/bundle.js"
+verify_jwt = false
 
 [functions.delete-account]
 entrypoint = "./functions/delete-account/bundle.js"
+verify_jwt = false
 
 [functions.invite]
 entrypoint = "./functions/invite/bundle.js"
+verify_jwt = false
 
 [functions.redeem]
 entrypoint = "./functions/redeem/bundle.js"
+verify_jwt = false
 
 [functions.seek]
 entrypoint = "./functions/seek/bundle.js"
+verify_jwt = false
 
 [functions.seen]
 entrypoint = "./functions/seen/bundle.js"
+verify_jwt = false
 
 [functions.submit]
 entrypoint = "./functions/submit/bundle.js"
+verify_jwt = false

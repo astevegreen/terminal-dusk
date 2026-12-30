@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { expireReplaysFetchHandler, handleExpireReplays } from "./sweepEdge.ts";
 import { NOW } from "./test/match.ts";
-import { EXPIRED_MATCH, expireReplaysWorld, SERVICE_KEY, sweepRequest } from "./test/sweeps.ts";
+import { EXPIRED_MATCH, expireReplaysWorld, SWEEP_SECRET, sweepRequest } from "./test/sweeps.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -28,7 +28,7 @@ describe("expire-replays: what the clean-up does when allowed", () => {
     const w = await expireReplaysWorld();
     await handleExpireReplays(w.deps, sweepRequest("POST"));
     expect(w.lines).toEqual([`expire-replays deleted=1 kept=0 noMatch=0 matches=["${EXPIRED_MATCH}"]`]);
-    expect(w.lines.join("\n")).not.toContain(SERVICE_KEY);
+    expect(w.lines.join("\n")).not.toContain(SWEEP_SECRET);
   });
 
   it("a logger that throws does not change the reply", async () => {
@@ -46,7 +46,7 @@ describe("expire-replays: what the clean-up does when allowed", () => {
 
   it("a failing match lookup is 500 with a fixed message, logs nothing and deletes nothing", async () => {
     const w = await expireReplaysWorld();
-    const down = () => Promise.reject(new Error(`db down ${SERVICE_KEY}`));
+    const down = () => Promise.reject(new Error(`db down ${SWEEP_SECRET}`));
     const deps = { ...w.deps, ends: { ended: down, keptForOwners: down } };
     const reply = await handleExpireReplays(deps, sweepRequest("POST"));
     expect(reply.status).toBe(500);
@@ -54,7 +54,7 @@ describe("expire-replays: what the clean-up does when allowed", () => {
       ok: false,
       error: { code: "sweepFailed", message: "The sweep could not run." },
     });
-    expect(reply.body).not.toContain(SERVICE_KEY);
+    expect(reply.body).not.toContain(SWEEP_SECRET);
     expect(w.lines).toEqual([]);
     expect(w.archives.has(EXPIRED_MATCH)).toBe(true);
   });

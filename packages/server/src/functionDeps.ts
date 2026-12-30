@@ -47,33 +47,33 @@ export function deleteAccountFunctionDeps(
   return { ...submitFunctionDeps(db, runtime), accounts: new SupabaseAccountStore(db), ends: new SupabaseStore(db) };
 }
 
-/** The sweep-deadlines function's deps: the rulesets it runs, the service role key callers must present, the clock. */
+/** The sweep-deadlines function's deps: the rulesets it runs, the secret callers must present, the clock. */
 export function sweepDeadlinesFunctionDeps(
   db: SupabaseClient,
-  runtime: { rulesets: readonly Ruleset[]; serviceKey: string; now: () => number },
+  runtime: { rulesets: readonly Ruleset[]; sweepSecret: string; now: () => number },
 ): SweepDeadlinesDeps {
   return {
     store: new SupabaseStore(db),
     archives: new SupabaseArchiveStore(db),
     notify: new SupabaseNotifyStore(db),
     rulesetFor: (id) => runtime.rulesets.find((ruleset) => ruleset.id === id) ?? null,
-    serviceKey: runtime.serviceKey,
+    sweepSecret: runtime.sweepSecret,
     now: runtime.now,
   };
 }
 
 /**
  * The expire-replays function's deps (#862): it deletes from the Supabase archive store, reads game ends from
- * SupabaseStore, checks the service role key, and logs counts and match ids only.
+ * SupabaseStore, checks the sweep secret, and logs counts and match ids only.
  */
 export function expireReplaysFunctionDeps(
   db: SupabaseClient,
-  runtime: { serviceKey: string; now: () => number; log: (line: string) => void },
+  runtime: { sweepSecret: string; now: () => number; log: (line: string) => void },
 ): ExpireReplaysDeps {
   return {
     archives: new SupabaseArchiveStore(db),
     ends: new SupabaseStore(db),
-    serviceKey: runtime.serviceKey,
+    sweepSecret: runtime.sweepSecret,
     now: runtime.now,
     log: runtime.log,
   };

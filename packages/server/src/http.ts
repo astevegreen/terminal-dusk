@@ -2,8 +2,11 @@
 // and reply shapes, the CORS headers, signing a caller in from the Authorization header, and JSON replies.
 import type { PlayerId } from "@terminal-dusk/host";
 
-/** One HTTP request: its method, the `Authorization` header's value (or null) and the raw body text. */
-export type HttpRequest = { method: string; authorization: string | null; body: string };
+/**
+ * One HTTP request: its method, the `Authorization` header's value (or null) and the raw body text. `sweepSecret` is
+ * the `x-sweep-secret` header a scheduled job sends (sweepEdge.ts); no other function reads it.
+ */
+export type HttpRequest = { method: string; authorization: string | null; body: string; sweepSecret?: string | null };
 /** One HTTP reply. `body` is JSON text, or "" for the 204 answer to `OPTIONS`. */
 export type HttpReply = { status: number; headers: Record<string, string>; body: string };
 /** Signs a caller in: their player id for an access token, or null. */

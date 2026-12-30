@@ -8,7 +8,7 @@ preview of the app, and that preview has no server to talk to.
 **The plan.** Fix what would stop the server working on a new hosted project, try it on a free private test server,
 then set up a paid one for the public, then turn on real sales. Each stage ends at a point where you can stop.
 
-**Nothing here is done.** No account, purchase or deployment has been made. Each one waits for your yes at that stage.
+**So far** only part of stage 1 is built: its items 1 to 5 and 7. No account, purchase or deployment has been made. Each one waits for your yes at that stage.
 
 The services were chosen earlier (`docs/architecture.md`, Decision 5): Supabase for the server, Cloudflare for the web
 app, Resend for email, Paddle for payment. Settled on 30 Dec 2026, by your yes to both recommendations:
@@ -95,9 +95,12 @@ Local tests cannot answer these. None is confirmed yet.
 - [ ] Every migration applies to an empty project, and players can read only what the local tests say they can.
 - [ ] The functions deploy from the single built file each one uses.
 - [ ] A sign-in code arrives by email and works. The limits on asking for codes are known.
-- [ ] Two accounts play a full game: invite, moves, a time-out, the end, the rating and the replay. You play one. A
+- [ ] Two accounts play a game by invitation: invite, moves, a time-out, the end and the replay. You play one. A
       script plays the other, a made-up account created with the secret key, which needs no email. You run the script
       in your own terminal, so the key never reaches chat.
+- [ ] The same two accounts play a ranked game: both search, the timed job pairs them, and the rating changes at the
+      end. A game by invitation never changes a rating. Ranked games need the Full Game, so each account first gets a
+      gift code.
 - [ ] A signed-in player gets through on all seven functions, and a signed-out watcher can open a replay.
 - [ ] Each timed job gets an "OK" back. "Sent" is not enough: a wrong secret still says "sent".
 - [ ] A new game carries the current rules version.
@@ -158,15 +161,14 @@ So about **$26 a month** at first, and about **$46** once email passes the free 
 ## Technical decisions (for Claude)
 
 Decided by the architect on 30 Dec 2026, against `ccb63e6e`. None changes what a numbered Decision
-in `docs/architecture.md` decides, but Decision 5's text says the replay clean-up is called "with the service role key":
-the change that builds item 2 updates it, and the key names in `docs/workflow.md` and
-`docs/owner-prep/paddle-sandbox.md`.
+in `docs/architecture.md` decides. Items 1 to 4, the signed-out replay in item 5 and the job history
+clean-up are built. The rest of stage 1 is the owner tools (item 5), the deploy script (item 7), the preview (item 8)
+and the key names in `docs/workflow.md`.
 
 1. **Function keys:** one tested helper in `packages/server/src`. It reads `SUPABASE_SECRET_KEYS` (JSON, `default`), then
    `SUPABASE_SERVICE_ROLE_KEY`. If the first is set but malformed, it stops with an error that never shows the value.
 2. **Timed jobs:** function secret `SWEEP_SECRET`, Vault secrets `sweep_secret` and `project_url`, header
-   `x-sweep-secret`, `verify_jwt` staying off. No fallback to the project key. `serveFetch`
-   (`packages/server/src/edge.ts`) passes on only `authorization` today. A new migration replaces `call_sweep` with the
+   `x-sweep-secret`, `verify_jwt` staying off. No fallback to the project key. A new migration replaces `call_sweep` with the
    same function names, `unconfigured` answer, revokes and grants. CI's `db` job needs the secret in `functions/.env`.
    `call_sweep` answers `posted` even when the function says 401, so setup reads the replies pg_net stored.
 3. **Table access:** a new migration with explicit `service_role` grants on every table, no wider for `anon` and
@@ -177,7 +179,7 @@ the change that builds item 2 updates it, and the key names in `docs/workflow.md
    public key each get 401 with no store call.
 5. **Owner tools:** `SUPABASE_URL` with `SUPABASE_SECRET_KEY`, else `SUPABASE_SERVICE_ROLE_KEY`; or the local set
    `API_URL` with `SERVICE_ROLE_KEY`, else `SECRET_KEY`. Refuse a mix. Send an `sb_` key as `apikey` only, never as
-   Bearer; `tools/balance/export-games.mjs` and `packages/app/src/online/replayHttp.ts` do so with the public key.
+   Bearer; `tools/balance/export-games.mjs` still sends the public key as Bearer.
 6. **Settings by hand**, never `supabase config push`: `config.toml` holds the local email hook's address. `APP_URL` is
    required, or `sweep-turn-alerts` does not start. Never set `LOCAL_MAIL_URL` on a hosted project: it overrides
    Resend. Leave CAPTCHA off: the app sends no CAPTCHA token.

@@ -1,6 +1,6 @@
 // The `delete-account` Edge Function (docs/architecture.md, "Accounts and purchases"; #744): a signed-in player deletes
 // their own account. Only wiring lives here; every decision is in src/deleteAccountHandler.ts, which is tested.
-// The Supabase runtime provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; none are in the repository.
+// The Supabase runtime provides SUPABASE_URL and its key (src/serverKey.ts); none are in the repository.
 // It logs outcomes, error codes and match ids only: never a token or a player id (.claude/rules/server.md).
 import { createClient } from "@supabase/supabase-js";
 import type { Ruleset } from "@terminal-dusk/engine";
@@ -9,6 +9,7 @@ import { handleDeleteAccount } from "../../../src/deleteAccountHandler.ts";
 import { serveFetch } from "../../../src/edge.ts";
 import type { FetchRequest, MakeResponse } from "../../../src/edge.ts";
 import { deleteAccountFunctionDeps } from "../../../src/functionDeps.ts";
+import { requiredEnv, serverKey } from "../../../src/serverKey.ts";
 
 // The server's tsconfig has no Deno or DOM types, so the few runtime globals used are described here.
 type DenoRuntime = {
@@ -25,13 +26,7 @@ const runtime = globalThis as unknown as {
 /** The rulesets this server runs, as in the submit function: a match on any other cannot be ended. */
 const RULESETS: Ruleset[] = [firstDeckRuleset];
 
-const required = (name: string): string => {
-  const value = runtime.Deno.env.get(name);
-  if (!value) throw new Error(`The ${name} environment variable is not set.`);
-  return value;
-};
-
-const db = createClient(required("SUPABASE_URL"), required("SUPABASE_SERVICE_ROLE_KEY"), {
+const db = createClient(requiredEnv(runtime.Deno.env, "SUPABASE_URL"), serverKey(runtime.Deno.env), {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 

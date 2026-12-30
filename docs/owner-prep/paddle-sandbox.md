@@ -107,8 +107,8 @@ secret**; or, from a terminal logged in to Supabase,
 | `PADDLE_WEBHOOK_SECRET` | E                                | `packages/server/supabase/functions/paddle-webhook/index.ts`                         |
 | `APP_URL`               | F (no `/` at the end)            | `checkout/index.ts` (also `sweep-turn-alerts/index.ts` for emails)                   |
 
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, which both functions also read, are provided by Supabase itself:
-do not add them. `APP_URL` may already be set if turn-alert emails are; keep it if it is the same address.
+`SUPABASE_URL` and the database key (`SUPABASE_SECRET_KEYS`, or `SUPABASE_SERVICE_ROLE_KEY` on an older project), which
+both functions also read, are provided by Supabase itself: do not add them. `APP_URL` may already be set if turn-alert emails are; keep it if it is the same address.
 Without all of `PADDLE_API_BASE`, `PADDLE_API_KEY`, `PADDLE_PRICE_ID`, `PADDLE_PRODUCT_ID` and `APP_URL` the
 `checkout` function answers 503 ("checkout unavailable"). Without `PADDLE_WEBHOOK_SECRET` the webhook refuses every
 call, so no purchase is ever recorded. If a function still answers as if a secret were missing right after you add it, redeploy that function from the Supabase dashboard (Edge Functions → the function → Redeploy) or wait a minute.
@@ -161,6 +161,7 @@ and `packages/app/src`). Tests set their own made-up values and are not listed.
 | `PADDLE_WEBHOOK_SECRET`     | **secret**                               | `paddleWebhookEdge.ts`, `functions/paddle-webhook/index.ts`                                        |
 | `APP_URL`                   | Supabase function secret (not sensitive) | `checkoutEdge.ts`, `functions/sweep-turn-alerts/index.ts`                                          |
 | `SUPABASE_URL`              | given by Supabase                        | `functions/checkout/index.ts`, `functions/paddle-webhook/index.ts`                                 |
-| `SUPABASE_SERVICE_ROLE_KEY` | given by Supabase; **secret**            | same                                                                                               |
+| `SUPABASE_SECRET_KEYS`      | given by Supabase; **secret**            | `packages/server/src/serverKey.ts`                                                                 |
+| `SUPABASE_SERVICE_ROLE_KEY` | the same on an older project; **secret** | same                                                                                               |
 | `VITE_PADDLE_CLIENT_TOKEN`  | GitHub Actions variable, public          | `packages/app/src/platform/pay/payMain.ts`                                                         |
 | `VITE_PADDLE_ENV`           | set by the preview workflow (`sandbox`)  | `packages/app/src/platform/pay/payMain.ts`                                                         |

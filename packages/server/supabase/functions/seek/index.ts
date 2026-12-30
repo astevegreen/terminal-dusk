@@ -1,11 +1,12 @@
 // The `seek` Edge Function (docs/architecture.md, Decision 5, `seek`; #682): start or cancel a public ranked search.
 // Only wiring lives here; every decision is in src/seekHandler.ts and src/matchmake.ts, which are tested.
-// The Supabase runtime provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; none are in the repository.
+// The Supabase runtime provides SUPABASE_URL and its key (src/serverKey.ts); none are in the repository.
 // It does not log (.claude/rules/server.md).
 import { createClient } from "@supabase/supabase-js";
 import type { FetchRequest, MakeResponse } from "../../../src/edge.ts";
 import { seekFunctionDeps } from "../../../src/functionDeps.ts";
 import { seekFetchHandler } from "../../../src/seekEdge.ts";
+import { requiredEnv, serverKey } from "../../../src/serverKey.ts";
 
 // The server's tsconfig has no Deno or DOM types, so the few runtime globals used are described here.
 type DenoRuntime = {
@@ -19,13 +20,7 @@ const runtime = globalThis as unknown as {
   crypto: { randomUUID(): string };
 };
 
-const required = (name: string): string => {
-  const value = runtime.Deno.env.get(name);
-  if (!value) throw new Error(`The ${name} environment variable is not set.`);
-  return value;
-};
-
-const db = createClient(required("SUPABASE_URL"), required("SUPABASE_SERVICE_ROLE_KEY"), {
+const db = createClient(requiredEnv(runtime.Deno.env, "SUPABASE_URL"), serverKey(runtime.Deno.env), {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 
