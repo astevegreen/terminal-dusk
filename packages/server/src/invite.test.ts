@@ -97,8 +97,8 @@ describe("joinInvite: two players join the same code at once", () => {
     const deps: InviteDeps = {
       ...world.deps,
       invites: {
-        save: (invite) => invites.save(invite),
-        accept: (c, joiner, write) => invites.accept(c, joiner, write),
+        save: (...args) => invites.save(...args),
+        accept: (...args) => invites.accept(...args),
         openOf: (host, now) => invites.openOf(host, now),
         cancel: (c, host, now) => invites.cancel(c, host, now),
         find: async (c) => {

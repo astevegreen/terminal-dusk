@@ -28,7 +28,7 @@ const MODES: { name: string; sides: SideMode; randomHostSide?: Side; side?: Side
 ];
 
 await onLocalStack("SupabaseInviteStore on the local Supabase stack: invites for each side mode", (keys) => {
-  const stack = inviteStack(keys);
+  const stack = inviteStack(keys, { joinersOwn: true });
 
   it.each(MODES)(
     "$name: the joined match's rows are O2's rows for seq 0, and the first answer through submit is saved",

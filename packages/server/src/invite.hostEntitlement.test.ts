@@ -1,5 +1,5 @@
-// A private-game invite can be previewed and joined while its host owns the full game on any platform; the joiner
-// needs no copy and is never looked up (docs/architecture.md, Decision 5).
+// Joining a private game: both players' limits of online games are checked, each with a copy on any platform, since a
+// join names none (docs/architecture.md, "The free and paid limits"). Previewing checks nobody's.
 import type { Entitlement } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import type { EntitlementStore } from "./entitlementStore.ts";
@@ -7,6 +7,7 @@ import { createInvite, joinInvite, previewInvite } from "./invite.ts";
 import type { InviteDeps } from "./invite.ts";
 import { INVITE_LIFE_MS } from "./inviteStore.ts";
 import type { SideMode } from "./inviteStore.ts";
+import { fill } from "./test/fillGames.ts";
 import { HOST, INVITE_NOW, inviteWorld, JOINER } from "./test/invites.ts";
 
 const LATER = INVITE_NOW + 1;
@@ -32,44 +33,60 @@ async function openInvite(sides: SideMode = { mode: "host", hostSide: "lio" }) {
 const join = (deps: InviteDeps, code: string, fields: { player?: string; side?: "lio" | "sae"; now?: number } = {}) =>
   joinInvite(deps, { code, player: JOINER, now: LATER, ...fields });
 
-describe("previewInvite and joinInvite check the host's full game, never the joiner's", () => {
-  it("a joiner with no entitlement previews and joins, and only the host is looked up", async () => {
+describe("joinInvite checks both players' limits of online games", () => {
+  it("a free player previews without a lookup and joins their one game, with both players looked up", async () => {
     const { deps, entitlements, code } = await openInvite();
     expect(await entitlements.forPlayer(JOINER)).toEqual([]);
-    const spy = spyStore(() => entitlements.forPlayer(HOST));
+    const spy = spyStore(() => Promise.resolve([]));
     const spied = { ...deps, entitlements: spy.store };
     expect(await previewInvite(spied, code, LATER)).toEqual({
       ok: true,
       value: { sides: { mode: "host", hostSide: "lio" } },
     });
+    expect(spy.asked).toEqual([]);
     expect(await join(spied, code)).toMatchObject({ ok: true, value: { matchId: "match-1", side: "sae" } });
-    expect(spy.asked).toEqual([HOST, HOST]);
+    expect(spy.asked.toSorted()).toEqual([HOST, JOINER].toSorted());
   });
 
-  it("a host with no copy left: preview and join give inviteNotFound, as for an unknown code, and nothing is stored", async () => {
+  it("a free player with a game, or an open invite of their own, is refused with freeGameLimit, and the invite stays open", async () => {
+    const playing = await openInvite();
+    fill(playing.matches, JOINER, 1);
+    const inviting = await openInvite();
+    const own = { host: JOINER, sides: { mode: "random" }, platform: "web", now: INVITE_NOW } as const;
+    expect(await createInvite(inviting.deps, own)).toMatchObject({ ok: true });
+    for (const { deps, invites, matches, code } of [playing, inviting]) {
+      expect(await join(deps, code)).toEqual(refused("freeGameLimit"));
+      expect(await invites.find(code)).toMatchObject({ accepted: null });
+      expect(matches.stored("match-1")).toBeNull();
+    }
+  });
+
+  it("a joiner with a copy on any platform joins their twentieth game and is refused the next with onlineGameLimit", async () => {
+    for (const [running, answer] of [
+      [19, { ok: true }],
+      [20, refused("onlineGameLimit")],
+    ] as const) {
+      const { deps, entitlements, matches, code } = await openInvite();
+      await entitlements.grant(JOINER, { platform: "ios", source: "test" });
+      fill(matches, JOINER, running);
+      expect(await join(deps, code)).toMatchObject(answer);
+    }
+  });
+
+  it("a host with no copy left: an invite still works as their one free game, but not beside a running one", async () => {
+    const free = await openInvite();
+    await free.entitlements.revokeAll(HOST);
+    expect(await join(free.deps, free.code)).toMatchObject({ ok: true });
+
     const { deps, entitlements, invites, matches, code } = await openInvite();
+    fill(matches, HOST, 1);
     await entitlements.revokeAll(HOST);
-    const unknown = await join(deps, "NOSUCHCD");
-    expect(unknown).toEqual(refused("inviteNotFound"));
-    expect(await previewInvite(deps, code, LATER)).toEqual(unknown);
-    expect(await join(deps, code)).toEqual(unknown);
+    expect(await join(deps, code)).toEqual(await join(deps, "NOSUCHCD"));
+    expect(await join(deps, code)).toEqual(refused("inviteNotFound"));
     expect(await matches.load("match-1")).toBeNull();
     expect(await invites.find(code)).toMatchObject({ accepted: null });
-  });
-
-  it("the same invite works again once the host owns a copy again", async () => {
-    const { deps, entitlements, code } = await openInvite();
-    await entitlements.revokeAll(HOST);
-    expect(await join(deps, code)).toEqual(refused("inviteNotFound"));
-    await entitlements.grant(HOST, { platform: "web", source: "test" });
-    expect(await join(deps, code)).toMatchObject({ ok: true, value: { matchId: "match-1" } });
-  });
-
-  it("a host whose only copy is on another platform than the invite was made on is enough", async () => {
-    const { deps, entitlements, code } = await openInvite();
-    await entitlements.revokeAll(HOST);
+    // A copy on another platform than the invite was made on is enough.
     await entitlements.grant(HOST, { platform: "ios", source: "test" });
-    expect(await previewInvite(deps, code, LATER)).toMatchObject({ ok: true });
     expect(await join(deps, code)).toMatchObject({ ok: true });
   });
 
@@ -80,15 +97,14 @@ describe("previewInvite and joinInvite check the host's full game, never the joi
     ["not a list", () => Promise.resolve({ platform: "web", source: "receipt-123" })],
   ];
   for (const [name, answer] of unreadable) {
-    it(`${name} gives storageFailed with no row data on preview and join, and the invite stays unused`, async () => {
+    it(`${name} gives storageFailed with no row data on join, and the invite stays unused`, async () => {
       const { deps, invites, code } = await openInvite();
       const broken = { ...deps, entitlements: spyStore(answer).store };
-      for (const reply of [await previewInvite(broken, code, LATER), await join(broken, code)]) {
-        expect(reply).toEqual(refused("storageFailed"));
-        expect(JSON.stringify(reply)).not.toContain("receipt-123");
-        expect(JSON.stringify(reply)).not.toContain("xbox");
-        expect(JSON.stringify(reply)).not.toContain(HOST);
-      }
+      const reply = await join(broken, code);
+      expect(reply).toEqual(refused("storageFailed"));
+      expect(JSON.stringify(reply)).not.toContain("receipt-123");
+      expect(JSON.stringify(reply)).not.toContain("xbox");
+      expect(JSON.stringify(reply)).not.toContain(HOST);
       expect(await invites.find(code)).toMatchObject({ accepted: null });
     });
   }
@@ -109,14 +125,13 @@ describe("previewInvite and joinInvite check the host's full game, never the joi
     expect(spy.asked).toEqual([]);
   });
 
-  it("the host's copy is checked before the joiner's side", async () => {
+  it("a side the joiner must still pick, or may not pick, is refused before the limit", async () => {
     const chooses = await openInvite({ mode: "invitee" });
     const fixed = await openInvite();
+    fill(chooses.matches, JOINER, 1);
+    fill(fixed.matches, JOINER, 1);
     expect(await join(chooses.deps, chooses.code)).toEqual(refused("sideRequired"));
+    expect(await join(chooses.deps, chooses.code, { side: "lio" })).toEqual(refused("freeGameLimit"));
     expect(await join(fixed.deps, fixed.code, { side: "lio" })).toEqual(refused("sideNotChoosable"));
-    await chooses.entitlements.revokeAll(HOST);
-    await fixed.entitlements.revokeAll(HOST);
-    expect(await join(chooses.deps, chooses.code)).toEqual(refused("inviteNotFound"));
-    expect(await join(fixed.deps, fixed.code, { side: "lio" })).toEqual(refused("inviteNotFound"));
   });
 });

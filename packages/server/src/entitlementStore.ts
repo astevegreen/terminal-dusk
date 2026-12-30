@@ -1,6 +1,6 @@
 // The entitlement port (docs/architecture.md, Decision 5): which full-game copies a player owns, and an in-memory
 // store for tests. Rows come only from verified sources (a store, a gift code); nothing here decides who may play,
-// which is the host's createOnlineRefusal.
+// which is the host's onlineGameLimit and joinRankedRefusal.
 import type { Entitlement, PlayerId } from "@terminal-dusk/host";
 import { NO_DETAILS } from "./entitlementReceipts.ts";
 import type {

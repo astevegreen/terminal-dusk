@@ -129,7 +129,7 @@ export async function makeUser(keys: StackKeys, name: string): Promise<FreshUser
 }
 
 /**
- * Gives `user` the full game on the web, with the service role, so the invite function lets them create a game.
+ * Gives `user` the full game on the web, with the service role, so they may have more than one online game.
  * `cleanUp` removes the row again.
  */
 export async function grantWeb(keys: StackKeys, user: StackUser): Promise<void> {

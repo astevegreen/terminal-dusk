@@ -20,6 +20,6 @@ export const SEARCHING_HINT =
   "You can close the app. When a game starts you get a notification, and the game appears under My games.";
 export const AI_LINK = "Play the AI while you wait";
 export const FULL_GAME_OFFER =
-  "Ranked games are for owners of the Full Game. Games against the AI and private games you are invited to stay free.";
+  "Ranked games are for owners of the Full Game. Every game against the AI is free, and so is one private game with a friend at a time.";
 /** PLACEHOLDER notification text, until the owner writes the real words. */
 export const STARTED_NOTIFICATION_PLACEHOLDER = "Placeholder notification text: your ranked game has started.";

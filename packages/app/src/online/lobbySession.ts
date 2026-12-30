@@ -78,6 +78,9 @@ export type LobbySession = {
 export const DEFAULT_SIDES: SideMode = { mode: "random" };
 export const DEFAULT_DEADLINE: MatchDeadline = { rule: "graceThenLoss", days: 3 };
 
+/** The refusals for a player with as many online games as they may have. */
+const atLimit = (refusal: LobbyRefusal | null): boolean => refusal === "freeGameLimit" || refusal === "onlineGameLimit";
+
 const normalCode = (code: string): string => code.trim().toUpperCase();
 
 export function createLobbySession(options: LobbyOptions): LobbySession {
@@ -161,6 +164,8 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
   const finishJoin = async (result: LobbyResult<Joined>): Promise<void> => {
     if (!result.ok) {
       setJoin({ busy: false, askSide: null, refusal: result.error.code });
+      // What holds the place may have come from another device: show it, so the player can finish or cancel it.
+      if (atLimit(result.error.code)) await readBoth();
       return;
     }
     setJoin({ busy: false, askSide: null, joined: result.value, refusal: null });
@@ -205,6 +210,7 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
           : { busy: false, code: null, refusal: result.error.code },
       });
       if (result.ok) await readInvites();
+      else if (atLimit(result.error.code)) await readBoth();
     },
 
     async copyCode() {
@@ -228,8 +234,12 @@ export function createLobbySession(options: LobbyOptions): LobbySession {
       setInvites({ cancelling: null, cancelRefusal: refusal, list });
       const { create } = snapshot;
       if (create.code === code) publish({ create: { ...create, code: null } });
-      // Its place under the 5 is free, so New game no longer says they are all taken.
+      // Its place is free (unless a friend joined), so New game and Join a game no longer say they are all taken.
       if (create.refusal === "inviteLimit") publish({ create: { ...create, refusal: null } });
+      if (refusal !== "inviteStarted") {
+        if (atLimit(create.refusal)) publish({ create: { ...create, refusal: null } });
+        if (atLimit(snapshot.join.refusal)) setJoin({ refusal: null });
+      }
       await (refusal === "inviteStarted" ? readBoth() : readInvites());
     },
 

@@ -12,13 +12,14 @@ import { leaksIn } from "@terminal-dusk/host/test/secret-leaks";
 import { onLocalStack, storedRows, writeOf } from "./test/stack.ts";
 
 const NOW = 1_700_000_000_000;
+const LIMITS = { joiner: 20, host: 20 };
 const NOTHING = { match: [], secret: [], views: [], events: [] };
 
 /** Wraps an invite store so that no find returns until `count` finds have finished: every joiner sees it unused. */
 function findTogether(inner: InviteStore, count: number): InviteStore {
   const waiting: (() => void)[] = [];
   return {
-    save: (invite) => inner.save(invite),
+    save: (...args) => inner.save(...args),
     async find(code) {
       const found = await inner.find(code);
       await new Promise<void>((resolve) => {
@@ -27,7 +28,7 @@ function findTogether(inner: InviteStore, count: number): InviteStore {
       });
       return found;
     },
-    accept: (code, joiner, write) => inner.accept(code, joiner, write),
+    accept: (...args) => inner.accept(...args),
     openOf: (host, now) => inner.openOf(host, now),
     cancel: (code, host, now) => inner.cancel(code, host, now),
   };
@@ -45,7 +46,7 @@ await onLocalStack("SupabaseInviteStore on the local Supabase stack: guards and 
   it("two joins of the same code, both finds done before either accept: one match is made and the other join gets inviteNotFound", async () => {
     const store = new SupabaseInviteStore(stack.service);
     const code = stack.code();
-    expect(await store.save(invite(code))).toBe("saved");
+    expect(await store.save(invite(code), 20)).toBe("saved");
     const deps = stack.deps("lio", findTogether(store, 2));
     const before = stack.matchIds.length;
 
@@ -71,15 +72,15 @@ await onLocalStack("SupabaseInviteStore on the local Supabase stack: guards and 
   it("saving an existing code, unused or used, reports a clash and changes nothing", async () => {
     const store = new SupabaseInviteStore(stack.service);
     const code = stack.code();
-    expect(await store.save(invite(code))).toBe("saved");
+    expect(await store.save(invite(code), 20)).toBe("saved");
     const other = { ...invite(code), host: stack.third.id, sides: { mode: "invitee" } } as const;
-    expect(await store.save(other)).toBe("clash");
+    expect(await store.save(other, 20)).toBe("clash");
     expect(await store.find(code)).toEqual({ ...invite(code), accepted: null });
 
     const matchId = stack.matchId();
     const start = expectedStart(matchId, { lio: stack.host.id, sae: stack.joiner.id }, NOW);
-    expect(await store.accept(code, stack.joiner.id, writeOf(start))).toBe("accepted");
-    expect(await store.save(other)).toBe("clash");
+    expect(await store.accept(code, stack.joiner.id, writeOf(start), LIMITS)).toBe("accepted");
+    expect(await store.save(other, 20)).toBe("clash");
     expect((await store.find(code))!.host).toBe(stack.host.id);
   }, 60_000);
 
@@ -88,23 +89,23 @@ await onLocalStack("SupabaseInviteStore on the local Supabase stack: guards and 
     const matchId = stack.matchId();
     const start = expectedStart(matchId, { lio: stack.host.id, sae: stack.joiner.id }, NOW);
     expect(await store.find(stack.code())).toBeNull();
-    expect(await store.accept(stack.code(), stack.joiner.id, writeOf(start))).toBe("unavailable");
+    expect(await store.accept(stack.code(), stack.joiner.id, writeOf(start), LIMITS)).toBe("unavailable");
     expect(await storedRows(stack.service, matchId)).toEqual(NOTHING);
   }, 60_000);
 
   it("a client made with a wrong key makes every store call throw showing no secret, seed, code or key, and O5a answers storageFailed", async () => {
     const good = new SupabaseInviteStore(stack.service);
     const code = stack.code();
-    expect(await good.save(invite(code))).toBe("saved");
+    expect(await good.save(invite(code), 20)).toBe("saved");
     const wrongKey = `wrong-${freshId()}`;
     const failing = new SupabaseInviteStore(client(keys.url, wrongKey));
     const matchId = stack.matchId();
     const start = expectedStart(matchId, { lio: stack.host.id, sae: stack.joiner.id }, NOW);
 
     for (const call of [
-      () => failing.save(invite()),
+      () => failing.save(invite(), 20),
       () => failing.find(code),
-      () => failing.accept(code, stack.joiner.id, writeOf(start)),
+      () => failing.accept(code, stack.joiner.id, writeOf(start), LIMITS),
       () => failing.openOf(stack.host.id, NOW),
       () => failing.cancel(code, stack.host.id, NOW),
     ]) {
@@ -124,9 +125,9 @@ await onLocalStack("SupabaseInviteStore on the local Supabase stack: guards and 
     expect(await previewInvite(broken, code)).toMatchObject(storageFailed);
     expect(await joinInvite(broken, { code, player: stack.joiner.id, now: NOW })).toMatchObject(storageFailed);
     const acceptFails: InviteStore = {
-      save: (i) => good.save(i),
+      save: (...a) => good.save(...a),
       find: (c) => good.find(c),
-      accept: (c, j, w) => failing.accept(c, j, w),
+      accept: (...a) => failing.accept(...a),
       openOf: (h, now) => good.openOf(h, now),
       cancel: (c, h, now) => good.cancel(c, h, now),
     };

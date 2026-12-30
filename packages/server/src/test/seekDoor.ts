@@ -6,6 +6,7 @@ import { handleSeek } from "../seekHandler.ts";
 import type { SeekHandlerDeps } from "../seekHandler.ts";
 import { MemorySeekStore } from "../seekStore.ts";
 import { MemoryStore } from "../store.ts";
+import { fill } from "./fillGames.ts";
 import { post } from "./handler.ts";
 import { body } from "./inviteHandler.ts";
 import { INVITE_NOW, JOINER } from "./invites.ts";
@@ -13,9 +14,13 @@ import { INVITE_NOW, JOINER } from "./invites.ts";
 /** What the search gave: the refusal (null when let through) and whether a ticket was stored. */
 export type SeekTried = { refusal: { code: string; message?: string | undefined } | null; stored: boolean };
 
-/** Sends a signed-in ranked search through handleSeek, as JOINER owning `entitlements` and playing on `platform`. */
-export async function trySeekHandler(entitlements: Entitlement[], platform: Platform): Promise<SeekTried> {
+/**
+ * Sends a signed-in ranked search through handleSeek, as JOINER owning `entitlements`, playing on
+ * `platform`, with `running` online games already.
+ */
+export async function trySeekHandler(entitlements: Entitlement[], platform: Platform, running = 0): Promise<SeekTried> {
   const matches = new MemoryStore();
+  fill(matches, JOINER, running);
   const seeks = new MemorySeekStore(matches);
   const store = new MemoryEntitlementStore([]);
   for (const owned of entitlements) await store.grant(JOINER, owned);

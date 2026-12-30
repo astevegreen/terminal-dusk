@@ -31,7 +31,7 @@ test("The Full Game opens the offer, which promises online games and ranked, and
   page,
 }, testInfo) => {
   const offer = await openOffer(page);
-  await expect(offer).toContainText("Start online games and play ranked.");
+  await expect(offer).toContainText("Play up to 20 online games at once, and play ranked.");
   await expect(offer).toContainText("Every game against the AI is free, in every era");
   await expect(offer).not.toContainText(/Era 1|ends|placeholder/i);
   const back = page.getByRole("button", { name: "Back", exact: true });

@@ -22,10 +22,10 @@ describe("who owns the Full Game", () => {
 });
 
 describe("what the offer promises", () => {
-  it("names starting online games and ranked, and says what stays free", () => {
-    expect(OFFER_TEXT).toMatch(/^Start online games and play ranked\./);
+  it("names the 20 online games and ranked, and says what stays free", () => {
+    expect(OFFER_TEXT).toMatch(/^Play up to 20 online games at once, and play ranked\./);
     expect(OFFER_TEXT).toContain("Every game against the AI is free, in every era");
-    expect(OFFER_TEXT).toContain("joining a private game you are invited to");
+    expect(OFFER_TEXT).toContain("one online game with a friend at a time");
   });
 
   it("names no price, no end after Era 1, and nothing that is not built: many saves, kept replays", () => {

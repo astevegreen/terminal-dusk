@@ -4,7 +4,7 @@
 // Plain TypeScript; the Edge Functions (a later task) wrap it. Nothing here logs codes or seeds.
 import { SIDES } from "@terminal-dusk/engine";
 import type { Seed, Side } from "@terminal-dusk/engine";
-import { createOnlineRefusal, hostCreate, isEntitlement, isPlatform } from "@terminal-dusk/host";
+import { hostCreate, isEntitlement, isPlatform, onlineGameLimit } from "@terminal-dusk/host";
 import type { HostEffect, HostError, MatchDeadline, Platform, PlayerId } from "@terminal-dusk/host";
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { EntitlementStore } from "./entitlementStore.ts";
@@ -12,15 +12,17 @@ import { inviteCode } from "./inviteCode.ts";
 import { INVITE_LIFE_MS, isLive } from "./inviteStore.ts";
 import type { Invite, InviteStore, SideMode } from "./inviteStore.ts";
 import type { NotifyStore } from "./notifyStore.ts";
+import { onlineLimitRefusal } from "./onlineLimit.ts";
+import type { OnlineLimitCode } from "./onlineLimit.ts";
 import { queueAlerts } from "./queueAlerts.ts";
 import type { MatchWrite } from "./store.ts";
 
 /**
  * What the invite functions need: where invites (and the matches they make) live, and the random parts,
  * injected so tests are repeatable: a fresh match id, a fresh seed, the side the host gets in a random
- * invite, and the invite code (defaults to `inviteCode`, a secure random 8-character code). `entitlements` is
- * read for the host only: for the stated platform when creating, for any platform when previewing and joining.
- * The joiner's are never read (docs/architecture.md, Decision 5). A joined
+ * invite, and the invite code (defaults to `inviteCode`, a secure random 8-character code). `entitlements`
+ * decide how many online games a player may have at once: the stated platform's when creating, any platform's for both
+ * players when joining, since a join names none (docs/architecture.md, "The free and paid limits"). A joined
  * invite queues the new match's turn alerts in `notify`; like `SubmitDeps`, every deps names it, `undefined`
  * only where no alert is wanted (tests).
  */
@@ -46,12 +48,13 @@ export type InviteErrorCode =
   | "ownInvite"
   | "sideRequired"
   | "sideNotChoosable"
-  | "storageFailed";
+  | "storageFailed"
+  | OnlineLimitCode;
 export type InviteError = { code: InviteErrorCode | HostError["code"]; message?: string };
 export type InviteOutcome<T> = { ok: true; value: T } | { ok: false; error: InviteError };
 
 /**
- * `platform` is the platform the app says it is on; the host needs the full game there to create. `deadline` is
+ * `platform` is the platform the app says it is on; the full game there raises the host's limit. `deadline` is
  * the deadline rule and days the host chose; the match made from the invite keeps it. Without one it has no clock.
  */
 export type CreateInviteRequest = {
@@ -74,8 +77,9 @@ export const CODE_TRIES = 3;
 
 /**
  * Stores a new, unused invite and returns its code. Checks run in this order: signed in, time, platform, side
- * mode, deadline (when given), then the host's entitlement for that platform (looked up only once the others pass). A refusal stores
- * nothing. It never throws and never changes its inputs.
+ * mode, deadline (when given), then how many online games the host has against their limit on that platform (looked up
+ * only once the others pass), which the store checks in the same step as it saves. A refusal stores nothing. It never
+ * throws and never changes its inputs.
  */
 export async function createInvite(
   deps: InviteDeps,
@@ -90,30 +94,33 @@ export async function createInvite(
     if (sides === null) return refuse("invalidInvite", "The invite needs a side mode: random, host or invitee.");
     const deadline = request.deadline === undefined ? undefined : deadlineOf(request.deadline);
     if (deadline === null) return refuse("invalidInvite", "The deadline needs a rule and 1, 3 or 7 days.");
-    const refused = createOnlineRefusal(await deps.entitlements.forPlayer(host), platform);
-    if (refused?.code === "notEntitled") return { ok: false, error: refused };
-    if (refused !== null) return refuse("storageFailed", "The host's entitlements could not be read.");
-    for (let tries = 0; tries < CODE_TRIES; tries++) {
-      const code = (deps.code ?? inviteCode)();
-      const saved = await deps.invites.save({
-        code,
-        host,
-        sides,
-        createdAt: now,
-        ...(deadline === undefined ? {} : { deadline }),
-      });
-      if (saved === "saved") return { ok: true, value: { code } };
-      if (saved === "full")
-        return refuse("inviteLimit", "You already have 5 open invites. Cancel one, or wait for a friend to join one.");
-    }
-    return refuse("storageFailed", "No free invite code was found. Try again.");
+    const limit = await limitOf(deps, host, platform);
+    if (limit === null) return refuse("storageFailed", "The host's entitlements could not be read.");
+    const invite = { host, sides, createdAt: now, ...(deadline === undefined ? {} : { deadline }) };
+    return saveWithNewCode(deps, invite, limit);
   });
+}
+
+/** Saves `invite` under a code nobody has, unless its host has `limit` online games or 5 open invites already. */
+async function saveWithNewCode(
+  deps: InviteDeps,
+  invite: Omit<Invite, "code">,
+  limit: number,
+): Promise<InviteOutcome<{ code: string }>> {
+  for (let tries = 0; tries < CODE_TRIES; tries++) {
+    const code = (deps.code ?? inviteCode)();
+    const saved = await deps.invites.save({ code, ...invite }, limit);
+    if (saved === "saved") return { ok: true, value: { code } };
+    if (saved === "limit") return { ok: false, error: onlineLimitRefusal(limit) };
+    if (saved === "full")
+      return refuse("inviteLimit", "You already have 5 open invites. Cancel one, or wait for a friend to join one.");
+  }
+  return refuse("storageFailed", "No free invite code was found. Try again.");
 }
 
 /**
  * How the sides of an unused invite will be assigned. Never the host's id, a seed or any match data. With `now` it also
- * refuses an expired invite; the handler always passes it, and `joinInvite` always checks. The host must own the
- * full game, which is looked up last.
+ * refuses an expired invite; the handler always passes it, and `joinInvite` always checks.
  */
 export async function previewInvite(
   deps: InviteDeps,
@@ -123,9 +130,8 @@ export async function previewInvite(
   return guarded(async () => {
     const open = await openInvite(deps, code, now);
     if (!open.ok) return open;
-    const { host, sides } = open.value;
-    const refused = await hostRefusal(deps, host);
-    return refused ?? { ok: true, value: { sides: sideModeOf(sides) ?? sides } };
+    const { sides } = open.value;
+    return { ok: true, value: { sides: sideModeOf(sides) ?? sides } };
   });
 }
 
@@ -133,7 +139,9 @@ export async function previewInvite(
  * Joins an unused invite: assigns the sides as its mode says, creates a first-deck match on the six-region map
  * with a fresh id and seed, and stores it while marking the invite used. The match runs on the invite's deadline
  * (rule and days), or has no clock when the invite has none. Checks run in a fixed order and the first that
- * fails is the answer. A refusal stores nothing. It never throws and never changes its inputs.
+ * fails is the answer; the two players' limits come last, and the store checks them in the same step as it saves. A
+ * host already at their limit in running games (a refund lowers it) reads as `inviteNotFound`. A refusal stores
+ * nothing. It never throws and never changes its inputs.
  */
 export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): Promise<InviteOutcome<JoinedInvite>> {
   return guarded(async () => {
@@ -145,13 +153,14 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     if (!open.ok) return open;
     const found = open.value;
     if (found.host === player) return refuse("ownInvite", "You cannot join your own invite.");
-    const refused = await hostRefusal(deps, found.host);
-    if (refused !== null) return refused;
     const { sides } = found;
     if (sides.mode === "invitee" && side === undefined) return refuse("sideRequired", "Choose LIO or SAE to join.");
     if (sides.mode !== "invitee" && side !== undefined) {
       return refuse("sideNotChoosable", "This invite does not let the joiner choose a side.");
     }
+    const [joiner, host] = [await limitOf(deps, player, "any"), await limitOf(deps, found.host, "any")];
+    if (joiner === null || host === null)
+      return refuse("storageFailed", "The players' entitlements could not be read.");
     const joinerSide = joinerSideFor(deps, sides, side);
     const players = { [joinerSide]: player, [other(joinerSide)]: found.host } as Record<Side, PlayerId>;
     const matchId = deps.matchId();
@@ -164,7 +173,8 @@ export async function joinInvite(deps: InviteDeps, request: JoinInviteRequest): 
     const created = hostCreate(firstDeckRuleset, config, deps.seed(), now);
     if (!created.ok) return { ok: false, error: created.error };
     const { effects, ...write } = created.value;
-    const accepted = await deps.invites.accept(code, player, write satisfies MatchWrite);
+    const accepted = await deps.invites.accept(code, player, write satisfies MatchWrite, { joiner, host });
+    if (accepted === "limit") return { ok: false, error: onlineLimitRefusal(joiner) };
     if (accepted !== "accepted") return notFound();
     await queueAlerts(deps.notify, matchId, write.record.seq, effects, now);
     return { ok: true, value: { matchId, side: joinerSide, effects } };
@@ -223,16 +233,11 @@ async function openInvite(deps: InviteDeps, code: string, now: number | undefine
   return { ok: true, value: found };
 }
 
-/**
- * Null while the invite's host owns the full game on at least one platform (an invite doesn't keep the platform it
- * was made on). Without a copy the invite reads as not found; a malformed list is `storageFailed`.
- */
-async function hostRefusal(deps: InviteDeps, host: PlayerId): Promise<{ ok: false; error: InviteError } | null> {
-  const owned: unknown = await deps.entitlements.forPlayer(host);
-  if (!Array.isArray(owned) || !owned.every(isEntitlement)) {
-    return refuse("storageFailed", "The host's entitlements could not be read.");
-  }
-  return owned.length > 0 ? null : notFound();
+/** How many online games `player` may have at once, or null when their entitlements are malformed. */
+async function limitOf(deps: InviteDeps, player: PlayerId, platform: Platform | "any"): Promise<number | null> {
+  const owned: unknown = await deps.entitlements.forPlayer(player);
+  if (!Array.isArray(owned) || !owned.every(isEntitlement)) return null;
+  return onlineGameLimit(owned, platform);
 }
 
 /** The joiner's side. Only called once the side checks have passed. */

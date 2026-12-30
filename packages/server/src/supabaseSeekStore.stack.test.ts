@@ -12,6 +12,7 @@ import { SEEK_PAGE, SupabaseSeekStore } from "./supabaseSeekStore.ts";
 import { onLocalStack } from "./test/stack.ts";
 
 const NOW = 1_700_000_000_000;
+const LIMITS = { ranked: RANKED_LIMIT, online: 20 };
 
 await onLocalStack("SupabaseSeekStore on the local Supabase stack (#800)", (keys) => {
   let service: SupabaseClient;
@@ -46,7 +47,7 @@ await onLocalStack("SupabaseSeekStore on the local Supabase stack (#800)", (keys
 
   it("create stores a ticket that open returns, every field as it was given", async () => {
     const mine = ticket({ side: null, preset: "fast", rating: 1612, platform: "steam" });
-    expect(await store.create(mine, RANKED_LIMIT)).toBe("saved");
+    expect(await store.create(mine, LIMITS)).toBe("saved");
     const open = await store.open();
     expect(open.filter((t) => t.id === mine.id)).toEqual([mine]);
   }, 60_000);
@@ -54,8 +55,8 @@ await onLocalStack("SupabaseSeekStore on the local Supabase stack (#800)", (keys
   it("cancel removes the caller's own ticket and leaves another player's", async () => {
     const mine = ticket();
     const theirs = ticket();
-    expect(await store.create(mine, RANKED_LIMIT)).toBe("saved");
-    expect(await store.create(theirs, RANKED_LIMIT)).toBe("saved");
+    expect(await store.create(mine, LIMITS)).toBe("saved");
+    expect(await store.create(theirs, LIMITS)).toBe("saved");
     expect(await store.cancel(theirs.id, mine.player)).toBe(false);
     expect(await stored(theirs.id)).toBe(1);
     expect(await store.cancel(mine.id, mine.player)).toBe(true);
@@ -66,9 +67,9 @@ await onLocalStack("SupabaseSeekStore on the local Supabase stack (#800)", (keys
 
   it("a second create of the same ticket is refused by the primary key, and the first stays as it was", async () => {
     const first = ticket();
-    expect(await store.create(first, RANKED_LIMIT)).toBe("saved");
+    expect(await store.create(first, LIMITS)).toBe("saved");
     const again = ticket({ id: first.id });
-    await expect(store.create(again, RANKED_LIMIT)).rejects.toThrow("Seek create failed: database error 23505.");
+    await expect(store.create(again, LIMITS)).rejects.toThrow("Seek create failed: database error 23505.");
     const rows = await service.from("seek").select("player").eq("id", first.id);
     expect(rows.data).toEqual([{ player: first.player }]);
   }, 60_000);

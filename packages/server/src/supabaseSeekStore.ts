@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isPlatform } from "@terminal-dusk/host";
 import { isRankedPreset } from "./rankedPresets.ts";
-import type { CreateSeekResult, PairResult, SeekStore, SeekTicket } from "./seekStore.ts";
+import type { CreateSeekResult, PairResult, SeekLimits, SeekStore, SeekTicket } from "./seekStore.ts";
 import { rowsFor } from "./rows.ts";
 import type { MatchWrite } from "./store.ts";
 
@@ -66,7 +66,7 @@ export class SupabaseSeekStore implements SeekStore {
     this.#db = db;
   }
 
-  async create(ticket: SeekTicket, limit: number): Promise<CreateSeekResult> {
+  async create(ticket: SeekTicket, limits: SeekLimits): Promise<CreateSeekResult> {
     const { data, error } = await call("create", () =>
       this.#db.rpc("create_seek", {
         p_id: ticket.id,
@@ -75,12 +75,13 @@ export class SupabaseSeekStore implements SeekStore {
         p_preset: ticket.preset,
         p_side: ticket.side,
         p_created_at: ticket.createdAt,
-        p_limit: limit,
+        p_limit: limits.ranked,
         p_platform: ticket.platform,
+        p_online_limit: limits.online,
       }),
     );
     if (error) throw new SeekStorageError("create", reasonOf(error));
-    if (data === "saved" || data === "limit") return data;
+    if (data === "saved" || data === "limit" || data === "onlineLimit") return data;
     throw new SeekStorageError("create", "the database gave an unexpected answer");
   }
 

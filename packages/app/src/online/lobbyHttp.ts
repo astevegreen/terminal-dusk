@@ -23,6 +23,8 @@ export const SERVER_CODES = [
   "inviteExpired",
   "inviteLimit",
   "inviteStarted",
+  "freeGameLimit",
+  "onlineGameLimit",
   "ownInvite",
   "sideRequired",
   "sideNotChoosable",

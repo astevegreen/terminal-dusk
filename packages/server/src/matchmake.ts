@@ -5,11 +5,13 @@
 // Plain TypeScript; nothing here logs a player, a seed or a ticket.
 import { SIDES, seedHash } from "@terminal-dusk/engine";
 import type { Seed, Side } from "@terminal-dusk/engine";
-import { hostCreate, joinRankedRefusal, isPlatform, START_RATING } from "@terminal-dusk/host";
+import { hostCreate, joinRankedRefusal, isPlatform, onlineGameLimit, START_RATING } from "@terminal-dusk/host";
 import type { Entitlement, HostError, Platform, PlayerId } from "@terminal-dusk/host";
 import { firstDeckRuleset, sixRegionMapConfig } from "@terminal-dusk/host/first-deck";
 import type { EntitlementStore } from "./entitlementStore.ts";
 import type { NotifyStore } from "./notifyStore.ts";
+import { onlineLimitRefusal } from "./onlineLimit.ts";
+import type { OnlineLimitCode } from "./onlineLimit.ts";
 import { queueAlerts } from "./queueAlerts.ts";
 import { PLACEHOLDER_PRESET_DEADLINE, isRankedPreset } from "./rankedPresets.ts";
 import type { RankedPreset } from "./rankedPresets.ts";
@@ -78,7 +80,13 @@ export function firstSideFor(first: SeekTicket, second: SeekTicket, seed: Seed):
 }
 
 export type SeekErrorCode =
-  "notSignedIn" | "invalidTime" | "invalidSeek" | "limitReached" | "storageFailed" | HostError["code"];
+  | "notSignedIn"
+  | "invalidTime"
+  | "invalidSeek"
+  | "limitReached"
+  | "storageFailed"
+  | OnlineLimitCode
+  | HostError["code"];
 export type SeekError = { code: SeekErrorCode; message?: string };
 export type SeekOutcome = { ok: true; value: { ticketId: string } } | { ok: false; error: SeekError };
 
@@ -103,8 +111,8 @@ const refuse = (code: SeekErrorCode, message: string): SeekOutcome => ({ ok: fal
 
 /**
  * Stores a ticket. Checks run in order: signed in, time, preset, side, platform, the entitlement for that platform
- * (`joinRankedRefusal`), then the limit of 5, which the store checks in the same step as it saves. A refusal stores
- * nothing. It never throws.
+ * (`joinRankedRefusal`), then the limit of 5 ranked games and the limit of online games of every kind, which the store
+ * checks in the same step as it saves. A refusal stores nothing. It never throws.
  */
 export async function createSeek(deps: SeekDeps, request: CreateSeekRequest): Promise<SeekOutcome> {
   try {
@@ -115,16 +123,19 @@ export async function createSeek(deps: SeekDeps, request: CreateSeekRequest): Pr
     if (!isRankedPreset(preset)) return refuse("invalidSeek", "The preset must be fast, normal or slow.");
     if (side !== null && !SIDES.includes(side)) return refuse("invalidSeek", "The side must be lio or sae.");
     if (!isPlatform(platform)) return refuse("invalidSeek", "The platform must be web, steam, ios or android.");
-    const refused = joinRankedRefusal(await deps.entitlements.forPlayer(player), platform);
+    const owned = await deps.entitlements.forPlayer(player);
+    const refused = joinRankedRefusal(owned, platform);
     if (refused?.code === "notEntitled") return { ok: false, error: refused };
     if (refused !== null) return refuse("storageFailed", "The player's entitlements could not be read.");
     const [row] = await deps.matches.ratings([player]);
     const rating = Math.round(row?.rating ?? START_RATING.rating);
     const ticketId = deps.ticketId();
+    const online = onlineGameLimit(owned, platform);
     const saved = await deps.seeks.create(
       { id: ticketId, player, rating, preset, side, createdAt: now, platform },
-      RANKED_LIMIT,
+      { ranked: RANKED_LIMIT, online },
     );
+    if (saved === "onlineLimit") return { ok: false, error: onlineLimitRefusal(online) };
     if (saved === "limit") return refuse("limitReached", `You can have at most ${RANKED_LIMIT} ranked games running.`);
     return { ok: true, value: { ticketId } };
   } catch {

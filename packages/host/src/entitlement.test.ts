@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  createOnlineRefusal,
+  FREE_ONLINE_GAMES,
+  FULL_ONLINE_GAMES,
   isEntitlement,
   isPlatform,
   joinRankedRefusal,
+  onlineGameLimit,
   ownsFullGame,
   PLATFORMS,
 } from "./entitlement.ts";
@@ -13,11 +15,6 @@ import { deepFreeze } from "./test/deepFreeze.ts";
 const web: Entitlement = { platform: "web", source: "checkout" };
 const steam: Entitlement = { platform: "steam", source: "steam" };
 const ios: Entitlement = { platform: "ios", source: "appStore" };
-
-const refuse = (entitlements: unknown, platform: unknown) =>
-  createOnlineRefusal(entitlements as Entitlement[], platform as Platform);
-const codeOf = (entitlements: unknown, platform: unknown): string | null =>
-  refuse(entitlements, platform)?.code ?? null;
 
 describe("entitlement: platforms and guards", () => {
   it("PLATFORMS lists web, steam, ios and android, in that order", () => {
@@ -48,52 +45,33 @@ describe("entitlement: platforms and guards", () => {
   });
 });
 
-describe("createOnlineRefusal: who may create an online game", () => {
-  it("no entitlements: refused with notEntitled and a plain-English message", () => {
-    const error = refuse([], "web");
-    expect(error?.code).toBe("notEntitled");
-    expect(error?.message).toMatch(/full game/i);
-    expect(error?.message).toMatch(/platform/i);
+describe("onlineGameLimit: how many online games a player may have at once (owner, 27 Dec 2026)", () => {
+  const limit = (entitlements: unknown, platform: unknown) =>
+    onlineGameLimit(entitlements as Entitlement[], platform as Platform | "any");
+
+  it("one for a free player, 20 for an owner of the Full Game on this platform", () => {
+    expect([FREE_ONLINE_GAMES, FULL_ONLINE_GAMES]).toEqual([1, 20]);
+    expect(limit([], "web")).toBe(1);
+    expect(limit([web], "web")).toBe(20);
+    expect(limit([steam, web, ios], "ios")).toBe(20);
   });
 
-  it("one entitlement for this platform: allowed", () => {
-    expect(refuse([web], "web")).toBeNull();
+  it("a copy for another platform does not count, unless any platform will do", () => {
+    expect(limit([steam, ios], "web")).toBe(1);
+    expect(limit([steam], "any")).toBe(20);
+    expect(limit([], "any")).toBe(1);
   });
 
-  it("only entitlements for other platforms: refused with notEntitled", () => {
-    expect(codeOf([steam, ios], "web")).toBe("notEntitled");
-    expect(codeOf([web], "android")).toBe("notEntitled");
-  });
-
-  it("several entitlements including one for this platform: allowed", () => {
-    expect(refuse([steam, web, ios], "web")).toBeNull();
-    expect(refuse([steam, web, ios], "ios")).toBeNull();
-  });
-
-  it("an unknown platform: invalidConfig, never a throw", () => {
-    for (const bad of ["xbox", "", null, undefined, 3]) expect(codeOf([web], bad)).toBe("invalidConfig");
-  });
-
-  it("a non-array: invalidConfig, never a throw", () => {
-    for (const bad of [null, undefined, web, "web", 1, {}]) expect(codeOf(bad, "web")).toBe("invalidConfig");
-  });
-
-  it("a bad element after a matching one: invalidConfig, so the whole input is checked first", () => {
-    expect(codeOf([web, null], "web")).toBe("invalidConfig");
-    expect(codeOf([web, { platform: "xbox", source: "store" }], "web")).toBe("invalidConfig");
-    expect(codeOf([web, "steam"], "web")).toBe("invalidConfig");
-  });
-
-  it("an empty source: invalidConfig, even for the stated platform", () => {
-    expect(codeOf([{ platform: "web", source: "" }], "web")).toBe("invalidConfig");
-    expect(codeOf([web, { platform: "steam", source: "" }], "web")).toBe("invalidConfig");
+  it("a malformed list or platform gives the free limit, never a throw", () => {
+    for (const bad of [null, undefined, web, "web", [web, null], [web, { platform: "steam", source: "" }]])
+      for (const platform of ["web", "any"]) expect(limit(bad, platform)).toBe(1);
+    for (const bad of ["xbox", "", null, undefined, 3]) expect(limit([web], bad)).toBe(1);
   });
 
   it("never changes its inputs (frozen inputs)", () => {
     const entitlements = deepFreeze([steam, web]);
-    expect(() => createOnlineRefusal(entitlements, "web")).not.toThrow();
-    expect(createOnlineRefusal(entitlements, "web")).toBeNull();
-    expect(createOnlineRefusal(entitlements, "ios")?.code).toBe("notEntitled");
+    expect(onlineGameLimit(entitlements, "web")).toBe(20);
+    expect(onlineGameLimit(entitlements, "any")).toBe(20);
     expect(entitlements).toEqual([steam, web]);
   });
 });
@@ -108,9 +86,9 @@ describe("joinRankedRefusal: who may join a ranked game (#687)", () => {
     expect(error?.message).toMatch(/joining a ranked game needs the full game on this platform/i);
   });
 
-  it("the words say an invited private game is still open, never that it is closed", () => {
+  it("the words say private games stay open, one at a time, never that they are closed", () => {
     const message = ranked([], "web")?.message;
-    expect(message).toContain("You can still join a private game you are invited to.");
+    expect(message).toContain("You can still play one private game at a time.");
     expect(message).not.toMatch(/can(no|')t|creat/i);
   });
 
@@ -124,7 +102,7 @@ describe("joinRankedRefusal: who may join a ranked game (#687)", () => {
     expect(ranked([web], "android")?.code).toBe("notEntitled");
   });
 
-  it("checks its input as createOnlineRefusal does: invalidConfig with the same words, never a throw", () => {
+  it("checks its whole input first: invalidConfig even beside a matching entitlement, never a throw", () => {
     const bad: [unknown, unknown][] = [
       [[web], "xbox"],
       [[web], undefined],
@@ -133,10 +111,7 @@ describe("joinRankedRefusal: who may join a ranked game (#687)", () => {
       [[web, null], "web"],
       [[web, { platform: "steam", source: "" }], "web"],
     ];
-    for (const [entitlements, platform] of bad) {
-      expect(ranked(entitlements, platform)?.code).toBe("invalidConfig");
-      expect(ranked(entitlements, platform)).toEqual(refuse(entitlements, platform));
-    }
+    for (const [entitlements, platform] of bad) expect(ranked(entitlements, platform)?.code).toBe("invalidConfig");
   });
 
   it("never changes its inputs (frozen inputs)", () => {
@@ -172,10 +147,10 @@ describe("ownsFullGame: whether the player owns the Full Game on this platform (
     for (const bad of ["xbox", "", null, undefined]) expect(owns([web], bad)).toBe(false);
   });
 
-  it("agrees with createOnlineRefusal on every well-formed input", () => {
+  it("agrees with joinRankedRefusal on every well-formed input", () => {
     for (const list of [[], [web], [steam, ios], [steam, web, ios]])
       for (const platform of PLATFORMS)
-        expect(ownsFullGame(list, platform)).toBe(createOnlineRefusal(list, platform) === null);
+        expect(ownsFullGame(list, platform)).toBe(joinRankedRefusal(list, platform) === null);
   });
 
   it("never changes its inputs (frozen inputs)", () => {

@@ -22,14 +22,19 @@ export type SeekTicket = {
   platform: Platform;
 };
 
-/** `saved`: the ticket is stored. `limit`: the player already has `limit` unfinished ranked matches plus tickets. */
-export type CreateSeekResult = "saved" | "limit";
+/**
+ * `saved`: the ticket is stored. `limit`: the player already has `ranked` unfinished ranked matches plus tickets.
+ * `onlineLimit`: their online games of every kind (matches, open invites and tickets) already reach `online`.
+ */
+export type CreateSeekResult = "saved" | "limit" | "onlineLimit";
+/** How many ranked games, and how many online games of every kind, the player may have at once. */
+export type SeekLimits = { ranked: number; online: number };
 /** `paired`: both tickets were removed and the match stored. `unavailable`: a ticket was gone; nothing was stored. */
 export type PairResult = "paired" | "unavailable";
 
 export interface SeekStore {
-  /** Stores the ticket unless the player's unfinished ranked matches plus open tickets already reach `limit`. One step. */
-  create(ticket: SeekTicket, limit: number): Promise<CreateSeekResult>;
+  /** Stores the ticket unless the player already reaches one of `limits`; the ranked one is checked first. One step. */
+  create(ticket: SeekTicket, limits: SeekLimits): Promise<CreateSeekResult>;
   /** Removes the ticket `id` when it is `player`'s own. True when one was removed; false when none was (no such ticket, or not theirs). */
   cancel(id: string, player: PlayerId): Promise<boolean>;
   /** Every open ticket, oldest first (by `createdAt`, then id). */
@@ -53,12 +58,14 @@ export class MemorySeekStore implements SeekStore {
 
   constructor(matches: MemoryStore) {
     this.#matches = matches;
+    matches.countWaiting((player) => this.#ticketsOf(player));
   }
 
-  create(ticket: SeekTicket, limit: number): Promise<CreateSeekResult> {
+  create(ticket: SeekTicket, limits: SeekLimits): Promise<CreateSeekResult> {
     return later((): CreateSeekResult => {
-      const tickets = [...this.#tickets.values()].filter((t) => t.player === ticket.player).length;
-      if (tickets + this.#matches.unfinishedRanked(ticket.player) >= limit) return "limit";
+      const { player, createdAt } = ticket;
+      if (this.#ticketsOf(player) + this.#matches.unfinishedRanked(player) >= limits.ranked) return "limit";
+      if (this.#matches.onlineGames(player, createdAt) >= limits.online) return "onlineLimit";
       // The table's primary key (id), its only unique key, refuses a second ticket with the same id, whoever owns it.
       if (this.#tickets.has(ticket.id)) throw new Error("duplicate key value violates unique constraint seek_pkey");
       this.#tickets.set(ticket.id, copy(ticket));
@@ -85,5 +92,9 @@ export class MemorySeekStore implements SeekStore {
       this.#matches.insert(write.record.matchId, write);
       return "paired";
     });
+  }
+
+  #ticketsOf(player: PlayerId): number {
+    return [...this.#tickets.values()].filter((t) => t.player === player).length;
   }
 }

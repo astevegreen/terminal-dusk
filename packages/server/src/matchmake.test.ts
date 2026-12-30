@@ -7,6 +7,7 @@ import { MemoryEntitlementStore } from "./entitlementStore.ts";
 import { MemoryNotifyStore } from "./notifyStore.ts";
 import { PLACEHOLDER_PRESET_DEADLINE } from "./rankedPresets.ts";
 import type { RankedPreset } from "./rankedPresets.ts";
+import { fill } from "./test/fillGames.ts";
 import { MemorySeekStore } from "./seekStore.ts";
 import { MemoryStore } from "./store.ts";
 
@@ -250,6 +251,24 @@ describe("matchmaking", () => {
     await matchmake(w.deps, T0);
     for (let n = 0; n < RANKED_LIMIT - 1; n++) expect((await w.search("p1")).ok).toBe(true);
     expect((await w.search("p1")).ok).toBe(false);
+  });
+
+  it("refuses an owner who already has 20 online games of any kind, and lets the twentieth through", async () => {
+    const w = world();
+    fill(w.matches, "p1", 19);
+    expect((await w.search("p1")).ok).toBe(true);
+    expect(await w.search("p1")).toMatchObject({ ok: false, error: { code: "onlineGameLimit" } });
+    expect(await w.seeks.open()).toHaveLength(1);
+    expect((await w.search("p2")).ok).toBe(true);
+  });
+
+  it("pairing a player at 20 leaves them at 20: the search already held the place", async () => {
+    const w = world();
+    fill(w.matches, "p1", 19);
+    await w.search("p1");
+    await w.search("p2");
+    expect(statuses(await matchmake(w.deps, T0))).toEqual(["paired"]);
+    expect(w.matches.onlineGames("p1", T0)).toBe(20);
   });
 
   it("refuses a player who does not own the full game on the platform", async () => {

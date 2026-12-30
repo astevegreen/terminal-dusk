@@ -23,17 +23,17 @@ export function countingInvites(inner: InviteStore): { store: InviteStore; calls
   let calls = 0;
   return {
     store: {
-      save(invite) {
+      save(...args) {
         calls++;
-        return inner.save(invite);
+        return inner.save(...args);
       },
       find(code) {
         calls++;
         return inner.find(code);
       },
-      accept(code, joiner, write) {
+      accept(...args) {
         calls++;
-        return inner.accept(code, joiner, write);
+        return inner.accept(...args);
       },
       openOf(host, now) {
         calls++;
