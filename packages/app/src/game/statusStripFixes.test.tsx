@@ -102,6 +102,13 @@ describe("Credibility shows this turn's spend against the target (#1085)", () =>
     expect(stripOf(html(credited(0)))).toContain("Credibility 0 of 2");
     expect(stripOf(html(credited(1)))).toContain("Credibility 1 of 2");
   });
+  it("never counts past the target: 5 points spent of 2 reads 2 of 2", () => {
+    const out = stripOf(html(credited(5)));
+    expect(out).toContain("Credibility 2 of 2");
+    expect(out).toContain("Cred 2/2");
+    expect(out).not.toContain("5 of 2");
+    expect(stripOf(html(credited(5, "spectator")))).toContain("Credibility LIO 2, SAE 1 of 2");
+  });
   it("uses the target of the Escalation band the turn is in", () => {
     expect(stripOf(html(credited(0, "lio", 5)))).toContain("Credibility 0 of 1");
   });

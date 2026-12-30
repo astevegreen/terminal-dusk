@@ -11,7 +11,8 @@ import { logEntry } from "../../src/eventPresentation.ts";
 import { mountVsAiPage } from "../vsAiPage.tsx";
 
 /**
- * The waiting decision the test may set: the action menu with every action, a placing in every country, the order of
+ * The waiting decision the test may set: the action menu with every action (its 3 points, or those `spend` gives), a
+ * placing in every country, the order of
  * the rival's event, a realignment in every country (its "Stop realigning" in the banner above the hand), a yes/no, a
  * discard of two from the rival's shown hand, Hypersonics' extra play (#776), a placing in every country with 1 point
  * left (#916), a play of a card from the hand (#914), one side's half of a yes/no asked to both at once (#1106), or
@@ -38,6 +39,8 @@ export type CardsChange = {
   discard?: CardId[];
   removed?: CardId[];
   ask?: CardsAsk;
+  /** "printed": the asked menu spends the points printed on the card in play, so its face gives no reason for them. */
+  spend?: "printed";
   /** The side at the screen; left out, as it was (LIO). */
   human?: Side;
   /** The card whose effect asks the waiting decision (the resolution stack's program source), or none (#776). */
@@ -146,6 +149,13 @@ for (const { id, era } of firstDeckRuleset.cards) {
   if (held === undefined || rulesLength(id) > rulesLength(held)) longestOf[era] = id;
 }
 
+/** The action menu with the points printed on `card` to spend. */
+const printedMenu = (card: CardId | undefined): Decision =>
+  ({
+    ...DECISIONS.menu,
+    options: { ...DECISIONS.menu.options, points: firstDeckRuleset.cards.find(({ id }) => id === card)!.ops },
+  }) as Decision;
+
 const page: CardsPage = {
   longestOf,
   cards: firstDeckRuleset.cards.map(({ id, era }) => ({ id, era })),
@@ -158,6 +168,7 @@ const page: CardsPage = {
     let decision = frame.decision;
     if (ask !== undefined) decision = ask === null ? null : DECISIONS[ask];
     const was = frame.view.public;
+    if (change.spend === "printed") decision = printedMenu((inPlay ?? was.inPlay)[0]);
     const pub = {
       ...withMap(was, noMap),
       inPlay: inPlay ?? was.inPlay,

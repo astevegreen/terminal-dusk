@@ -135,7 +135,7 @@ export const playsText = (pub: { playsMade: number; playsPerTurn: number }): str
 /**
  * This turn's intervention spend against the Credibility target (#1085), as the strip shows it: long, "Credibility 0
  * of 2", and short, "Cred 0/2". A spectator sees both sides' counts. Null when the map has no Credibility, or while
- * the opening runs (no turn yet).
+ * the opening runs (no turn yet). Points past the target add nothing, so the count stops at it: never "5 of 2".
  */
 export function credibilityClock(pub: PublicState, viewer: Viewer): { long: string; short: string } | null {
   const credibility = pub.map?.credibility;
@@ -149,10 +149,11 @@ export function credibilityClock(pub: PublicState, viewer: Viewer): { long: stri
   const owes = (side: "lio" | "sae"): boolean => required > 0 && !excused.includes(side);
   const sides = viewer === "lio" || viewer === "sae" ? [viewer] : (["lio", "sae"] as const);
   if (!sides.some(owes)) return { long: "Credibility: nothing owed", short: "Cred: none owed" };
+  const counted = (side: "lio" | "sae"): number => Math.min(count[side], required);
   if (viewer === "lio" || viewer === "sae") {
-    return { long: `Credibility ${count[viewer]} of ${required}`, short: `Cred ${count[viewer]}/${required}` };
+    return { long: `Credibility ${counted(viewer)} of ${required}`, short: `Cred ${counted(viewer)}/${required}` };
   }
-  const shown = (side: "lio" | "sae"): string => (owes(side) ? String(count[side]) : "excused");
+  const shown = (side: "lio" | "sae"): string => (owes(side) ? String(counted(side)) : "excused");
   return {
     long: `Credibility LIO ${shown("lio")}, SAE ${shown("sae")} of ${required}`,
     short: `Cred ${shown("lio")}, ${shown("sae")}/${required}`,

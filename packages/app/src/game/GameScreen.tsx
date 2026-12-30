@@ -21,7 +21,7 @@ import { firstDeckArt } from "./cardArt.ts";
 import { mapChoices, reasonsFor } from "./choiceReasons.ts";
 import { credibilityWarning } from "./credibilityWarning.ts";
 import { chipsOf } from "./handCards.tsx";
-import { handPointsOf } from "./handPoints.ts";
+import { handPointsOf, playedChipOf } from "./handPoints.ts";
 import { Abilities } from "./abilities.tsx";
 import { TechRaceDetails } from "./techSteps.tsx";
 import { playedCardOf } from "./choicePlaces.ts";
@@ -121,7 +121,8 @@ function GameScreenView({
   // The countries the waiting decision lets this screen pick, which glow on the map (L7, #487).
   const waiting = onAnswer === undefined ? null : frame.decision;
   const played = playedCardOf(frame, waiting);
-  const playedChip = played === undefined ? undefined : chipsOf([played], label, points, affiliation)[0];
+  const playedNow = played === undefined ? [] : chipsOf([played], label, own.points, affiliation, own.why);
+  const playedChip = playedChipOf(waiting, playedNow[0], points);
   const handPoints = own.points;
   const data = {
     frame,

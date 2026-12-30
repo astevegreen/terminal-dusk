@@ -167,3 +167,51 @@ describe("a card in the hand whose points a modifier changed", () => {
     expect(page.querySelector("[data-testid='points-why']")).toBeNull();
   });
 });
+
+describe("the card in play's points (playtest round 5)", () => {
+  /** LIO's frame with `card` in play and `decision` waiting, about spending its points. */
+  const inPlay = (card: string, decision: Decision, modifiers: ActiveModifier[] = []): Frame => {
+    const frame = frameWith(modifiers);
+    return { ...frame, decision, view: { ...frame.view, public: { ...frame.view.public, inPlay: [card] } } };
+  };
+  const menu = (points: number): Decision => ({
+    id: "d-menu",
+    side: "lio",
+    kind: "chooseAction",
+    options: { points, actions: ["place", "intervene"], targets: ["e2"] },
+  });
+  const head = (): string => page.querySelector(".game-played .strip-chip-points")!.textContent;
+  const why = (): string | undefined => page.querySelector(".game-played [data-testid='points-why']")?.textContent;
+
+  it("are the points being spent, not the printed ones, and it says what is printed", async () => {
+    const card = cardOf(frameWith([]));
+    const now = printed(card)! + 1;
+    await draw(inPlay(card, menu(now)));
+    expect(head()).toBe(String(now));
+    expect(why()).toBe(`Points now ${now}: ${printed(card)} printed on the card`);
+  });
+
+  it("count down to the points left while they are placed, and to the attempts left while realigning", async () => {
+    const card = cardOf(frameWith([]));
+    const options = { points: 1, countries: ["w2"] };
+    await draw(inPlay(card, { id: "d-place", side: "lio", kind: "placeInfluence", options }));
+    expect(head()).toBe("1");
+    await draw(inPlay(card, { id: "d-re", side: "lio", kind: "realign", options: { attempts: 1, targets: ["e2"] } }));
+    expect(head()).toBe("1");
+  });
+
+  it("are the printed ones with no reason when that is what is being spent", async () => {
+    const card = cardOf(frameWith([]));
+    await draw(inPlay(card, menu(printed(card)!)));
+    expect(head()).toBe(String(printed(card)));
+    expect(why()).toBeUndefined();
+  });
+
+  it("are the points it would give now, and why, while the order with the rival's event is asked", async () => {
+    const card = cardOf(frameWith([]));
+    const order: Decision = { id: "d-order", side: "lio", kind: "rivalEventOrder", options: {} };
+    await draw(inPlay(card, order, [lioMinusOne("t9")]));
+    expect(head()).toBe(String(printed(card)! - 1));
+    expect(why()).toBe(`Points now ${printed(card)! - 1}: ${printed(card)}, -1 Test card 9`);
+  });
+});

@@ -96,13 +96,26 @@ const LIST_BUTTON: Readonly<Partial<Record<AnswerValue["kind"], string>>> = {
 /** The hint for country choices in List view (#1093). */
 export const listHint = (kind: AnswerValue["kind"]): string => LIST_BUTTON[kind] ?? "Tap a button in the list.";
 
-/** What the marks on the glowing countries mean, in a few words after the hint; empty when no country has one. */
+/** The draw number a mark such as "4+" or "4+!" names; null for "1+" (any draw works), "no" and "×2". */
+function drawOf({ mark }: ChoiceNote): number | null {
+  const draw = Number.parseInt(mark, 10);
+  return draw > 1 ? draw : null;
+}
+
+/**
+ * What the marks on the glowing countries mean, in a few words after the hint; empty when no country has one. The
+ * example is a mark that shows: 4+ when a country has it, else the lowest.
+ */
 export function markWords(kind: AnswerValue["kind"], notes: readonly ChoiceNote[]): string {
   if (notes.length === 0) return "";
   if (kind === "placeInfluence") return " ×2 costs 2 points.";
-  return notes.some((note) => note.crisis)
-    ? " 4+ needs a draw of 4 or more; ! causes a crisis."
-    : " 4+ needs a draw of 4 or more.";
+  const draws = notes.map(drawOf).filter((draw) => draw !== null);
+  const draw = draws.includes(4) ? 4 : Math.min(...draws);
+  const words = [
+    ...(draws.length > 0 ? [`${draw}+ needs a draw of ${draw} or more`] : []),
+    ...(notes.some((note) => note.crisis) ? ["! causes a crisis"] : []),
+  ];
+  return words.length === 0 ? "" : ` ${words.join("; ")}.`;
 }
 
 function CountryHintInner({ kind, marks }: Readonly<{ kind: AnswerValue["kind"]; marks: string }>) {
