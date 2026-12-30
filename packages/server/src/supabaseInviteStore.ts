@@ -1,5 +1,6 @@
 // The Supabase side of the invite port (docs/architecture.md, Decision 5). It runs only with a client made with
-// the service role key: clients can neither read `match_invite` nor run `accept_invite`.
+// the service role key: clients can neither read `match_invite` nor run
+// `create_invite` and `accept_invite`.
 // No error it throws carries the invite code, a row, the secret, a seed or a key, so it can be logged.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deadlineOf, sideModeOf } from "./invite.ts";
@@ -9,6 +10,7 @@ import type {
   CancelResult,
   Invite,
   InviteStore,
+  OnlineLimits,
   SaveResult,
   SideMode,
   StoredInvite,
@@ -110,13 +112,29 @@ export class SupabaseInviteStore implements InviteStore {
     this.#db = db;
   }
 
-  /** Inserts the invite unused. The code is the primary key, so an existing code is a clash and changes nothing. */
-  async save(invite: Invite): Promise<SaveResult> {
-    const { error } = await call("save", () => this.#db.from("match_invite").insert(inviteRowFor(invite)));
-    if (!error) return "saved";
-    if (error.code === UNIQUE_VIOLATION) return "clash";
-    if (error.code === INVITE_LIMIT) return "full";
-    throw new InviteStorageError("save", reasonOf(error));
+  /**
+   * Stores the invite unused through `create_invite`, which counts the host's online games in the same step. The code is
+   * the primary key, so an existing code is a clash and changes nothing.
+   */
+  async save(invite: Invite, limit: number): Promise<SaveResult> {
+    const row = inviteRowFor(invite);
+    const { data, error } = await call("save", () =>
+      this.#db.rpc("create_invite", {
+        p_code: row.code,
+        p_host: row.host_id,
+        p_mode: row.mode,
+        p_host_side: row.host_side,
+        p_deadline_rule: row.deadline_rule,
+        p_deadline_days: row.deadline_days,
+        p_created_at: row.created_at,
+        p_limit: limit,
+      }),
+    );
+    if (error?.code === UNIQUE_VIOLATION) return "clash";
+    if (error?.code === INVITE_LIMIT) return "full";
+    if (error) throw new InviteStorageError("save", reasonOf(error));
+    if (data === "saved" || data === "limit") return data;
+    throw new InviteStorageError("save", "the database gave an unexpected answer");
   }
 
   async find(code: string): Promise<StoredInvite | null> {
@@ -165,7 +183,7 @@ export class SupabaseInviteStore implements InviteStore {
   }
 
   /** Builds the match's rows (rows.ts) and saves them with the invite's use in one call to `accept_invite`. */
-  async accept(code: string, joiner: string, write: MatchWrite): Promise<AcceptResult> {
+  async accept(code: string, joiner: string, write: MatchWrite, limits: OnlineLimits): Promise<AcceptResult> {
     const rows = rowsFor(write);
     const matchId = write.record.matchId;
     const { data, error } = await call(
@@ -178,11 +196,13 @@ export class SupabaseInviteStore implements InviteStore {
           p_secret: write.secret,
           p_views: rows.views,
           p_events: rows.events,
+          p_joiner_limit: limits.joiner,
+          p_host_limit: limits.host,
         }),
       matchId,
     );
     if (error) throw new InviteStorageError("accept", reasonOf(error), matchId);
-    if (data === "accepted" || data === "unavailable") return data;
+    if (data === "accepted" || data === "unavailable" || data === "limit") return data;
     throw new InviteStorageError("accept", "the database gave an unexpected answer", matchId);
   }
 }

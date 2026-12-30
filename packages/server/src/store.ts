@@ -64,6 +64,7 @@ export class MemoryStore implements MatchStore, ReadStore, DeadlineStore, Replay
   readonly #rows = new Map<string, StoredRows>();
   readonly #ratings = new Map<PlayerId, RatingRow>();
   readonly #changes = new Map<string, RatingChange>();
+  readonly #waiting: ((player: PlayerId, now: number) => number)[] = [];
 
   /** Puts in a match just made by `hostCreate` (seq 0), with its seq 0 rows. Creating through the port is a later task. */
   insert(matchId: string, write: MatchWrite): void {
@@ -77,6 +78,23 @@ export class MemoryStore implements MatchStore, ReadStore, DeadlineStore, Replay
       ({ record: r }) =>
         r.ranked === true && r.status.kind !== "over" && (r.players.lio === player || r.players.sae === player),
     ).length;
+  }
+
+  /** How many matches the player is in that are not over. */
+  unfinished(player: PlayerId): number {
+    return [...this.#matches.values()].filter(
+      ({ record: r }) => r.status.kind !== "over" && (r.players.lio === player || r.players.sae === player),
+    ).length;
+  }
+
+  /** An invite or search store over these matches adds how many of its own hold a place for a player. */
+  countWaiting(count: (player: PlayerId, now: number) => number): void {
+    this.#waiting.push(count);
+  }
+
+  /** The player's online games as SQL's `online_game_count` counts them: matches not over, open invites, searches. */
+  onlineGames(player: PlayerId, now: number): number {
+    return this.#waiting.reduce((sum, count) => sum + count(player, now), this.unfinished(player));
   }
 
   /** A copy of everything stored for the match, frames included, or `null`. For tests. */

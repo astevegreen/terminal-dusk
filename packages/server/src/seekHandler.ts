@@ -25,6 +25,8 @@ const STATUS: Partial<Record<SeekHandlerErrorCode, number>> = {
   ticketNotFound: 404,
   methodNotAllowed: 405,
   limitReached: 409,
+  freeGameLimit: 409,
+  onlineGameLimit: 409,
   storageFailed: 500,
   internalError: 500,
 };

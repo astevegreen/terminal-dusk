@@ -15,18 +15,20 @@ import { onLocalStack, storedRows, writeOf } from "./test/stack.ts";
 const AT = 5_000_000_000_000;
 
 await onLocalStack("SupabaseInviteStore on the local Supabase stack: the deadline clock", (keys) => {
-  const stack = inviteStack(keys);
+  const stack = inviteStack(keys, { joinersOwn: true });
 
   it("accept then load gives back the clock given to accept, and due finds the match once its deadline has passed", async () => {
     const invites = new SupabaseInviteStore(stack.service);
     const store = new SupabaseStore(stack.service);
     const code = stack.code();
-    expect(await invites.save({ code, host: stack.host.id, sides: { mode: "random" }, createdAt: AT })).toBe("saved");
+    expect(await invites.save({ code, host: stack.host.id, sides: { mode: "random" }, createdAt: AT }, 20)).toBe(
+      "saved",
+    );
     const matchId = stack.matchId();
     const made = createdWithClock(matchId, "lossOnTime", AT, { lio: stack.host.id, sae: stack.joiner.id });
     expect(made.record.clock).toBeDefined();
 
-    expect(await invites.accept(code, stack.joiner.id, writeOf(made))).toBe("accepted");
+    expect(await invites.accept(code, stack.joiner.id, writeOf(made), { joiner: 20, host: 20 })).toBe("accepted");
 
     const loaded = await store.load(matchId);
     expect(loaded!.record.clock).toEqual(made.record.clock);

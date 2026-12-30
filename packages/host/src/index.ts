@@ -17,10 +17,12 @@ export { handPointsIn } from "./handPoints.ts";
 export type { HandPoints } from "./handPoints.ts";
 export { techStepPowersIn } from "./techPowers.ts";
 export {
-  createOnlineRefusal,
   isEntitlement,
   isPlatform,
+  FREE_ONLINE_GAMES,
+  FULL_ONLINE_GAMES,
   joinRankedRefusal,
+  onlineGameLimit,
   ownsFullGame,
   PLATFORMS,
 } from "./entitlement.ts";

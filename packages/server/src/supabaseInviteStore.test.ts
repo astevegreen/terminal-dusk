@@ -6,11 +6,10 @@ import { firstDeckConfig, firstDeckRuleset } from "@terminal-dusk/host/first-dec
 import { describe, expect, it } from "vitest";
 import { createInvite, joinInvite, previewInvite } from "./invite.ts";
 import { INVITE_LIFE_MS } from "./inviteStore.ts";
-import type { Invite, InviteStore, SideMode } from "./inviteStore.ts";
+import type { Invite, InviteStore, OnlineLimits, SideMode } from "./inviteStore.ts";
 import { rowsFor } from "./rows.ts";
 import type { MatchWrite } from "./store.ts";
 import { inviteRowFor, SupabaseInviteStore } from "./supabaseInviteStore.ts";
-import type { InviteRow } from "./supabaseInviteStore.ts";
 import { shown, thrown } from "./test/errors.ts";
 import { HOST, INVITE_NOW, inviteWorld, JOINER } from "./test/invites.ts";
 import { leaksIn } from "@terminal-dusk/host/test/secret-leaks";
@@ -66,6 +65,7 @@ const invite = (sides: SideMode = { mode: "random" }): Invite => ({
 });
 const made = hostCreate(firstDeckRuleset, { ...firstDeckConfig(), matchId: "match-9" }, SEED, INVITE_NOW);
 if (!made.ok) throw new Error(made.error.code);
+const LIMITS: OnlineLimits = { joiner: 1, host: 20 };
 const write: MatchWrite = { record: made.value.record, secret: made.value.secret, frames: made.value.frames };
 // A database error that quotes the secret, the seed, the code and the key, as a "failing row" detail can.
 const quoting: Answer = {
@@ -74,33 +74,43 @@ const quoting: Answer = {
 };
 
 describe("SupabaseInviteStore.save", () => {
-  it.each(MODES)("inserts the unused invite as one row (%o)", async (sides) => {
-    const { db, calls } = fakeClient({ data: null, error: null });
-    expect(await new SupabaseInviteStore(db).save(invite(sides))).toBe("saved");
-    const row: InviteRow = {
-      code: CODE,
-      host_id: HOST,
-      mode: sides.mode,
-      host_side: sides.mode === "host" ? sides.hostSide : null,
-      deadline_rule: null,
-      deadline_days: null,
-      created_at: INVITE_NOW,
-      joiner_id: null,
-      match_id: null,
+  it.each(MODES)("sends the unused invite and the host's limit to create_invite in one call (%o)", async (sides) => {
+    const { db, calls } = fakeClient({ data: "saved", error: null });
+    expect(await new SupabaseInviteStore(db).save(invite(sides), 20)).toBe("saved");
+    const args = {
+      p_code: CODE,
+      p_host: HOST,
+      p_mode: sides.mode,
+      p_host_side: sides.mode === "host" ? sides.hostSide : null,
+      p_deadline_rule: null,
+      p_deadline_days: null,
+      p_created_at: INVITE_NOW,
+      p_limit: 20,
     };
-    expect(calls).toEqual([{ call: "insert match_invite", args: row }]);
+    expect(calls).toEqual([{ call: "rpc create_invite", args }]);
   });
 
   it("stores the deadline the host chose in its two columns", async () => {
-    const { db, calls } = fakeClient({ data: null, error: null });
+    const { db, calls } = fakeClient({ data: "saved", error: null });
     const deadline = { rule: "graceThenLoss", days: 3 } as const;
-    expect(await new SupabaseInviteStore(db).save({ ...invite(), deadline })).toBe("saved");
-    expect(calls[0]!.args).toMatchObject({ deadline_rule: "graceThenLoss", deadline_days: 3 });
+    expect(await new SupabaseInviteStore(db).save({ ...invite(), deadline }, 20)).toBe("saved");
+    expect(calls[0]!.args).toMatchObject({ p_deadline_rule: "graceThenLoss", p_deadline_days: 3 });
+  });
+
+  it("gives limit when the host has no place left, and rejects any other answer", async () => {
+    const answering = (data: unknown) => new SupabaseInviteStore(fakeClient({ data, error: null }).db);
+    expect(await answering("limit").save(invite(), 20)).toBe("limit");
+    await expect(answering("maybe").save(invite(), 20)).rejects.toThrow(/unexpected answer/);
+  });
+
+  it("reports full when the database refuses a sixth open invite", async () => {
+    const store = new SupabaseInviteStore(fakeClient({ data: null, error: { code: "TD001" } }).db);
+    expect(await store.save(invite(), 20)).toBe("full");
   });
 
   it("reports a clash when the code is taken (a unique violation)", async () => {
     const store = new SupabaseInviteStore(fakeClient({ data: null, error: { code: "23505" } }).db);
-    expect(await store.save(invite())).toBe("clash");
+    expect(await store.save(invite(), 20)).toBe("clash");
   });
 });
 
@@ -156,7 +166,7 @@ describe("SupabaseInviteStore.find", () => {
 describe("SupabaseInviteStore.accept", () => {
   it("sends O2's rows, the secret and the joiner to accept_invite", async () => {
     const { db, calls } = fakeClient({ data: "accepted", error: null });
-    expect(await new SupabaseInviteStore(db).accept(CODE, JOINER, write)).toBe("accepted");
+    expect(await new SupabaseInviteStore(db).accept(CODE, JOINER, write, LIMITS)).toBe("accepted");
     const rows = rowsFor(write);
     expect(calls).toEqual([
       {
@@ -168,19 +178,21 @@ describe("SupabaseInviteStore.accept", () => {
           p_secret: write.secret,
           p_views: rows.views,
           p_events: rows.events,
+          p_joiner_limit: 1,
+          p_host_limit: 20,
         },
       },
     ]);
   });
 
-  it("gives unavailable when the SQL function reports it", async () => {
-    const store = new SupabaseInviteStore(fakeClient({ data: "unavailable", error: null }).db);
-    expect(await store.accept(CODE, JOINER, write)).toBe("unavailable");
+  it.each(["unavailable", "limit"] as const)("gives %s when the SQL function reports it", async (data) => {
+    const store = new SupabaseInviteStore(fakeClient({ data, error: null }).db);
+    expect(await store.accept(CODE, JOINER, write, LIMITS)).toBe(data);
   });
 
-  it("rejects an answer that is neither accepted nor unavailable", async () => {
+  it("rejects an answer that is none of accepted, unavailable and limit", async () => {
     const store = new SupabaseInviteStore(fakeClient({ data: "maybe", error: null }).db);
-    await expect(store.accept(CODE, JOINER, write)).rejects.toThrow(/unexpected answer/);
+    await expect(store.accept(CODE, JOINER, write, LIMITS)).rejects.toThrow(/unexpected answer/);
   });
 });
 
@@ -224,9 +236,9 @@ describe("SupabaseInviteStore.openOf and cancel", () => {
 
 describe("SupabaseInviteStore: a database error throws, shows no code, secret, seed or key, and O5a answers storageFailed", () => {
   const steps = {
-    save: (store: InviteStore) => store.save(invite()),
+    save: (store: InviteStore) => store.save(invite(), 20),
     find: (store: InviteStore) => store.find(CODE),
-    accept: (store: InviteStore) => store.accept(CODE, JOINER, write),
+    accept: (store: InviteStore) => store.accept(CODE, JOINER, write, LIMITS),
     list: (store: InviteStore) => store.openOf(HOST, INVITE_NOW),
     cancel: (store: InviteStore) => store.cancel(CODE, HOST, INVITE_NOW),
   };
@@ -257,9 +269,9 @@ describe("SupabaseInviteStore: a database error throws, shows no code, secret, s
       expect(await joinInvite(broken, { code: CODE, player: JOINER, now: INVITE_NOW })).toMatchObject(failed);
 
       // accept alone failing: the invite is found, then accept throws.
-      await invites.save(invite());
+      await invites.save(invite(), 20);
       const acceptFails: InviteStore = {
-        save: (i) => invites.save(i),
+        save: (...a) => invites.save(...a),
         find: (c) => invites.find(c),
         accept: (...a) => failing.accept(...a),
         openOf: (...a) => invites.openOf(...a),

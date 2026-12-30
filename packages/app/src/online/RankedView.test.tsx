@@ -76,7 +76,7 @@ describe("the ranked screen: the form", () => {
   it("tells a free player why and offers the Full Game with a working button", () => {
     const s = setup({ ...FORM, refusal: "notEntitled" });
     expect(s.html).toContain(
-      "Ranked games are for owners of the Full Game. Games against the AI and private games you are invited to stay free.",
+      "Ranked games are for owners of the Full Game. Every game against the AI is free, and so is one private game with a friend at a time.",
     );
     button(s.tree, "Get the Full Game").press();
     expect(s.calls.full).toHaveBeenCalled();

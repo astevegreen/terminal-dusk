@@ -98,6 +98,14 @@ describe("the shown code", () => {
 
 describe("each refusal", () => {
   const cases: [LobbyRefusal, (r: LobbyRig) => Promise<void>][] = [
+    [
+      "freeGameLimit",
+      (r) => (r.fake.answerNext({ status: 409, body: refusalBody("freeGameLimit") }), r.lobby.create()),
+    ],
+    [
+      "onlineGameLimit",
+      (r) => (r.fake.answerNext({ status: 409, body: refusalBody("onlineGameLimit") }), r.lobby.join("x")),
+    ],
     ["notEntitled", (r) => (r.fake.answerNext({ status: 403, body: refusalBody("notEntitled") }), r.lobby.create())],
     [
       "invalidInvite",
@@ -157,14 +165,18 @@ describe("each refusal", () => {
     expect(cases.map(([code]) => code).sort()).toEqual(Object.keys(LOBBY_REFUSAL).sort());
     expect(new Set(Object.values(LOBBY_REFUSAL)).size).toBe(cases.length);
   });
-  it("notEntitled says free players can join but not create, and the code field stays usable", async () => {
+  it("freeGameLimit says what counts and what to do, and the buttons stay usable for once a place is free", async () => {
     const r = await startedRig();
-    r.fake.answerNext({ status: 403, body: refusalBody("notEntitled") });
+    r.fake.answerNext({ status: 409, body: refusalBody("freeGameLimit") });
     await r.lobby.create();
-    expect(page(r.lobby)).toContain("Free players can join a game they are invited to but cannot create one.");
+    expect(page(r.lobby)).toContain(
+      "Free players have one online game at a time, counting an open invite or a search.",
+    );
+    expect(page(r.lobby)).toContain("Finish or cancel it, or get the Full Game");
     const t = tree(r.lobby);
     expect(t.inputs.find((i) => i.name === "code")?.disabled).toBe(false);
     expect(button(t, "Join").disabled).toBe(false);
+    expect(button(t, "Create game").disabled).toBe(false);
   });
 });
 

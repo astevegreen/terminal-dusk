@@ -1,5 +1,5 @@
 // The shared setup for the invite tests on the local Supabase stack: a service-role client and three fresh test
-// users (a host with a "web" entitlement and two joiners with none) made before the tests, and every test
+// users (a host with a "web" entitlement and two joiners with none, unless asked) made before the tests, and every test
 // entitlement, invite, match and user removed after them.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Side } from "@terminal-dusk/engine";
@@ -42,8 +42,11 @@ export function expectedStart(matchId: string, players: Record<Side, PlayerId>, 
   return made.value;
 }
 
-/** Registers the `beforeAll` and `afterAll` of one invite stack test file; call it inside its `onLocalStack` block. */
-export function inviteStack(keys: StackKeys): InviteStack {
+/**
+ * Registers the `beforeAll` and `afterAll` of one invite stack test file; call it inside its `onLocalStack` block. A
+ * free player has one online game at a time, so a file whose joiner joins several asks for `joinersOwn`.
+ */
+export function inviteStack(keys: StackKeys, { joinersOwn = false } = {}): InviteStack {
   let service: SupabaseClient | undefined;
   const users: TestUser[] = [];
   const codes: string[] = [];
@@ -52,11 +55,12 @@ export function inviteStack(keys: StackKeys): InviteStack {
   beforeAll(async () => {
     service = client(keys.url, keys.serviceKey);
     for (const name of ["host", "joiner", "third"]) users.push(await makeUser(keys, service, name));
-    // The host owns the full game on the web, so it may create invites; the joiners own nothing.
+    // The host owns the full game on the web, so it may have many games at once.
+    const owners = joinersOwn ? [0, 1, 2] : [0];
     const granted = await service
       .from("entitlement")
-      .insert({ player: user(0).id, platform: "web", source: "test", created_at: 0 });
-    if (granted.error) throw new Error(`granting the test host an entitlement failed: ${granted.error.code}`);
+      .insert(owners.map((i) => ({ player: user(i).id, platform: "web", source: "test", created_at: 0 })));
+    if (granted.error) throw new Error(`granting the test entitlements failed: ${granted.error.code}`);
   }, 60_000);
 
   afterAll(async () => {

@@ -14,7 +14,7 @@ export { OFFER_BUY } from "../purchases/purchaseText.ts";
 /** The offer's heading and words. */
 export const OFFER_TITLE = "The Full Game";
 export const OFFER_TEXT =
-  "Start online games and play ranked. Every game against the AI is free, in every era, and so is joining a private game you are invited to.";
+  "Play up to 20 online games at once, and play ranked. Every game against the AI is free, in every era, and so is one online game with a friend at a time.";
 
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 

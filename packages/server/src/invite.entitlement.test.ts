@@ -1,13 +1,14 @@
-// O9c: a free player cannot create a private game. createInvite looks up the host's entitlements only after the
-// cheaper checks pass and refuses a host without the full game on the stated platform. Previewing and joining are in
-// invite.hostEntitlement.test.ts.
-import { createOnlineRefusal } from "@terminal-dusk/host";
-import type { Entitlement, Platform } from "@terminal-dusk/host";
+// A free player has one online game at a time, an owner of the Full Game on the stated platform 20 (owner, 27 Dec 2026).
+// createInvite looks up the host's entitlements only after the cheaper checks pass, and the store counts their games.
+// Joining is in invite.hostEntitlement.test.ts.
+import type { Entitlement, MatchRecord, Platform } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import type { EntitlementStore } from "./entitlementStore.ts";
-import { createInvite } from "./invite.ts";
+import { createInvite, joinInvite } from "./invite.ts";
 import type { CreateInviteRequest, InviteDeps } from "./invite.ts";
+import { INVITE_LIFE_MS } from "./inviteStore.ts";
 import type { SideMode } from "./inviteStore.ts";
+import { fill } from "./test/fillGames.ts";
 import { HOST, INVITE_NOW, inviteWorld, JOINER } from "./test/invites.ts";
 
 const refused = (code: string) => ({ ok: false, error: expect.objectContaining({ code }) });
@@ -29,30 +30,63 @@ function spyStore(answer: () => Promise<Entitlement[]>): { store: EntitlementSto
   };
 }
 
-describe("createInvite: a free player cannot create a private game", () => {
-  it("a free creator is refused with notEntitled and the host's message, and no invite is stored", async () => {
+describe("createInvite: a free player has one online game at a time", () => {
+  it("a free player's first private game is made; the second is refused with freeGameLimit and stores nothing", async () => {
     const { deps, invites } = inviteWorld();
-    const made = await create(deps, { host: JOINER });
-    const expected = createOnlineRefusal([], "web");
-    expect(made).toEqual({ ok: false, error: { code: "notEntitled", message: expected?.message } });
-    expect(await invites.find("CODE0001")).toBeNull();
+    expect(await create(deps, { host: JOINER })).toEqual({ ok: true, value: { code: "CODE0001" } });
+    const second = await create(deps, { host: JOINER });
+    expect(second).toEqual({
+      ok: false,
+      error: { code: "freeGameLimit", message: expect.stringMatching(/one online game/) },
+    });
+    expect(await invites.find("CODE0002")).toBeNull();
   });
 
-  it("an entitlement for another platform is refused", async () => {
-    const { deps, invites, entitlements } = inviteWorld();
-    await entitlements.grant(JOINER, { platform: "steam", source: "test" });
-    expect(await create(deps, { host: JOINER, platform: "ios" })).toEqual(refused("notEntitled"));
-    expect(await create(deps, { platform: "android" })).toEqual(refused("notEntitled"));
-    expect(await invites.find("CODE0001")).toBeNull();
+  it("cancelling the invite, or its expiry after 7 days, frees the place; a running match holds it until it is over", async () => {
+    const { deps, invites, matches } = inviteWorld();
+    const mine = (now = INVITE_NOW) => create(deps, { host: JOINER, now });
+    expect(await mine()).toMatchObject({ ok: true });
+    expect(await invites.cancel("CODE0001", JOINER, INVITE_NOW)).toBe("cancelled");
+    expect(await mine()).toMatchObject({ ok: true, value: { code: "CODE0002" } });
+    expect(await mine(INVITE_NOW + INVITE_LIFE_MS - 1)).toEqual(refused("freeGameLimit"));
+    const later = INVITE_NOW + INVITE_LIFE_MS;
+    const third = await mine(later);
+    if (!third.ok) throw new Error(third.error.code);
+    expect(await joinInvite(deps, { code: third.value.code, player: "other-olga", now: later })).toMatchObject({
+      ok: true,
+    });
+    expect(await mine(later + 10 * INVITE_LIFE_MS)).toEqual(refused("freeGameLimit"));
+    const running = matches.stored("match-1")!;
+    const over = { ...running.record, status: { kind: "over", winner: "lio", reason: "resign" } } as MatchRecord;
+    matches.insert("match-1", { ...running, record: over });
+    expect(await mine(later + 10 * INVITE_LIFE_MS)).toMatchObject({ ok: true });
   });
 
-  it("an entitlement for the stated platform is allowed", async () => {
-    const { deps, invites, entitlements } = inviteWorld();
+  it("an entitlement for another platform gives no more than the one free game", async () => {
+    const { deps, entitlements } = inviteWorld();
     await entitlements.grant(JOINER, { platform: "steam", source: "test" });
-    await entitlements.grant(JOINER, { platform: "ios", source: "test" });
-    expect(await create(deps, { host: JOINER, platform: "ios" })).toEqual({ ok: true, value: { code: "CODE0001" } });
-    expect(await invites.find("CODE0001")).toMatchObject({ host: JOINER, sides: RANDOM });
-    expect(await create(deps)).toEqual({ ok: true, value: { code: "CODE0002" } });
+    expect(await create(deps, { host: JOINER, platform: "ios" })).toMatchObject({ ok: true });
+    expect(await create(deps, { host: JOINER, platform: "ios" })).toEqual(refused("freeGameLimit"));
+    expect(await create(deps, { host: JOINER, platform: "steam" })).toMatchObject({ ok: true });
+  });
+
+  it("an owner may have 20: the twentieth game is made, the next is refused with onlineGameLimit", async () => {
+    const { deps, matches } = inviteWorld();
+    fill(matches, HOST, 19);
+    expect(await create(deps)).toMatchObject({ ok: true });
+    const next = await create(deps);
+    expect(next).toEqual({
+      ok: false,
+      error: { code: "onlineGameLimit", message: expect.stringMatching(/20 online games/) },
+    });
+    expect(await create(deps, { host: "other-olga" })).toMatchObject({ ok: true });
+  });
+
+  it("two creates by one free player at once: exactly one is stored", async () => {
+    const { deps } = inviteWorld();
+    const results = await Promise.all([create(deps, { host: JOINER }), create(deps, { host: JOINER })]);
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(results.filter((r) => !r.ok)).toEqual([refused("freeGameLimit")]);
   });
 
   for (const [name, platform] of [
@@ -90,7 +124,7 @@ describe("createInvite: a free player cannot create a private game", () => {
     expect(sidesRefusal).toEqual(refused("invalidInvite"));
     expect(JSON.stringify(sidesRefusal)).toContain("side mode");
     expect(spy.asked).toEqual([]);
-    expect(await create(spied, { host: JOINER })).toEqual(refused("notEntitled"));
+    expect(await create(spied, { host: JOINER })).toMatchObject({ ok: true });
     expect(spy.asked).toEqual([JOINER]);
   });
 

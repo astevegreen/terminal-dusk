@@ -24,6 +24,8 @@ const SERVER_REFUSALS: [string, number][] = [
   ["inviteNotFound", 404],
   ["ownInvite", 409],
   ["inviteLimit", 409],
+  ["freeGameLimit", 409],
+  ["onlineGameLimit", 409],
   ["inviteExpired", 410],
   ["sideRequired", 422],
   ["sideNotChoosable", 422],

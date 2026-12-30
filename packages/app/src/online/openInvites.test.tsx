@@ -253,6 +253,48 @@ describe("cancel", () => {
     expect(page(r)).not.toContain(LOBBY_REFUSAL.inviteLimit);
   });
 
+  it("a refused create at the limit reads the invites and games, and cancelling an invite clears its word", async () => {
+    const r = await rigWith();
+    r.fake.answerNext(refusedWith(409, "freeGameLimit"));
+    r.fake.answerNext({ status: 200, body: [] });
+    r.fake.answerList(listed(A));
+    await r.lobby.create();
+    expect(state(r).list).toEqual([A]);
+    expect(page(r)).toContain(LOBBY_REFUSAL.freeGameLimit);
+    r.fake.answerNext({ status: 200, body: { ok: true } });
+    r.fake.answerList(listed());
+    await r.lobby.cancelInvite(A.code);
+    expect(page(r)).not.toContain(LOBBY_REFUSAL.freeGameLimit);
+  });
+
+  it("a refused join at the limit does the same", async () => {
+    const r = await rigWith();
+    r.fake.answerNext({ status: 200, body: { ok: true, sides: { mode: "random" } } });
+    r.fake.answerNext(refusedWith(409, "freeGameLimit"));
+    r.fake.answerNext({ status: 200, body: [] });
+    r.fake.answerList(listed(A));
+    await r.lobby.join("abc123");
+    expect(state(r).list).toEqual([A]);
+    expect(r.lobby.getSnapshot().join.refusal).toBe("freeGameLimit");
+    r.fake.answerNext({ status: 200, body: { ok: true } });
+    r.fake.answerList(listed());
+    await r.lobby.cancelInvite(A.code);
+    expect(r.lobby.getSnapshot().join.refusal).toBeNull();
+  });
+
+  it("the limit's word stays when the invite turns out to be a started game", async () => {
+    const r = await rigWith(A);
+    r.fake.answerNext(refusedWith(409, "freeGameLimit"));
+    r.fake.answerNext({ status: 200, body: [] });
+    r.fake.answerList(listed(A));
+    await r.lobby.create();
+    r.fake.answerNext(refusedWith(409, "inviteStarted"));
+    r.fake.answerNext({ status: 200, body: [matchRow()] });
+    r.fake.answerList(listed());
+    await r.lobby.cancelInvite(A.code);
+    expect(r.lobby.getSnapshot().create.refusal).toBe("freeGameLimit");
+  });
+
   it.each(["refresh", "refreshInvites"] as const)("a failed one's message goes at the next %s", async (read) => {
     const r = await rigWith(A);
     r.fake.answerNext("throw");

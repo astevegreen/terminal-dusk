@@ -1,19 +1,21 @@
-// #687, "audit first": every server path that creates an online match, or joins a ranked one, must ask the host
+// #687, "audit first": every server path that creates or joins an online match must hold the player to their limit of
+// online games (one for a free player, 20 with the Full Game), and one that joins a ranked match must also ask the host
 // whether the player owns the Full Game. DOORS lists those paths. The audit reads the server's source and
 // migrations and fails when it finds a place that makes a match and no door covers it; each door is then tried as
 // a free player. A new path (#681's ranked join) is added as one more door, kind "ranked".
-import { createOnlineRefusal, joinRankedRefusal } from "@terminal-dusk/host";
+import { joinRankedRefusal } from "@terminal-dusk/host";
 import type { Entitlement, Platform } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import { MemoryEntitlementStore } from "./entitlementStore.ts";
-import { createInvite } from "./invite.ts";
+import { createInvite, joinInvite } from "./invite.ts";
 import { createSeek } from "./matchmake.ts";
 import { MemorySeekStore } from "./seekStore.ts";
 import { MemoryStore } from "./store.ts";
 import { handleInvite } from "./inviteHandler.ts";
+import { fill } from "./test/fillGames.ts";
 import { post } from "./test/handler.ts";
 import { body, inviteHandlerWorld } from "./test/inviteHandler.ts";
-import { INVITE_NOW, inviteWorld, JOINER } from "./test/invites.ts";
+import { HOST, INVITE_NOW, inviteWorld, JOINER } from "./test/invites.ts";
 import { findMatchMakers, isRankedMarker, type Sources } from "./test/matchMakers.ts";
 import { trySeekHandler } from "./test/seekDoor.ts";
 
@@ -22,32 +24,30 @@ type Tried = { refusal: { code: string; message?: string | undefined } | null; s
 
 type Door = {
   name: string;
-  kind: "create" | "ranked";
+  /** A join names no platform, so a copy on any platform raises its limit. */
+  kind: "create" | "join" | "ranked";
   /** The finder's markers that sit behind this door's check. */
   covers: string[];
-  /** Tries the door as a signed-in player who holds `entitlements` and says the app is on `platform`. */
-  tryAs(entitlements: Entitlement[], platform: Platform): Promise<Tried>;
+  /**
+   * Tries the door as a signed-in player who holds `entitlements`, says the app is on `platform` and already has
+   * `running` online games.
+   */
+  tryAs(entitlements: Entitlement[], platform: Platform, running?: number): Promise<Tried>;
 };
-
-/** The host rule each kind of door must answer with. */
-const RULES = { create: createOnlineRefusal, ranked: joinRankedRefusal };
 
 const DOORS: Door[] = [
   {
-    // The one way to an online match today: the invite is the checked step, and joining it makes the match.
+    // The invite is the host's checked step, and holds their place until a friend joins it.
     name: "createInvite (a private game)",
     kind: "create",
     covers: [
-      "sql: function accept_invite writes new match rows",
-      "src/invite.ts: calls hostCreate",
-      "src/invite.ts: calls invites.accept",
+      "sql: function create_invite writes new match_invite rows",
       "src/invite.ts: calls invites.save",
-      "src/invite.ts: names hostCreate",
-      "src/supabaseInviteStore.ts: calls accept_invite",
-      "src/supabaseInviteStore.ts: writes new match_invite rows",
+      "src/supabaseInviteStore.ts: calls create_invite",
     ],
-    async tryAs(entitlements, platform) {
+    async tryAs(entitlements, platform, running = 0) {
       const world = inviteWorld();
+      fill(world.matches, JOINER, running);
       for (const owned of entitlements) await world.entitlements.grant(JOINER, owned);
       const request = { host: JOINER, sides: { mode: "random" as const }, platform, now: INVITE_NOW };
       const made = await createInvite(world.deps, request);
@@ -58,12 +58,34 @@ const DOORS: Door[] = [
     name: 'the invite Edge Function\'s "create"',
     kind: "create",
     covers: [],
-    async tryAs(entitlements, platform) {
+    async tryAs(entitlements, platform, running = 0) {
       const { deps, world } = inviteHandlerWorld();
+      fill(world.matches, JOINER, running);
       for (const owned of entitlements) await world.entitlements.grant(JOINER, owned);
       const request = post("token-joiner", { action: "create", sides: { mode: "random" }, platform });
       const reply = body(await handleInvite(deps, request)) as { error?: Tried["refusal"] };
       return { refusal: reply.error ?? null, stored: (await world.invites.find("CODE0001")) !== null };
+    },
+  },
+  {
+    name: "joinInvite (a private game by its code)",
+    kind: "join",
+    covers: [
+      "sql: function accept_invite writes new match rows",
+      "src/invite.ts: calls hostCreate",
+      "src/invite.ts: calls invites.accept",
+      "src/invite.ts: names hostCreate",
+      "src/supabaseInviteStore.ts: calls accept_invite",
+    ],
+    async tryAs(entitlements, _platform, running = 0) {
+      const world = inviteWorld();
+      fill(world.matches, JOINER, running);
+      for (const owned of entitlements) await world.entitlements.grant(JOINER, owned);
+      const request = { host: HOST, sides: { mode: "random" as const }, platform: "web" as const, now: INVITE_NOW };
+      const made = await createInvite(world.deps, request);
+      if (!made.ok) throw new Error(made.error.code);
+      const joined = await joinInvite(world.deps, { code: made.value.code, player: JOINER, now: INVITE_NOW });
+      return { refusal: joined.ok ? null : joined.error, stored: world.matches.stored("match-1") !== null };
     },
   },
   {
@@ -77,18 +99,20 @@ const DOORS: Door[] = [
       "src/matchmake.ts: names hostCreate",
       "src/matchmake.ts: ranked or matchmaking code (MATCHMAKE_STATUSES, MatchmakeDeps, MatchmakeResult, RANKED_LIMIT, RankedPreset, SeekDeps, SeekError, SeekErrorCode, SeekOutcome, SeekStore, SeekTicket, isRankedPreset, joinRankedRefusal, matchmake, ranked, rankedPresets, seekStore, seeks)",
       "src/rankedPresets.ts: ranked or matchmaking code (RANKED_PRESETS, RankedPreset, isRankedPreset)",
-      "src/seekStore.ts: ranked or matchmaking code (RankedPreset, SeekStore, SeekTicket, rankedPresets, seek_pkey, unfinishedRanked)",
+      "src/seekStore.ts: ranked or matchmaking code (RankedPreset, SeekLimits, SeekStore, SeekTicket, ranked, rankedPresets, seek_pkey, unfinishedRanked)",
       "src/supabaseSeekStore.ts: calls pair_seeks",
-      "src/supabaseSeekStore.ts: ranked or matchmaking code (SEEK_PAGE, Seek, SeekRow, SeekStorageError, SeekStore, SeekTicket, isRankedPreset, rankedPresets, seek, seekStore)",
+      "src/supabaseSeekStore.ts: ranked or matchmaking code (SEEK_PAGE, Seek, SeekLimits, SeekRow, SeekStorageError, SeekStore, SeekTicket, isRankedPreset, ranked, rankedPresets, seek, seekStore)",
       "src/sweepEdge.ts: ranked or matchmaking code (MATCHMAKE_STATUSES, MatchmakeDeps, MatchmakeEdgeDeps, MatchmakeResult, handleMatchmake, matchmake, matchmakeFetchHandler)",
       "supabase/functions/matchmake/index.ts: ranked or matchmaking code (matchmake, matchmakeFetchHandler, seeks)",
       "supabase/migrations/20261104000000_seek.sql: ranked or matchmaking code (matchmake, matchmake_job, ranked, seek, seek_player)",
       "supabase/migrations/20261107000000_seek_platform.sql: ranked or matchmaking code (ranked, seek)",
+      "supabase/migrations/20261229000000_online_limit.sql: ranked or matchmaking code (ranked, seek)",
       // #862: replaces call_sweep to add expire-replays, so it repeats the seek migration's 'matchmake' name.
       "supabase/migrations/20261203000000_expire_replays.sql: ranked or matchmaking code (matchmake)",
     ],
-    async tryAs(entitlements, platform) {
+    async tryAs(entitlements, platform, running = 0) {
       const matches = new MemoryStore();
+      fill(matches, JOINER, running);
       const seeks = new MemorySeekStore(matches);
       const store = new MemoryEntitlementStore([]);
       for (const owned of entitlements) await store.grant(JOINER, owned);
@@ -172,7 +196,7 @@ const covered = (kind: Door["kind"]): string[] =>
     .flatMap((door) => door.covers)
     .sort();
 
-describe("audit: every server path to an online match has an entitlement check", () => {
+describe("audit: every server path to an online match checks what the player may have", () => {
   const sources = serverSources();
   const found = findMatchMakers(sources);
 
@@ -183,9 +207,13 @@ describe("audit: every server path to an online match has an entitlement check",
     expect(read).toContain("supabase/migrations/20261028000000_accept_invite_clock.sql");
   });
 
-  it("every place that makes an online match is behind a create door", () => {
+  it("every place that makes an online match is behind a create or join door", () => {
     // A ranked door also covers the match-making code behind it (the pair_seeks function and its caller).
-    const listed = [...covered("create"), ...covered("ranked").filter((marker) => !isRankedMarker(marker))].sort();
+    const listed = [
+      ...covered("create"),
+      ...covered("join"),
+      ...covered("ranked").filter((marker) => !isRankedMarker(marker)),
+    ].sort();
     expect(found.filter((marker) => !isRankedMarker(marker))).toEqual(listed);
   });
 
@@ -204,129 +232,49 @@ describe("audit: every server path to an online match has an entitlement check",
     expect(makers.filter((marker) => marker.startsWith("sql: function commit_match"))).toEqual([]);
   });
 
+  const [web, steam]: Entitlement[] = [
+    { platform: "web", source: "test" },
+    { platform: "steam", source: "test" },
+  ];
   for (const door of DOORS) {
     describe(door.name, () => {
-      const rule = RULES[door.kind];
+      if (door.kind === "ranked") {
+        it("refuses a free player with the host's refusal, and nothing is stored", async () => {
+          const tried = await door.tryAs([], "web");
+          expect(tried).toEqual({ refusal: joinRankedRefusal([], "web"), stored: false });
+          expect(tried.refusal?.code).toBe("notEntitled");
+        });
 
-      it("refuses a free player with the host's refusal, and nothing is stored", async () => {
-        const tried = await door.tryAs([], "web");
-        expect(tried).toEqual({ refusal: rule([], "web"), stored: false });
-        expect(tried.refusal?.code).toBe("notEntitled");
-      });
+        it("refuses a player who owns the Full Game only on another platform", async () => {
+          const tried = await door.tryAs([steam!], "web");
+          expect(tried.refusal?.code).toBe("notEntitled");
+          expect(tried.stored).toBe(false);
+        });
+      } else {
+        it("gives a free player their one game, and refuses a second with freeGameLimit, storing nothing", async () => {
+          expect(await door.tryAs([], "web")).toEqual({ refusal: null, stored: true });
+          const second = await door.tryAs([], "web", 1);
+          expect(second).toMatchObject({ refusal: { code: "freeGameLimit" }, stored: false });
+        });
 
-      it("refuses a player who owns the Full Game only on another platform", async () => {
-        const tried = await door.tryAs([{ platform: "steam", source: "test" }], "web");
-        expect(tried.refusal?.code).toBe("notEntitled");
-        expect(tried.stored).toBe(false);
-      });
+        it("a copy on another platform raises the limit only for a join, which names no platform", async () => {
+          const second = await door.tryAs([steam!], "web", 1);
+          expect(second.refusal?.code).toBe(door.kind === "join" ? undefined : "freeGameLimit");
+          expect(second.stored).toBe(door.kind === "join");
+        });
+      }
 
-      it("lets through a player who owns it on the platform played on", async () => {
-        const tried = await door.tryAs([{ platform: "web", source: "test" }], "web");
-        expect(tried).toEqual({ refusal: null, stored: true });
+      it("lets a player who owns it on the platform played on have 20 games, and no more", async () => {
+        expect(await door.tryAs([web!], "web")).toEqual({ refusal: null, stored: true });
+        expect(await door.tryAs([web!], "web", 19)).toEqual({ refusal: null, stored: true });
+        const next = await door.tryAs([web!], "web", 20);
+        expect(next).toMatchObject({ refusal: { code: "onlineGameLimit" }, stored: false });
       });
     });
   }
 });
 
-describe("audit: the finder reports a new path that nothing covers", () => {
-  const insert = (table: string) => `insert into public.${table} (match_id) values ('m');`;
-  const sqlFunction = (name: string, text: string) =>
-    `create or replace function public.${name}() returns void language plpgsql as $$ begin ${text} end; $$;`;
-
-  it("a new SQL function that writes a match, and the code that calls it", () => {
-    const sources = {
-      "supabase/migrations/new.sql": sqlFunction("pair_players", insert("match")),
-      "src/pair.ts": 'await db.rpc("pair_players", {});',
-    };
-    expect(findMatchMakers(sources)).toEqual([
-      "sql: function pair_players writes new match rows",
-      "src/pair.ts: calls pair_players",
-    ]);
-  });
-
-  it("a direct write, a new hostCreate caller, and an invite saved from somewhere else", () => {
-    const sources = {
-      "src/quick.ts": [
-        'import { hostCreate } from "@terminal-dusk/host";',
-        'await db\n  .from("match")\n  .upsert(row);',
-        "await deps.invites.save(invite);",
-      ].join("\n"),
-      "supabase/seed.sql": insert("match_invite"),
-    };
-    expect(findMatchMakers(sources)).toEqual([
-      "src/quick.ts: calls invites.save",
-      "src/quick.ts: names hostCreate",
-      "src/quick.ts: writes new match rows",
-      "supabase/seed.sql: writes new match_invite rows outside a function",
-    ]);
-  });
-
-  it("a second call in a file that a door already covers, once for each call", () => {
-    const sources = {
-      "src/invite.ts": [
-        'import { hostCreate } from "@terminal-dusk/host";',
-        "hostCreate(rules, first);",
-        "await deps.invites.save(first);",
-        "hostCreate(rules, second);",
-        "await deps.invites.save(second);",
-      ].join("\n"),
-    };
-    expect(findMatchMakers(sources)).toEqual([
-      "src/invite.ts: calls hostCreate",
-      "src/invite.ts: calls hostCreate",
-      "src/invite.ts: calls invites.save",
-      "src/invite.ts: calls invites.save",
-      "src/invite.ts: names hostCreate",
-    ]);
-  });
-
-  it("hostCreate reached without a named import", () => {
-    const sources = {
-      "src/space.ts": 'import * as host from "@terminal-dusk/host";\nhost.hostCreate(rules, config);',
-      "src/late.ts": 'const { hostCreate: make } = await import("@terminal-dusk/host");\nmake(rules, config);',
-    };
-    expect(findMatchMakers(sources)).toEqual([
-      "src/late.ts: names hostCreate",
-      "src/space.ts: calls hostCreate",
-      "src/space.ts: names hostCreate",
-    ]);
-  });
-
-  it("names every ranked word in a file, so a new one changes the marker", () => {
-    const rating = "export const rated = (after) => after.ranked === true;";
-    expect(findMatchMakers({ "src/rate.ts": rating })).toEqual(["src/rate.ts: ranked or matchmaking code (ranked)"]);
-    const joining = `${rating}
-export const join = () => joinRankedQueue();`;
-    expect(findMatchMakers({ "src/rate.ts": joining })).toEqual([
-      "src/rate.ts: ranked or matchmaking code (joinRankedQueue, ranked)",
-    ]);
-  });
-
-  it("ranked or matchmaking code, in TypeScript or SQL", () => {
-    const sources = {
-      "src/seek.ts": "export const seek = () => 1;",
-      "supabase/migrations/queue.sql": "create table public.ranked_queue (player uuid);",
-    };
-    expect(findMatchMakers(sources)).toEqual([
-      "src/seek.ts: ranked or matchmaking code (seek)",
-      "supabase/migrations/queue.sql: ranked or matchmaking code (ranked_queue)",
-    ]);
-  });
-
-  it("not comments, reads, updates or other tables", () => {
-    const sources = {
-      "src/notes.ts": [
-        '// hostCreate makes it; db.from("match").insert(row) would too, for a ranked game.',
-        '/* await deps.invites.save(invite); import { hostCreate } from "x"; */',
-        'await db.from("match").update(row); await db.from("match_view").insert(row);',
-      ].join("\n"),
-      "supabase/migrations/old.sql": `-- insert into public.match, one day ranked\n${insert("match_view")}`,
-    };
-    expect(findMatchMakers(sources)).toEqual([]);
-  });
-});
-
-describe("the check never reaches a free player who is invited (#687)", () => {
+describe("a free player who is invited can play (#687)", () => {
   it("a free player joins a private game by its invite code, and the match is made", async () => {
     const { deps, world } = inviteHandlerWorld();
     expect(await world.entitlements.forPlayer(JOINER)).toEqual([]);

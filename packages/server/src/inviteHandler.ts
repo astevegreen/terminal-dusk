@@ -24,6 +24,8 @@ const STATUS: Partial<Record<InviteHandlerErrorCode, number>> = {
   inviteNotFound: 404,
   inviteExpired: 410,
   inviteLimit: 409,
+  freeGameLimit: 409,
+  onlineGameLimit: 409,
   inviteStarted: 409,
   methodNotAllowed: 405,
   ownInvite: 409,

@@ -118,12 +118,14 @@ describe("create", () => {
     await r.lobby.create();
     expect(r.fake.requests).toHaveLength(2);
   });
-  it("a notEntitled refusal shows in New game and leaves Join usable", async () => {
+  it("a freeGameLimit refusal shows in New game, reads what holds the place, and leaves Join usable", async () => {
     const r = await startedRig();
-    r.fake.answerNext({ status: 403, body: refusalBody("notEntitled") });
+    r.fake.answerNext({ status: 409, body: refusalBody("freeGameLimit") });
+    r.fake.answerNext(okGames([matchRow()]));
     await r.lobby.create();
     const s = r.lobby.getSnapshot();
-    expect(s.create).toEqual({ busy: false, code: null, refusal: "notEntitled" });
+    expect(s.create).toEqual({ busy: false, code: null, refusal: "freeGameLimit" });
+    expect(s.games.list).toHaveLength(1);
     expect(s.join.busy).toBe(false);
     expect(s.join.refusal).toBeNull();
   });
@@ -282,7 +284,7 @@ describe("a token that can't be had for now (the refresh failed for a moment)", 
 describe("secrets", () => {
   it("no snapshot ever holds the token", async () => {
     const r = await startedRig([matchRow()]);
-    r.fake.answerNext({ status: 403, body: refusalBody("notEntitled") });
+    r.fake.answerNext({ status: 403, body: refusalBody("inviteLimit") });
     await r.lobby.create();
     r.fake.answerNext({ status: 200, body: { ok: true, sides: { mode: "invitee" } } });
     await r.lobby.join("abc123");

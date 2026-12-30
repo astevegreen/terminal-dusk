@@ -6,8 +6,10 @@ import type { LobbyRefusal } from "./lobbyHttp.ts";
 
 export const LOBBY_REFUSAL: Record<LobbyRefusal, string> = {
   notSignedIn: "You are signed out. Sign in again, then try again.",
-  notEntitled:
-    "Free players can join a game they are invited to but cannot create one. You can still join a game by its code.",
+  notEntitled: "Ranked games are for owners of the Full Game.",
+  freeGameLimit:
+    "Free players have one online game at a time, counting an open invite or a search. Finish or cancel it, or get the Full Game to play more at once.",
+  onlineGameLimit: "You already have 20 online games, counting open invites and searches. Finish or cancel one first.",
   inviteNotFound: "No open game has that code. Check it with your friend and try again.",
   inviteExpired: "That invite has expired. Invites last 7 days. Ask your friend for a new code.",
   inviteLimit: "You already have 5 open invites. Cancel one, or wait for a friend to join one, then try again.",

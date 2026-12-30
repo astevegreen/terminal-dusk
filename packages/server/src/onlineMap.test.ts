@@ -117,15 +117,12 @@ describe("matchmaking and invitations start from the six-region map (#768)", () 
     expect(drawn(mine.frame.view.public.map)).toEqual(drawn(MAP_SETUP.map));
   });
 
-  it("a free player still cannot create a game, by invitation or by ranked search", async () => {
+  it("a free player makes one game by invitation, not a second, and none by ranked search", async () => {
     const world = inviteWorld();
-    const made = await createInvite(world.deps, {
-      host: JOINER,
-      sides: { mode: "random" },
-      platform: "web",
-      now: INVITE_NOW,
-    });
-    expect(made).toMatchObject({ ok: false, error: { code: "notEntitled" } });
+    const make = () =>
+      createInvite(world.deps, { host: JOINER, sides: { mode: "random" }, platform: "web", now: INVITE_NOW });
+    expect(await make()).toMatchObject({ ok: true });
+    expect(await make()).toMatchObject({ ok: false, error: { code: "freeGameLimit" } });
     const w = rankedWorld([]);
     expect(await w.search("free-fay", "lio")).toMatchObject({ ok: false, error: { code: "notEntitled" } });
     expect(await matchmake(w.deps, T0)).toEqual([]);
@@ -145,6 +142,8 @@ describe("a match stored before the change (#768)", () => {
   it("is not rewritten when new matches are made, and loads and plays on with its own setup", async () => {
     const world = inviteWorld();
     world.matches.insert("old-1", oldMatch());
+    // A second game beside the old one needs the Full Game.
+    await world.entitlements.grant(JOINER, { platform: "web", source: "test" });
     const before = world.matches.stored("old-1");
 
     await inviteAndJoin(world);

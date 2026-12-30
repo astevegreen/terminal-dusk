@@ -41,7 +41,7 @@ describe("a failure inside an in-memory store method rejects the promise instead
   it("MemoryInviteStore.save given an invite copy cannot serialise rejects", async () => {
     const store = new MemoryInviteStore(new MemoryStore());
     const bad: Invite = { code: "ABCD2345", host: "host-hana", sides: { mode: "random" }, createdAt: unserialisable };
-    await expect(called(() => store.save(bad))).rejects.toThrow(TypeError);
+    await expect(called(() => store.save(bad, 20))).rejects.toThrow(TypeError);
   });
 
   it("MemoryNotifyStore.markSent given no alert rejects", async () => {

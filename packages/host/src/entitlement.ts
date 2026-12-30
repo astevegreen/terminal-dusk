@@ -1,6 +1,6 @@
-// Who may create an online game or join a ranked one (docs/architecture.md, Product calls: "Free players cannot
-// create online games"; #687). The server looks up a player's entitlements; the host only decides. The
-// joiner of a private game is never checked; the server checks that its host still owns the full game.
+// Who may join a ranked online game, and how many online games a player may have at once (docs/architecture.md, "The
+// free and paid limits"; #687). The server looks up a player's entitlements and counts their games; the host only
+// decides the limit.
 import type { HostError } from "./types.ts";
 
 /** The platforms a game is played on, and so the platforms an entitlement can be for. */
@@ -34,12 +34,28 @@ export function ownsFullGame(entitlements: Entitlement[], platform: Platform): b
   return wellFormed(entitlements, platform) && entitlements.some((e) => e.platform === platform);
 }
 
+/** How many online games a free player, and an owner of the Full Game, may have at once (owner, 27 Dec 2026). */
+export const FREE_ONLINE_GAMES = 1;
+export const FULL_ONLINE_GAMES = 20;
+
 /**
- * Null when the player may create an online game on `platform`: one of their entitlements is for exactly
- * that platform. Otherwise a `notEntitled` refusal. The whole input is checked first, so a malformed
- * platform or entitlement list is `invalidConfig` even when a matching entitlement is also present.
+ * How many online games the player may have at once on `platform`: 20 with the Full Game there, else 1. With "any" a
+ * copy on any platform is enough. A malformed platform or entitlement list counts as free, never a throw.
  */
-export function createOnlineRefusal(entitlements: Entitlement[], platform: Platform): HostError | null {
+export function onlineGameLimit(entitlements: Entitlement[], platform: Platform | "any"): number {
+  const owns =
+    platform === "any"
+      ? PLATFORMS.some((one) => ownsFullGame(entitlements, one))
+      : ownsFullGame(entitlements, platform);
+  return owns ? FULL_ONLINE_GAMES : FREE_ONLINE_GAMES;
+}
+
+/**
+ * Null when the player may join a ranked game on `platform`: one of their entitlements is for exactly that platform
+ * (#687). Otherwise a `notEntitled` refusal. The whole input is checked first, so a malformed platform or entitlement
+ * list is `invalidConfig` even when a matching entitlement is also present.
+ */
+export function joinRankedRefusal(entitlements: Entitlement[], platform: Platform): HostError | null {
   if (!isPlatform(platform)) return { code: "invalidConfig", message: "Unknown platform." };
   if (!Array.isArray(entitlements) || !entitlements.every(isEntitlement))
     return { code: "invalidConfig", message: "The player's entitlements are not a list of valid entitlements." };
@@ -47,20 +63,6 @@ export function createOnlineRefusal(entitlements: Entitlement[], platform: Platf
   return {
     code: "notEntitled",
     message:
-      "Creating an online game needs the full game on this platform. You can still join a private game you are invited to.",
-  };
-}
-
-/**
- * Null when the player may join a ranked game on `platform`. The rule and the input checks are
- * createOnlineRefusal's; only the words of the `notEntitled` refusal differ (#687).
- */
-export function joinRankedRefusal(entitlements: Entitlement[], platform: Platform): HostError | null {
-  const refusal = createOnlineRefusal(entitlements, platform);
-  if (refusal?.code !== "notEntitled") return refusal;
-  return {
-    code: "notEntitled",
-    message:
-      "Joining a ranked game needs the full game on this platform. You can still join a private game you are invited to.",
+      "Joining a ranked game needs the full game on this platform. You can still play one private game at a time.",
   };
 }

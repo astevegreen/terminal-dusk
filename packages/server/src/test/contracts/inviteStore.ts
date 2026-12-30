@@ -4,8 +4,9 @@
 import type { MatchConfig, PlayerId } from "@terminal-dusk/host";
 import { expect, it } from "vitest";
 import { INVITE_LIFE_MS, MAX_OPEN_INVITES } from "../../inviteStore.ts";
-import type { Invite, InviteStore } from "../../inviteStore.ts";
+import type { Invite, InviteStore, OnlineLimits } from "../../inviteStore.ts";
 import type { MatchStore, MatchWrite } from "../../store.ts";
+import { inviteLimitsContract } from "./inviteLimits.ts";
 
 /** What one contract test works with; `setup` gives a fresh one at the start of each test. */
 export type InviteStoreHarness = {
@@ -23,6 +24,10 @@ export type InviteStoreHarness = {
   write(players: MatchConfig["players"]): MatchWrite;
 };
 
+/** Limits of online games that no contract test reaches, for the tests about something else. */
+const ROOM = 1000;
+const ROOMY: OnlineLimits = { joiner: ROOM, host: ROOM };
+
 /** Registers the InviteStore contract tests; call it inside a `describe`. */
 export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: number): void {
   const invite = (h: InviteStoreHarness, code = h.code()): Invite => ({
@@ -38,7 +43,7 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
     async () => {
       const h = setup();
       const made = invite(h);
-      expect(await h.store.save(made)).toBe("saved");
+      expect(await h.store.save(made, ROOM)).toBe("saved");
       expect(await h.store.find(made.code)).toEqual({ ...made, accepted: null });
       expect(await h.store.find(h.code())).toBeNull();
     },
@@ -50,11 +55,11 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
     async () => {
       const h = setup();
       const made = invite(h);
-      await h.store.save(made);
+      await h.store.save(made, ROOM);
       const other = { ...made, host: h.third, sides: { mode: "random" as const } };
-      expect(await h.store.save(other)).toBe("clash");
-      expect(await h.store.accept(made.code, h.joiner, gameFor(h))).toBe("accepted");
-      expect(await h.store.save(other)).toBe("clash");
+      expect(await h.store.save(other, ROOM)).toBe("clash");
+      expect(await h.store.accept(made.code, h.joiner, gameFor(h), ROOMY)).toBe("accepted");
+      expect(await h.store.save(other, ROOM)).toBe("clash");
       expect((await h.store.find(made.code))!.host).toBe(h.host);
     },
     timeout,
@@ -65,10 +70,10 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
     async () => {
       const h = setup();
       const made = invite(h);
-      await h.store.save(made);
+      await h.store.save(made, ROOM);
       const game = gameFor(h);
       const matchId = game.record.matchId;
-      expect(await h.store.accept(made.code, h.joiner, game)).toBe("accepted");
+      expect(await h.store.accept(made.code, h.joiner, game, ROOMY)).toBe("accepted");
       expect(await h.store.find(made.code)).toEqual({ ...made, accepted: { joiner: h.joiner, matchId } });
       expect(await h.matches.load(matchId)).toEqual({ record: game.record, secret: game.secret });
     },
@@ -80,13 +85,13 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
     async () => {
       const h = setup();
       const made = invite(h);
-      await h.store.save(made);
+      await h.store.save(made, ROOM);
       const first = gameFor(h);
-      await h.store.accept(made.code, h.joiner, first);
+      await h.store.accept(made.code, h.joiner, first, ROOMY);
       const late = gameFor(h, h.third);
       const unknown = gameFor(h, h.third);
-      expect(await h.store.accept(made.code, h.third, late)).toBe("unavailable");
-      expect(await h.store.accept(h.code(), h.third, unknown)).toBe("unavailable");
+      expect(await h.store.accept(made.code, h.third, late, ROOMY)).toBe("unavailable");
+      expect(await h.store.accept(h.code(), h.third, unknown, ROOMY)).toBe("unavailable");
       expect(await h.matches.load(late.record.matchId)).toBeNull();
       expect(await h.matches.load(unknown.record.matchId)).toBeNull();
       expect((await h.store.find(made.code))!.accepted).toEqual({ joiner: h.joiner, matchId: first.record.matchId });
@@ -101,18 +106,20 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
       const host = h.freshHost();
       const mine = (): Invite => ({ ...invite(h), host });
       const made = [0, 1, 2, 3, 4].map(mine);
-      expect(await Promise.all(made.map((one) => h.store.save(one)))).toEqual(made.map(() => "saved"));
+      expect(await Promise.all(made.map((one) => h.store.save(one, ROOM)))).toEqual(made.map(() => "saved"));
       const sixth = mine();
-      expect(await h.store.save(sixth)).toBe("full");
+      expect(await h.store.save(sixth, ROOM)).toBe("full");
       expect(await h.store.find(sixth.code)).toBeNull();
       // Another host has their own five.
-      expect(await h.store.save({ ...invite(h), host: h.third })).toBe("saved");
+      expect(await h.store.save({ ...invite(h), host: h.third }, ROOM)).toBe("saved");
       // Joining one frees a place.
-      expect(await h.store.accept(made[0]!.code, h.joiner, h.write({ lio: h.joiner, sae: host }))).toBe("accepted");
-      expect(await h.store.save(sixth)).toBe("saved");
+      expect(await h.store.accept(made[0]!.code, h.joiner, h.write({ lio: h.joiner, sae: host }), ROOMY)).toBe(
+        "accepted",
+      );
+      expect(await h.store.save(sixth, ROOM)).toBe("saved");
       // Seven days later, the other four have expired.
       const later = { ...mine(), createdAt: made[1]!.createdAt + INVITE_LIFE_MS };
-      expect(await h.store.save(later)).toBe("saved");
+      expect(await h.store.save(later, ROOM)).toBe("saved");
     },
     timeout,
   );
@@ -126,9 +133,9 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
       const mine = (createdAt: number): Invite => ({ ...invite(h), host, createdAt });
       const [expired, older, joined, newer] = [at - INVITE_LIFE_MS, at - INVITE_LIFE_MS + 1, at - 2, at - 1].map(mine);
       const deadline = { rule: "graceThenLoss", days: 3 } as const;
-      for (const one of [expired!, older!, joined!, { ...newer!, deadline }]) await h.store.save(one);
-      await h.store.save({ ...invite(h), host: h.freshHost(), createdAt: at });
-      await h.store.accept(joined!.code, h.joiner, h.write({ lio: h.joiner, sae: host }));
+      for (const one of [expired!, older!, joined!, { ...newer!, deadline }]) await h.store.save(one, ROOM);
+      await h.store.save({ ...invite(h), host: h.freshHost(), createdAt: at }, ROOM);
+      await h.store.accept(joined!.code, h.joiner, h.write({ lio: h.joiner, sae: host }), ROOMY);
       expect(await h.store.openOf(host, at)).toEqual([
         { ...newer, deadline, accepted: null },
         { ...older, accepted: null },
@@ -144,7 +151,7 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
       const h = setup();
       const host = h.freshHost();
       const made = { ...invite(h), host };
-      await h.store.save(made);
+      await h.store.save(made, ROOM);
       expect(await h.store.cancel(made.code, h.third, made.createdAt)).toBe("unavailable");
       expect(await h.store.cancel(h.code(), host, made.createdAt)).toBe("unavailable");
       expect(await h.store.cancel(made.code, host, made.createdAt + INVITE_LIFE_MS)).toBe("unavailable");
@@ -153,7 +160,7 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
       expect(await h.store.find(made.code)).toBeNull();
       expect(await h.store.cancel(made.code, host, made.createdAt)).toBe("unavailable");
       const late = h.write({ lio: h.joiner, sae: host });
-      expect(await h.store.accept(made.code, h.joiner, late)).toBe("unavailable");
+      expect(await h.store.accept(made.code, h.joiner, late, ROOMY)).toBe("unavailable");
       expect(await h.matches.load(late.record.matchId)).toBeNull();
     },
     timeout,
@@ -164,9 +171,9 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
     async () => {
       const h = setup();
       const made = invite(h);
-      await h.store.save(made);
+      await h.store.save(made, ROOM);
       const game = gameFor(h);
-      await h.store.accept(made.code, h.joiner, game);
+      await h.store.accept(made.code, h.joiner, game, ROOMY);
       expect(await h.store.cancel(made.code, h.host, made.createdAt)).toBe("started");
       expect(await h.store.cancel(made.code, h.third, made.createdAt)).toBe("unavailable");
       expect(await h.store.cancel(made.code, h.joiner, made.createdAt)).toBe("unavailable");
@@ -183,9 +190,9 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
       const host = h.freshHost();
       for (let round = 0; round < 6; round++) {
         const made = { ...invite(h), host };
-        await h.store.save(made);
+        await h.store.save(made, ROOM);
         const game = h.write({ lio: h.joiner, sae: host });
-        const join = () => h.store.accept(made.code, h.joiner, game);
+        const join = () => h.store.accept(made.code, h.joiner, game, ROOMY);
         const cancel = () => h.store.cancel(made.code, host, made.createdAt);
         // Each goes first in half the rounds.
         const [joined, cancelled] =
@@ -212,11 +219,11 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
       const host = h.freshHost();
       const mine = (): Invite => ({ ...invite(h), host });
       const made = [0, 1, 2, 3, 4].map(mine);
-      for (const one of made) await h.store.save(one);
-      expect(await h.store.save(mine())).toBe("full");
+      for (const one of made) await h.store.save(one, ROOM);
+      expect(await h.store.save(mine(), ROOM)).toBe("full");
       expect(await h.store.cancel(made[2]!.code, host, made[2]!.createdAt)).toBe("cancelled");
-      expect(await h.store.save(mine())).toBe("saved");
-      expect(await h.store.save(mine())).toBe("full");
+      expect(await h.store.save(mine(), ROOM)).toBe("saved");
+      expect(await h.store.save(mine(), ROOM)).toBe("full");
     },
     timeout,
   );
@@ -226,10 +233,12 @@ export function inviteStoreContract(setup: () => InviteStoreHarness, timeout?: n
     async () => {
       const h = setup();
       const host = h.freshHost();
-      const results = await Promise.all(Array.from({ length: 8 }, () => h.store.save({ ...invite(h), host })));
+      const results = await Promise.all(Array.from({ length: 8 }, () => h.store.save({ ...invite(h), host }, ROOM)));
       expect(results.filter((r) => r === "saved")).toHaveLength(MAX_OPEN_INVITES);
       expect(results.filter((r) => r === "full")).toHaveLength(8 - MAX_OPEN_INVITES);
     },
     timeout,
   );
+
+  inviteLimitsContract(setup, timeout);
 }
