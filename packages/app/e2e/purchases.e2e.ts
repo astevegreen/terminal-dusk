@@ -11,6 +11,13 @@ const BUYER_PAGE = "/e2e/buyer/index.html";
 const UPRIGHT = { width: 375, height: 667 };
 const NOTE = /^A purchase on the web does not unlock other platforms\./;
 
+/** What a control is drawn in: its colours and its edge. */
+const look = (control: Locator) =>
+  control.evaluate((el) => {
+    const { backgroundColor, color, borderTopColor, borderTopStyle, borderTopWidth, fontFamily } = getComputedStyle(el);
+    return { backgroundColor, color, borderTopColor, borderTopStyle, borderTopWidth, fontFamily };
+  });
+
 /** The buy button, the sentence, Restore and the gift code field are shown, can be used and are 44 px to tap. */
 async function expectPurchaseControls(page: Page, area: Locator): Promise<void> {
   const buy = area.getByRole("button", { name: "Get the Full Game" });
@@ -20,7 +27,11 @@ async function expectPurchaseControls(page: Page, area: Locator): Promise<void> 
   const field = area.getByRole("textbox", { name: "Redeem a gift code" });
   await expect(field).toBeVisible();
   expect((await box(field)).height).toBeGreaterThanOrEqual(44);
-  await expect(area.getByRole("button", { name: "Redeem", exact: true })).toBeVisible();
+  const redeem = area.getByRole("button", { name: "Redeem", exact: true });
+  await expect(redeem).toBeVisible();
+  expect(await look(field), "the gift code box wears the screen's colours, as its button does").toEqual(
+    await look(redeem),
+  );
   await expectTapTargets(page);
   expect((await pageSize(page)).width).toBeLessThanOrEqual(page.viewportSize()!.width);
 }

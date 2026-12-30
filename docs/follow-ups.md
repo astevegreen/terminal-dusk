@@ -180,8 +180,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - A country out of reach for placing just dims: its box gives no reason, as it does for one that costs too much or is
   closed (`packages/app/src/game/choiceReasons.ts`). [24 Dec 2026, playtest round 6]
 - More small wording and layout faults: Credibility can read "5 of 2" (`credibility` words, `packages/app/src/displayText.ts:153`);
-  "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); the gift code box is an unstyled
-  white field (`packages/app/src/purchases/PurchaseControls.tsx`); at Fast, the rival's opening bid shows for one beat.
+  "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); at Fast, the rival's
+  opening bid shows for one beat.
   [24 Dec 2026, playtest round 6]
 - The Full Game offer (`FullGameOffer.tsx`) says the game is owned once it is, but its screen stays open, and between
   paying and the purchase arriving its buy button can be pressed again. [23 Dec 2026, playtest round 4]
