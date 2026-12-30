@@ -69,6 +69,42 @@ test("the card is 300 px wide (380 on a large screen), and each region it walks 
   expect(new Set(names).size).toBe(6);
 });
 
+// The regions' texts run to different lengths, so the card's words take more or fewer lines; the button that moves on
+// must not move under the pointer with them.
+test("Next region stays in one place from region to region, however long the card's words are", async ({ page }) => {
+  await openScoringPage(page);
+  await score(page);
+  await expect(card(page)).toBeVisible();
+  for (const theme of ["terminal", "newsDesk", "dashboard"]) {
+    await page.evaluate((name) => {
+      for (const part of document.querySelectorAll<HTMLElement>("[data-theme]")) part.dataset["theme"] = name;
+    }, theme);
+    const next = card(page).getByRole("button", { name: "Next region" });
+    const long = await box(next);
+    // A region whose words are as short as they get: nobody there, no line on what it is worth, no move.
+    await card(page).evaluate((el) => {
+      for (const part of el.querySelectorAll<HTMLElement>(".scoring-worth")) part.style.display = "none";
+      for (const part of el.querySelectorAll<HTMLElement>(".scoring-holds, .scoring-move")) part.style.display = "none";
+    });
+    const short = await box(next);
+    expect([short.left, short.top], theme).toEqual([long.left, long.top]);
+    await card(page).evaluate((el) => {
+      for (const part of el.querySelectorAll<HTMLElement>("[style]")) part.style.display = "";
+    });
+  }
+  // And as the walk really goes, on a page whose words nothing has changed.
+  await openScoringPage(page);
+  await score(page);
+  const tops = new Set<number>();
+  for (let i = 0; i < 6; i++) {
+    await expect(card(page).getByText(`Region ${i + 1} of 6`)).toBeVisible();
+    const button = card(page).getByRole("button", { name: i === 5 ? "Show the total" : "Next region" });
+    tops.add(Math.round((await box(button)).top));
+    if (i < 5) await button.click();
+  }
+  expect([...tops]).toHaveLength(1);
+});
+
 // #889: the region header steps aside during the walk (#785), so each region's swing shows on its card, after the sentence
 // that says the move, and on the score track's label. The test page's regions swing 5, 3 and 1 to SAE, then 1, 3 and 5 to
 // LIO. The card still needs no scroll with it, and the track's label does not move the strip.

@@ -10,7 +10,7 @@
 // provider, reset by each new decision, and two memo-wrapped parts that read it, the card and the map's choices.
 // Decision (architect) on #775.
 import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CardFace } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
 import type { CardRules } from "../displayText.ts";
@@ -88,11 +88,13 @@ type PlayedCardProps = Readonly<{
   art: CardArt | undefined;
   /** The waiting decision asks for countries: the card starts folded, so the map is clear. */
   folds: boolean;
+  /** The action menu's buttons' places (actionPlaces.ts); undefined for any other decision. */
+  places: CSSProperties | undefined;
   /** The waiting decision's buttons for this card, given the "Intervene" step. */
   children: (intervene: Intervene) => ReactNode;
 }>;
 
-function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps) {
+function PlayedCardInner({ chip, rules, art, folds, places, children }: PlayedCardProps) {
   const { folded, setFolded, intervene } = usePlayed();
   const shut = intervene.on || (folded ?? folds);
   // The lead cards panel shows over it: never both at once (#1091); after Continue the card shows as it was.
@@ -173,6 +175,8 @@ function PlayedCardInner({ chip, rules, art, folds, children }: PlayedCardProps)
         className="game-lifted game-played"
         data-side={chip.side}
         data-testid="played-card"
+        data-actions={places === undefined ? undefined : "true"}
+        style={places}
         tabIndex={-1}
         hidden={shut || covered}
       >

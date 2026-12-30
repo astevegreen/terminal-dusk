@@ -16,6 +16,7 @@ import type { Reveal } from "./movePlayer/movePlaying.ts";
 import { dismissable } from "./drawerControl.ts";
 import { announceOpen } from "./openOne.ts";
 import { usePanels } from "./panels.tsx";
+import { popoverOpen } from "./popoverDismiss.ts";
 import "./revealPanel.css";
 
 type Look = {
@@ -59,12 +60,12 @@ function RevealBody({ reveal, look }: Readonly<{ reveal: Reveal; look: Look }>) 
     back.current = open;
     setOpen(null);
   };
-  // Escape closes the open card, then the panel, but only when nothing is open over it: a menu, a drawer, a sheet or a
-  // lifted card gets the key first. Capture phase, so it is taken before the screen's other Escape listeners.
+  // Escape closes the open card, then the panel, but only when nothing is open over it: a menu, a drawer, a sheet, a
+  // small panel opened from the screen (popoverDismiss.ts) or a lifted card gets the key first. Capture phase, so it is taken before the screen's other Escape listeners.
   const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onKey.current = (event) => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
-    if (over.current || document.querySelector(".game-lifted:not([hidden])") !== null) return;
+    if (over.current || popoverOpen() || document.querySelector(".game-lifted:not([hidden])") !== null) return;
     event.preventDefault();
     event.stopPropagation();
     if (open === null) reveal.close();

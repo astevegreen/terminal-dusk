@@ -223,6 +223,38 @@
   flex-wrap: wrap;
   gap: calc(4 * var(--ui-px));
 }
+/* What the card's points do (actionPlaces.ts): each action has a column of its own, as wide as its words need, and
+   keeps it whichever others are offered. */
+.game .game-lifted[data-actions] {
+  --action-1: auto;
+  --action-2: auto;
+  --action-3: auto;
+  --action-4: auto;
+  --action-5: auto;
+}
+.game .game-lifted[data-actions] .lifted-choices > div {
+  display: grid;
+  grid-template-columns: 15fr 10fr 8fr 10fr;
+  > button {
+    grid-row: 1;
+    padding-inline: calc(4 * var(--ui-px));
+  }
+  > :nth-child(1) {
+    grid-column: var(--action-1);
+  }
+  > :nth-child(2) {
+    grid-column: var(--action-2);
+  }
+  > :nth-child(3) {
+    grid-column: var(--action-3);
+  }
+  > :nth-child(4) {
+    grid-column: var(--action-4);
+  }
+  > :nth-child(5) {
+    grid-column: var(--action-5);
+  }
+}
 /* No map: the bottom edge spans the empty rows above the strip, so the lifted card rises from the strip itself. */
 .game.game-no-map .game-lifted {
   bottom: var(--game-strip-h);

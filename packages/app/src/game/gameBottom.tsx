@@ -6,6 +6,7 @@ import type { Frame } from "@terminal-dusk/host";
 import { MuteButton } from "../audio/soundControls.tsx";
 import type { CardAffiliation } from "../decisionPrompts.tsx";
 import type { CardPoints, CardRules } from "../displayText.ts";
+import { actionPlaces } from "./actionPlaces.ts";
 import { ASKS_COUNTRIES, asksForHandCards } from "./choicePlaces.ts";
 import { CardFace, CloseCard } from "./cardFace.tsx";
 import type { CardArt } from "./cardFace.tsx";
@@ -96,6 +97,7 @@ export function GameBottom({
           rules={rules}
           art={art}
           folds={waiting !== null && ASKS_COUNTRIES.has(waiting.kind)}
+          places={actionPlaces(waiting)}
         >
           {(intervene) => <CardChoices card={playedChip.card} onAnswer={onAnswer} intervene={intervene} {...data} />}
         </PlayedCard>

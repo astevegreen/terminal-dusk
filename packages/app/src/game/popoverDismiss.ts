@@ -5,6 +5,12 @@ import { useEffect } from "react";
 import { announceOpen, onOtherOpen } from "./openOne.ts";
 import type { Opener } from "./openOne.ts";
 
+/** How many of these panels are open now. */
+let openNow = 0;
+
+/** Whether one is open: what lies under it leaves it the Escape key (revealPanel.tsx). */
+export const popoverOpen = (): boolean => openNow > 0;
+
 /** While `open`, `who`'s panel closes by `close`; `back` puts the keyboard back where it was opened from; `wrap` is
  *  the panel with its button, so a tap on either is no tap outside. */
 export function useDismiss(
@@ -17,6 +23,7 @@ export function useDismiss(
   useEffect(() => {
     if (!open) return;
     announceOpen(document, who);
+    openNow += 1;
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
@@ -31,6 +38,7 @@ export function useDismiss(
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onTap);
     return () => {
+      openNow -= 1;
       stopHearing();
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onTap);

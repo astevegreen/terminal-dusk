@@ -96,13 +96,12 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - Rarely, when a frame holds both an era's scoring and the next turn's card move of the score, and the scoring moved
   nothing, the scoring walk's marker already shows the card's move (`placeAt`, `packages/app/src/game/ScoringWalk.tsx:188`).
   [25 Dec 2026, card overhaul]
-- A plaque with 10 or more for both sides beside a red crisis mark runs a few px past its edge
-  (`packages/app/e2e/plaqueRows.e2e.ts:19` leaves that case out). [25 Dec 2026, #1305]
-- The mouse wheel over a lasting chip doesn't zoom the map: the chips (`packages/app/src/game/lastingChips.tsx`) lie
-  outside the element that listens (`map/mapControl.ts:251`). [25 Dec 2026, #1305]
 - In the tutorial on a phone, a player who answers past the Lead cards panel without closing it and then opens "Why?" on the
   Credibility tip can have the coach cover one glowing country until they fold it (`packages/app/src/tutorial/TutorialCoach.tsx`).
   [30 Dec 2026, tutorial and wording fixes]
+- On a phone at whole-map zoom, the "Blue Marble imagery" credit covers part of the last line of a country's details box when
+  the box opens low (seen on Japan). The reason a country can't be picked adds up to two lines, so it may show more often.
+  [30 Dec 2026, map and card fixes]
 - One late tutorial tip (turn 3, card folded, a map full of glowing countries) has no free spot on a phone, so the coach
   sits over some of them; phones narrower than 844 px were not sized for. [25 Dec 2026, #1306]
 - The tutorial's reading of a card's points (`packages/host/src/tutorial/livePoints.ts`) ignores a spend's limits, and
@@ -143,29 +142,15 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   it (`packages/app/src/game/movePlayer/MovePlayer.tsx`, its Escape handler, beside `drawerControl.ts`
   `dismissPanel`), as Escape already does during a scoring walk (`ScoringHold`): if players find it surprising, let
   the first Escape close the panel and the next skip the move. [3 Dec 2026, #885 review]
-- While a revealed hand is on screen, Escape closes it before a tech race, number deck or explain panel open over it
-  (`packages/app/src/game/revealPanel.tsx`, `onKey`): give way to those panels as it does to a drawer.
-  [24 Dec 2026, tap to explain review]
 - Decided, no engine change: a game with no map has no era in its frame (`packages/engine/src/createGame.ts:84-92`
   sets it only with a map), and the app hides the "Era not shown yet" line (status bar and Details panel) instead of
   showing it; the rules and goldens do not change. Owner, 1 Dec 2026: "I approve all the recommendations from the
   decisions for owner." Delete this bullet when the engine ever sets an era without a map. [27 Nov 2026, #669]
 - `packages/app/src/online/OnlineScreen.props.test.tsx` checks only the props `OnlineScreen` hands to its flow; nothing
   renders the whole path down to `PlaySetup` inside `SetUpFlow`, which needs a signed-in game rig. [18 Dec 2026, #1219]
-- While Era 1's scoring walks, the top bar already says "Era 2: The Shock" when the scoring came with a move still playing
-  (seen at turn 3 of 10; `ScoringWalk.tsx`, `ScoringHold`: the `era` prop is probably not held back as the frame is).
-  [23 Dec 2026, playtest round 5]
-- The draw beside a realigned country ("LIO 5 v SAE 2") is white on near-white (`packages/app/src/game/map/countryFx.css`).
-  [23 Dec 2026, playtest round 5]
 - The tap guard for notes that appear over the map remembers only the last change of height
   (`packages/app/src/game/map/notesWatch.ts`): two changes within 300 ms can let a stray tap through, or drop a good one.
   [24 Dec 2026, the recap of the rival's move]
-- Small layout fault: "Next region" moves as the scoring card's height changes. [23 Dec 2026, playtest round 5]
-- A card played for points lists Tech race as a fourth button, which can push Place influence up a row and land where it
-  was (`packages/app/src/game/handStrip.css:177` and `:210`); it goes at one tap, so two testers ran one by mistake. Keep
-  each action's place fixed. [24 Dec 2026, playtest round 6]
-- A country out of reach for placing just dims: its box gives no reason, as it does for one that costs too much or is
-  closed (`packages/app/src/game/choiceReasons.ts`). [24 Dec 2026, playtest round 6]
 - At Fast, the rival's opening bid shows for one beat. [24 Dec 2026, playtest round 6]
 - A player who pays and closes the tab before the pay page returns to the app isn't remembered as having paid, so the game
   stays for sale until the server has the purchase. Note the payment on the pay page when Paddle reports it complete

@@ -63,7 +63,9 @@ describe("the game screen with the tutorial's reasons (#641)", () => {
   });
 
   it("draws exactly as before without reasons, or with none given", () => {
-    for (const d of [placing, realign]) {
+    // Every country is in reach here, as one out of reach is disabled by the rules' own reason.
+    const anywhere: Decision = { ...placing, options: { points: 3, countries: map.countries.map((c) => c.id) } };
+    for (const d of [anywhere, realign]) {
       expect(html(asking(d), { unavailable: () => null })).toBe(html(asking(d)));
       expect(html(asking(d))).not.toContain("disabled");
     }

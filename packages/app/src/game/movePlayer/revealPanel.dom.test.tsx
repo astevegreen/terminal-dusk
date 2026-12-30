@@ -30,6 +30,10 @@ const sawMine: GameEvent = { kind: "handRevealedHidden", visibility: "public", s
 const panel = (): HTMLElement | null => page.querySelector('[data-testid="reveal-panel"]');
 const rowCards = (): string[] =>
   [...page.querySelectorAll<HTMLElement>(".reveal-card")].map((el) => el.dataset["card"] ?? "");
+const TECH_STEPS = [
+  { name: "Networks and Orbit", cost: 1 },
+  { name: "AI", cost: 2 },
+];
 const SEEN: SeenHand[] = [{ seq: 1, side: "sae", cards: ["t7", "t8"], era: "era-1", turn: 3 }];
 
 /** The screen at Normal, shown the quiet frame and then a move with `events`. */
@@ -107,6 +111,27 @@ describe("a hand shown to the viewer (#886)", () => {
     expect(page.querySelector<HTMLElement>(".game-menu-body")?.hidden).toBe(false);
     await press("Escape");
     expect(page.querySelector<HTMLElement>(".game-menu-body")?.hidden).toBe(true);
+    expect(panel()).not.toBeNull();
+    await press("Escape");
+    expect(panel()).toBeNull();
+  });
+
+  it.each([
+    ["a tech race panel", ".tech-button", ".tech-panel"],
+    ["a number deck's list", '[data-testid="deck-lio"]', ".deck-sheet"],
+    ["an explain panel", ".explain-button", ".explain-panel"],
+  ])("leaves the panel open when Escape closes %s opened over it", async (_what, button, over) => {
+    const base = quiet();
+    const map = { ...base.view.public.map!, techRace: { steps: TECH_STEPS, success: 4, escalateAt: 3 } };
+    const techRace = { marker: 0, attempted: [], reached: [], bonus: [] };
+    const start = { ...base, view: { ...base.view, public: { ...base.view.public, map, techRace } } };
+    const settings = speedAt("normal");
+    await render(screenAt(settings, start));
+    await render(screenAt(settings, moved(start, [shownToMe(["t7"])], yesNo)));
+    await tap(page.querySelector(button));
+    expect(page.querySelector(over)).not.toBeNull();
+    await press("Escape");
+    expect(page.querySelector(over)).toBeNull();
     expect(panel()).not.toBeNull();
     await press("Escape");
     expect(panel()).toBeNull();

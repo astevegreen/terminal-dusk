@@ -21,12 +21,14 @@ export type FocusRoot = {
 /** The decision's first button: above the hand, or on the card in play while it is open (#775), when the region above
  *  the hand has none. */
 export const FIRST_CHOICE = '[data-testid="decision"] button, [data-testid="played-card"]:not([hidden]) button';
+/** The List's countries that can be picked now: one that can't has a button too, for its reason (#916). */
+const LIST_CHOICE = '.map-pick:not(:disabled, [aria-disabled="true"])';
 /** The first glowing country, on the drawn map or in the List (L7, #487): where a placing's choices start. Every
  *  country on the drawn map is a button since #772; only a glowing one is a choice. */
-export const MAP_CHOICE = '[data-testid="map-area"] .dm-marker .dm-pick, [data-testid="map-area"] .map-pick';
+export const MAP_CHOICE = `[data-testid="map-area"] .dm-marker .dm-pick, [data-testid="map-area"] ${LIST_CHOICE}`;
 /** The List's button the keyboard is on, when it can still be pressed: a placing asks again after each point, and the
  *  player goes on with the same country (27 Dec 2026 playtest). */
-export const LIST_CHOICE_HELD = '[data-testid="map-area"] .map-pick:focus:not(:disabled, [aria-disabled="true"])';
+export const LIST_CHOICE_HELD = `[data-testid="map-area"] ${LIST_CHOICE}:focus`;
 /** The hand strip's chip the keyboard is on (L6, #486): where a card decision's choices start, as they are on the
  *  cards. */
 export const STRIP_CHIP = '[data-testid="hand"] .strip-chip[tabindex="0"]';

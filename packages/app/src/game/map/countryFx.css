@@ -69,7 +69,7 @@
   }
 }
 
-/* The draw beside the country, on the same kind of box. */
+/* The draw beside the country, on the plaque's own dark box: its words are the plaque's light ones. */
 .dm-draw {
   position: absolute;
   left: calc(50% + var(--dm-plaque-w) / 2 + calc(6 * var(--ui-px)));
@@ -78,7 +78,7 @@
   padding: calc(2 * var(--ui-px)) calc(5 * var(--ui-px));
   border: 1px solid var(--map-marker-text);
   border-radius: calc(3 * var(--ui-px));
-  background: var(--map-badge-fill);
+  background: var(--map-plaque-fill);
   color: var(--map-marker-text);
   font-size: var(--map-plaque-num-size);
   font-weight: bold;
@@ -163,15 +163,23 @@
   color: var(--map-mark-crisis-text);
 }
 /* With a fourth box the row gives up the space inside the numbers' boxes and between the boxes (space-between still
-   spreads what room there is), or the mark would run past the plaque. "4+!" is the widest: it gives up its own too. */
+   spreads what room there is), or the mark would run past the plaque. The boxes shrink to their digits and no further,
+   so two figures never run under the box beside them, and the row takes a little of the plaque's padding. "4+!" is the
+   widest: it gives up its own space too, and its row's figures stand a hair closer. */
 .dm-nums:has(.dm-mark) {
   gap: 0;
+  margin-inline: calc(-1.5 * var(--ui-px));
 }
 .dm-nums:has(.dm-mark) :is(.dm-lio, .dm-sae, .dm-stab) {
-  min-width: calc(9 * var(--ui-px));
+  flex: 0 1 calc(9 * var(--ui-px));
+  min-width: auto;
   padding-inline: 0;
 }
+.dm-nums:has(.dm-mark[data-crisis]) {
+  letter-spacing: -0.03em;
+}
 .dm-nums .dm-mark {
+  flex: none;
   padding-inline: calc(1 * var(--ui-px));
 }
 .dm-nums .dm-mark[data-crisis] {
