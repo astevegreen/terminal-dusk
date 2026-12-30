@@ -181,7 +181,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - A player who pays and closes the tab before the pay page returns to the app isn't remembered as having paid, so the game
   stays for sale until the server has the purchase. Note the payment on the pay page when Paddle reports it complete
   (`packages/app/src/platform/webCheckouts.ts`). Check in the first sandbox checkout (#717) that Paddle keeps `txn` in
-  the return address. [30 Dec 2026, #1349]
+  the return address. Refuse there too when a payment is already noted: two pay pages open at once can both be paid.
+  [30 Dec 2026, #1349]
 - `migrations/graphql.test.ts` only proves "no data" while the pg_graphql extension is off (as on the stack today); if the extension is ever enabled, add a function (RPC) field to its query and mutation and make it fail while the extension is unexpectedly on. [11 Dec 2026, #1057]
 - On a desktop, a card with a 3:4 picture is taller for 79 of the 96 cards when opened from the hand, by up to 71 px
   (`packages/app/src/game/cardFace.css`). Fix it before the first pictures ship. [24 Dec 2026, #1269]
