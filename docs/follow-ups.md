@@ -156,7 +156,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (`packages/app/src/tutorial/TutorialCoach.tsx`). [23 Dec 2026, playtest round 5]
 - Small wording and layout faults: "SAE lost 0 influence" after a realignment (`packages/app/src/eventPresentation.ts:108`);
   a tech race success "from 0 to -1" for LIO (`:254`); "LIO spent 4 points" before the player chose what on; the played
-  card's header shows its printed points, not the points being spent; "Are you sure?" on leaving the tutorial doesn't say the game is lost (`packages/app/src/game/homeItem.tsx:17`).
+  card's header shows its printed points, not the points being spent; "Are you sure?" on leaving the tutorial
+  doesn't say the game is lost (`packages/app/src/game/homeItem.tsx:17`).
   [23 Dec 2026, playtest round 5]
 - In the tutorial's turns 2 and 3 nothing shows both lead cards: the Lead cards panel is off whenever there is a coach
   (`withoutOpeningPanel` in `packages/app/src/vsAi/VsAiScreen.tsx`), though the coach explains the picks only in turn 1. A
