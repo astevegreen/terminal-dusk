@@ -225,6 +225,13 @@
 }
 /* What the card's points do (actionPlaces.ts): each action has a column of its own, as wide as its words need, and
    keeps it whichever others are offered. */
+.game .game-lifted[data-actions] {
+  --action-1: auto;
+  --action-2: auto;
+  --action-3: auto;
+  --action-4: auto;
+  --action-5: auto;
+}
 .game .game-lifted[data-actions] .lifted-choices > div {
   display: grid;
   grid-template-columns: 15fr 10fr 8fr 10fr;

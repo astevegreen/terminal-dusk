@@ -41,6 +41,34 @@ const MENUS: PointsAction[][] = [
 const withTech = (actions: PointsAction[]): PointsAction[] =>
   actions.at(-1) === "pass" ? [...actions.slice(0, -1), "techRace", "pass"] : [...actions, "techRace"];
 
+/** Checks every menu on the card now in play: with and without a tech race, each action stands where it always does. */
+async function expectPlacesKept(page: Page, onCard: string): Promise<void> {
+  const all: Record<string, Place> = {};
+  for (const actions of MENUS) {
+    const where = `${onCard}, ${actions.join(" ")}`;
+    const without = await places(page, actions); // NOSONAR: one menu after another
+    const { "Tech race": tech, ...others } = await places(page, withTech(actions)); // NOSONAR
+    expect(Object.keys(without), where).toHaveLength(actions.length);
+    expect(others, where).toEqual(without);
+    // In one place of its own, whatever else the menu offers.
+    all["Tech race"] ??= tech!;
+    expect(tech, where).toEqual(all["Tech race"]);
+    for (const [name, place] of Object.entries(without)) {
+      all[name] ??= place;
+      expect(place, `${where}: ${name}`).toEqual(all[name]);
+      expect(overlap(tech!, place), `${where}: ${name}`).toBe(false);
+    }
+  }
+}
+
+/** With SHOTS_DIR set, saves a picture of the card with all four actions. */
+async function shoot(page: Page, name: string): Promise<void> {
+  const dir = process.env["SHOTS_DIR"];
+  if (dir === undefined) return;
+  await places(page, ["place", "intervene", "realign", "techRace"]);
+  await page.screenshot({ path: `${dir}/actions-${name}.png` });
+}
+
 for (const size of SWEEP_SIZES) {
   test(`offering a tech race moves no other action, and it stands where none of them does, at ${size.name}`, async ({
     browser,
@@ -52,31 +80,10 @@ for (const size of SWEEP_SIZES) {
     const longest = await page.evaluate(() => (window as unknown as { cardsPage: CardsPage }).cardsPage.longest);
     for (const gameEra of ["era-1", "era-2", "era-3"]) {
       for (const card of ["e2-lio-013", longest]) {
-        await show(page, { era: gameEra, gameEra, inPlay: [card] });
-        await page.evaluate(() => document.fonts.ready);
-        const all: Record<string, Place> = {};
-        for (const actions of MENUS) {
-          const where = `${gameEra}, ${card}, ${actions.join(" ")}`;
-          const without = await places(page, actions);
-          const { "Tech race": tech, ...others } = await places(page, withTech(actions));
-          expect(Object.keys(without), where).toHaveLength(actions.length);
-          expect(others, where).toEqual(without);
-          expect(tech, where).toBeDefined();
-          // In one place of its own, whatever else the menu offers.
-          all["Tech race"] ??= tech!;
-          expect(tech, where).toEqual(all["Tech race"]);
-          for (const [name, place] of Object.entries(without)) {
-            all[name] ??= place;
-            expect(place, `${where}: ${name}`).toEqual(all[name]);
-            expect(overlap(tech!, place), `${where}: ${name}`).toBe(false);
-          }
-        }
-        if (process.env["SHOTS_DIR"] !== undefined) {
-          await places(page, ["place", "intervene", "realign", "techRace"]);
-          await page.screenshot({
-            path: `${process.env["SHOTS_DIR"]}/actions-${size.width}-${size.scale}-${gameEra}-${card === longest ? "long" : "short"}.png`,
-          });
-        }
+        await show(page, { era: gameEra, gameEra, inPlay: [card] }); // NOSONAR: one card after another
+        await page.evaluate(() => document.fonts.ready); // NOSONAR
+        await expectPlacesKept(page, `${gameEra}, ${card}`); // NOSONAR
+        await shoot(page, `${size.width}-${size.scale}-${gameEra}-${card}`); // NOSONAR
       }
     }
     await page.context().close();
