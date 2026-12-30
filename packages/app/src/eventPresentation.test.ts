@@ -27,7 +27,10 @@ describe("eventPresentation", () => {
       cost: 1,
     } as const;
     expect(say({ ...attempt, draw: 3, bonus: 1, from: 0, to: -1, first: true })).toBe(
-      "LIO's tech race attempt with Card L2 draws 3 +1: the marker moves from 0 to -1.",
+      "LIO's tech race attempt with Card L2 draws 3 +1: the marker moves from even to LIO 1.",
+    );
+    expect(say({ ...attempt, side: "sae", draw: 5, bonus: 0, from: -1, to: 0, first: false })).toBe(
+      "SAE's tech race attempt with Card L2 draws 5: the marker moves from LIO 1 to even.",
     );
     expect(say({ ...attempt, draw: 2, bonus: 0, from: 0, to: 0, first: false })).toBe(
       "LIO's tech race attempt with Card L2 draws 2: no move.",
@@ -138,19 +141,19 @@ describe("eventPresentation", () => {
     expect(beatOf({ kind: "playPassed", visibility: "public", side: "lio" })).toBe(1);
     expect(beatOf({ kind: "cardDrawnHidden", visibility: "public", side: "lio" })).toBe(0);
   });
-  it("logs spent points with the side that played the card and the amount", () => {
+  it("logs points as the side has them to spend, before it has chosen what on", () => {
     const line = say({
       kind: "pointsSpent",
       visibility: "public",
       side: "sae",
       amount: 3,
     });
-    expect(line).toBe("SAE spent 3 points.");
+    expect(line).toBe("SAE has 3 points to spend.");
   });
-  it("logs a 1-point spend as 1 point, not 1 points (#1077)", () => {
+  it("logs 1 point to spend as 1 point, not 1 points (#1077)", () => {
     const spent = (amount: number): string => say({ kind: "pointsSpent", visibility: "public", side: "lio", amount });
-    expect(spent(1)).toBe("LIO spent 1 point.");
-    expect(spent(2)).toBe("LIO spent 2 points.");
+    expect(spent(1)).toBe("LIO has 1 point to spend.");
+    expect(spent(2)).toBe("LIO has 2 points to spend.");
   });
   it("logs a placed influence with the side, the country and its cost of 1 point", () => {
     const line = say({
@@ -183,6 +186,18 @@ describe("eventPresentation", () => {
       removed: 2,
     });
     expect(line).toBe("LIO realigned in Delta: LIO 6, SAE 4. SAE lost 2 influence.");
+  });
+  it("says a side with no influence there had none to lose, never that it lost 0 (playtest round 5)", () => {
+    const line = say({
+      kind: "realigned",
+      visibility: "public",
+      side: "sae",
+      country: "delta",
+      totals: { lio: 6, sae: 4 },
+      loser: "sae",
+      removed: 0,
+    });
+    expect(line).toBe("SAE realigned in Delta: LIO 6, SAE 4. SAE had no influence there to lose.");
   });
   it("logs a tied realignment as changing nothing", () => {
     const line = say({

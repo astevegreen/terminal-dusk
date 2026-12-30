@@ -189,7 +189,7 @@ describe("the summary of the rival's move (#892)", () => {
     pastTapGuard();
     await tap(again());
     expect(summary()).toBeNull();
-    expect(lineNow()).toBe("SAE spent 2 points.");
+    expect(lineNow()).toBe("SAE has 2 points to spend.");
     await wait(700);
     expect(lineNow()).toBe("SAE placed 1 influence in Dunmoor for 1 point.");
     await wait(700);

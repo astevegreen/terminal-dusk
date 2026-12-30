@@ -166,9 +166,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   [24 Dec 2026, the recap of the rival's move]
 - The coach panel: after "End coaching" its closing line stays up until OK is pressed
   (`packages/app/src/tutorial/TutorialCoach.tsx`). [23 Dec 2026, playtest round 5]
-- Small wording and layout faults: "SAE lost 0 influence" after a realignment (`packages/app/src/eventPresentation.ts:108`);
-  a tech race success "from 0 to -1" for LIO (`:254`); "LIO spent 4 points" before the player chose what on; the played
-  card's header shows its printed points, not the points being spent; "Next region" moves as the scoring card's height
+- Small wording and layout faults: the played card's header shows its printed points, not the points being spent; "Next region" moves as the scoring card's height
   changes; "Are you sure?" on leaving the tutorial doesn't say the game is lost (`packages/app/src/game/homeItem.tsx:17`).
   [23 Dec 2026, playtest round 5]
 - A card played for points lists Tech race as a fourth button, which can push Place influence up a row and land where it
@@ -210,8 +208,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - In Test mode, switching sides while an era's event panel is open keeps the first side's screen under the panel, and
   switching may keep the other side's summary of the last move (`moveNotes.ts:54`; read, not tried).
   [24 Dec 2026, #1292; 25 Dec 2026, #1301]
-- `packages/app/src/eventPresentation.ts` is at 350 lines, the limit; split it before the next event kind.
-  [24 Dec 2026, #1292]
 - On the tutorial's turn 1 the Credibility warning (`packages/app/src/game/credibilityWarning.ts`) can say a step will be
   lost though the coach left no intervention open, which costs nothing (`leftNoIntervention`,
   `packages/app/src/tutorial/tutorialMatch.ts`). That function also looks at every card, not the one played, when a card
