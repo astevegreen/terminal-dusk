@@ -36,6 +36,21 @@ export function overAt(game: HostResult, updatedAt: number): MatchWrite {
 
 const byId = (a: { matchId: string }, b: { matchId: string }): number => (a.matchId < b.matchId ? -1 : 1);
 
+/** Ids in the order both stores give them: by character, never by a language's alphabet. */
+const byText = (a: string, b: string): number => (a < b ? -1 : 1);
+
+/** Puts in `count` finished games of `player` on alternating sides, `apart` ms apart: their ids, oldest first. */
+async function finishedGames(h: ReplayEndStoreHarness, player: PlayerId, count: number, from: number, apart = 1) {
+  const ids: string[] = [];
+  for (let n = 0; n < count; n++) {
+    const players = n % 2 === 0 ? { lio: player, sae: h.player() } : { lio: h.player(), sae: player };
+    const write = overAt(h.fresh(players), from + n * apart);
+    await h.putIn(write);
+    ids.push(write.record.matchId);
+  }
+  return ids;
+}
+
 export function replayEndStoreContract(setup: () => ReplayEndStoreHarness, timeout?: number): void {
   it(
     "ended gives each known match's id, whether it is over, and its row's updatedAt; an unknown id gives nothing",
@@ -66,20 +81,9 @@ export function replayEndStoreContract(setup: () => ReplayEndStoreHarness, timeo
     timeout,
   );
 
-  /** Puts in `count` finished games of `player` on alternating sides, `apart` ms apart: their ids, oldest first. */
-  async function finishedGames(h: ReplayEndStoreHarness, player: PlayerId, count: number, from: number, apart = 1) {
-    const ids: string[] = [];
-    for (let n = 0; n < count; n++) {
-      const players = n % 2 === 0 ? { lio: player, sae: h.player() } : { lio: h.player(), sae: player };
-      const write = overAt(h.fresh(players), from + n * apart);
-      await h.putIn(write);
-      ids.push(write.record.matchId);
-    }
-    return ids;
-  }
   const END = 1_700_000_000_000;
   const kept = async (h: ReplayEndStoreHarness, ids: readonly string[]) =>
-    (await h.store.keptForOwners(ids)).toSorted();
+    (await h.store.keptForOwners(ids)).toSorted(byText);
 
   it(
     "keptForOwners gives an owner's 5 newest finished games, whichever side they played, and none of a free player's",
@@ -89,7 +93,7 @@ export function replayEndStoreContract(setup: () => ReplayEndStoreHarness, timeo
       await h.give(owner);
       const owned = await finishedGames(h, owner, OWNER_KEPT_REPLAYS + 2, END);
       const unowned = await finishedGames(h, free, 1, END);
-      expect(await kept(h, [...owned, ...unowned, h.unknownId()])).toEqual(owned.slice(2).toSorted());
+      expect(await kept(h, [...owned, ...unowned, h.unknownId()])).toEqual(owned.slice(2).toSorted(byText));
       // Asked about an old one alone, the newer ones still count.
       expect(await kept(h, [owned[1]!])).toEqual([]);
       expect(await kept(h, [owned[2]!])).toEqual([owned[2]]);
@@ -105,7 +109,7 @@ export function replayEndStoreContract(setup: () => ReplayEndStoreHarness, timeo
       const owner = h.player();
       await h.give(owner);
       const ids = await finishedGames(h, owner, OWNER_KEPT_REPLAYS + 2, END, 0);
-      expect(await kept(h, ids)).toEqual(ids.toSorted().slice(2));
+      expect(await kept(h, ids)).toEqual(ids.toSorted(byText).slice(2));
     },
     timeout,
   );
@@ -144,7 +148,7 @@ export function replayEndStoreContract(setup: () => ReplayEndStoreHarness, timeo
         await h.putIn(write);
         others.push(write.record.matchId);
       }
-      expect(await kept(h, [...ids, ...others])).toEqual(ids.toSorted());
+      expect(await kept(h, [...ids, ...others])).toEqual(ids.toSorted(byText));
     },
     timeout,
   );

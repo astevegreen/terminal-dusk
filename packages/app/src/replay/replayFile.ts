@@ -41,8 +41,8 @@ export function replayFileName(seedHash: string, now: number): string {
   return `terminal-dusk-${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}-${game}.tdreplay`;
 }
 
-/** The file's text, "tooLarge" once it unzips past `limit` bytes, or null when it is not a whole gzip file. */
-async function unzip(file: Blob, limit: number): Promise<string | "tooLarge" | null> {
+/** The file's text, or why there is none: it unzips past `limit` bytes, or it is not a whole gzip file. */
+async function unzip(file: Blob, limit: number): Promise<{ text: string } | { why: "tooLarge" | "notReplay" }> {
   try {
     const reader = file.stream().pipeThrough(new DecompressionStream("gzip")).getReader();
     const decoder = new TextDecoder();
@@ -52,13 +52,13 @@ async function unzip(file: Blob, limit: number): Promise<string | "tooLarge" | n
       size += part.value.byteLength;
       if (size > limit) {
         await reader.cancel().catch(() => {});
-        return "tooLarge";
+        return { why: "tooLarge" };
       }
       text += decoder.decode(part.value, { stream: true });
     }
-    return text + decoder.decode();
+    return { text: text + decoder.decode() };
   } catch {
-    return null;
+    return { why: "notReplay" };
   }
 }
 
@@ -115,11 +115,11 @@ function recordingOf(body: Fields): ReplayRecording | null {
 /** Reads a replay file. `limit` is how many bytes it may unzip to; a test gives a small one. */
 export async function openReplayFile(file: Blob, limit = MAX_PLAIN_BYTES): Promise<OpenedReplay> {
   if (file.size > MAX_FILE_BYTES) return { ok: false, why: "tooLarge" };
-  const text = await unzip(file, limit);
-  if (text === "tooLarge") return { ok: false, why: "tooLarge" };
+  const unzipped = await unzip(file, limit);
+  if ("why" in unzipped) return { ok: false, why: unzipped.why };
   let body: unknown;
   try {
-    body = JSON.parse(text ?? "");
+    body = JSON.parse(unzipped.text);
   } catch {
     return { ok: false, why: "notReplay" };
   }

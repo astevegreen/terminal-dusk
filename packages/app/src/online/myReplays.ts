@@ -31,7 +31,7 @@ function replays(body: unknown, playerId: string, since: number, kept: number): 
     if (game.status.kind !== "over" || isVoided(game.status)) continue;
     list.push(game);
   }
-  return list.sort(newestFirst).filter((game, place) => place < kept || game.updatedAt >= since);
+  return list.toSorted(newestFirst).filter((game, place) => place < kept || game.updatedAt >= since);
 }
 
 /**
