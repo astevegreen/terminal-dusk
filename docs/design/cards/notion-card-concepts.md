@@ -362,7 +362,7 @@ Rows: 108 (108 active, 0 archived). By status: Promoted 5, Draft 91, Idea 12.
 ### September 11
 
 - **Side:** Neutral · **Ops:** 1 · **Status:** Draft
-- **Effect:** e2-neu-002 · Opener. Design: Shock to both: each side 1. The era's opening card if the owner wants one (owner question). Playable: marker "shock"; spend lio 1; spend sae 1
+- **Effect:** e2-neu-002 · Opener. Design: Shock to both: each side 1. The era opener if the owner wants one (owner question). Playable: marker "shock"; spend lio 1; spend sae 1
 - **History note:** On 11 September 2001 hijacked airliners were crashed into the World Trade Center in New York and the Pentagon, killing thousands of people.
 
 ### Smartphones and Social Networks
@@ -507,7 +507,7 @@ Rows: 108 (108 active, 0 archived). By status: Promoted 5, Draft 91, Idea 12.
 ### Global Financial Crisis
 
 - **Side:** SAE · **Ops:** 2 · **Status:** Draft
-- **Effect:** e3-sae-001 · Swing (both). Design: Both sides -1 Ops this turn and SAE 1: the crisis is everyone's, the credibility loss is LIO's. Era 3's natural opening card (owner question). Playable: marker "credit crunch"; mod both -1 min 1 (turn); spend sae 1
+- **Effect:** e3-sae-001 · Swing (both). Design: Both sides -1 Ops this turn and SAE 1: the crisis is everyone's, the credibility loss is LIO's. Era 3's natural era opener (owner question). Playable: marker "credit crunch"; mod both -1 min 1 (turn); spend sae 1
 - **History note:** Lehman Brothers filed for bankruptcy on 15 September 2008, the largest in US history, and the first G20 leaders' summit met in Washington in November 2008 to coordinate the response.
 
 ### Hong Kong Security Law
