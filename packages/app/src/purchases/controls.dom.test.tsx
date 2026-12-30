@@ -79,6 +79,14 @@ describe("the purchase controls (#685)", () => {
     },
   );
 
+  it("neither opens sign-in nor calls it a failure when a payment made in another tab is on its way", async () => {
+    const unlock = () => Promise.resolve<PurchaseResult>({ status: "arriving" });
+    const { openSignIn } = await show({ unlock }, <BuyButton />);
+    await press("Get the Full Game");
+    expect(openSignIn).not.toHaveBeenCalled();
+    expect(screen.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it("takes a player whose sign-in the server refuses at the buy button to sign-in", async () => {
     const unlock = () => Promise.resolve<PurchaseResult>({ status: "refused", code: "notSignedIn" });
     const { openSignIn } = await show({ unlock }, <BuyButton />);

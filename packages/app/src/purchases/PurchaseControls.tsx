@@ -66,7 +66,8 @@ export function BuyButton({ auto = false }: Readonly<{ auto?: boolean }>) {
   const buy = async (from: PurchaseDesk): Promise<Answer> => {
     const result = await from.purchases.unlock();
     if (result.status === "refused" && result.code !== "notSignedIn") return { refused: result.code };
-    if (result.status !== "opened") from.openSignIn({ kind: "buy" });
+    // "arriving" needs no words here: every screen with this button says so once the desk's `arrival` does.
+    if (result.status === "signIn" || result.status === "refused") from.openSignIn({ kind: "buy" });
     return null;
   };
   const press = (from: PurchaseDesk): void => void ask(() => buy(from));
@@ -87,16 +88,17 @@ export function BuyButton({ auto = false }: Readonly<{ auto?: boolean }>) {
   );
 }
 
+const restoreFrom = async ({ purchases }: PurchaseDesk): Promise<Answer> => {
+  await purchases.restore();
+  return "restored";
+};
+
 /** Restore purchase, and the gift code field where the Platform takes codes. Nothing where it sells nothing. */
 export function RestoreAndRedeem() {
   const desk = useContext(PurchaseDeskContext);
   const { busy, answer, ask } = useRequest();
   if (!desk) return null;
   const { purchases } = desk;
-  const restore = async (): Promise<Answer> => {
-    await purchases.restore();
-    return "restored";
-  };
   const redeem = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -120,7 +122,12 @@ export function RestoreAndRedeem() {
         type="button"
         style={TAP}
         disabled={busy}
-        onClick={() => void ask(restore, () => desk.openSignIn({ kind: "restore" }))}
+        onClick={() =>
+          void ask(
+            () => restoreFrom(desk),
+            () => desk.openSignIn({ kind: "restore" }),
+          )
+        }
       >
         {text.RESTORE}
       </button>
@@ -176,14 +183,27 @@ export function AccountPurchases() {
   );
 }
 
-/** What the app says after a return from the payment page until the purchase is there (the home screen's notice). */
-export function PurchaseNotice({ arrival, onRestore }: Readonly<{ arrival: PurchaseArrival; onRestore: () => void }>) {
-  if (arrival === "none") return null;
+/** What the app says after a return from the payment page until the purchase is there (the home screen's notice). Its
+ *  Restore purchase takes a player who is signed out to sign-in, as the offer's does. */
+export function PurchaseNotice({ arrival }: Readonly<{ arrival: PurchaseArrival }>) {
+  const desk = useContext(PurchaseDeskContext);
+  const { busy, ask } = useRequest();
+  if (arrival === "none" || desk === null) return null;
   return (
     <div className={arrival === "late" ? "purchase-late" : undefined}>
       <Arriving arrival={arrival} />
       {arrival === "late" && (
-        <button type="button" style={TAP} onClick={onRestore}>
+        <button
+          type="button"
+          style={TAP}
+          disabled={busy}
+          onClick={() =>
+            void ask(
+              () => restoreFrom(desk),
+              () => desk.openSignIn({ kind: "restore" }),
+            )
+          }
+        >
           {text.RESTORE}
         </button>
       )}

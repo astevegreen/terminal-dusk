@@ -111,3 +111,21 @@ test("back from paying, the home panel says so, fits, and nothing is for sale un
   await expect(page.getByRole("button", { name: "Restore purchase" })).toBeVisible();
   await shoot(page, testInfo, "purchases", "home-late");
 });
+
+test("a payment outlives a reload, and a checkout left unpaid does not stop buying", async ({ page }) => {
+  const offered = page.getByRole("button", { name: "The Full Game", exact: true });
+  const offer = await openOffer(page, BUYER_PAGE);
+  await offer.getByRole("button", { name: "Get the Full Game" }).click();
+  await page.waitForURL("**/pay/?_ptxn=txn_test1");
+  await page.goto(BUYER_PAGE);
+  await expect(offered).toBeVisible();
+  await expect(page.getByText(ARRIVAL.waiting)).toHaveCount(0);
+
+  // The address the pay page comes back to once that checkout is paid.
+  await page.goto(`${BUYER_PAGE}?purchase=done&txn=txn_test1`);
+  await expect(page.getByText(ARRIVAL.waiting)).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${BUYER_PAGE}$`));
+  await page.reload();
+  await expect(page.getByText(ARRIVAL.waiting)).toBeVisible();
+  await expect(offered).toHaveCount(0);
+});

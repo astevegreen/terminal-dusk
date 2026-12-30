@@ -55,7 +55,7 @@ test("the pay page starts Paddle's test mode, and closing the checkout returns t
   expect(seen).toEqual({
     environment: "sandbox",
     token: "made-up-for-this-test",
-    success: new URL("/?purchase=done", app.url).href,
+    success: new URL("/?purchase=done&txn=txn_test1", app.url).href,
   });
   await page.evaluate(() => (window as unknown as Seen).paddleOptions!.eventCallback({ name: "checkout.closed" }));
   await page.waitForURL(new URL("/", app.url).href);

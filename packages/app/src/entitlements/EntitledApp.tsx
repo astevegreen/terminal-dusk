@@ -24,7 +24,7 @@ function SignedApp({ online, ...props }: Readonly<EntitledAppProps & { online: O
   const [{ signIn, entitlements, bought }] = useState(() => {
     const made = createSignIn({ auth: online.auth, store: online.store, now: props.clock });
     const read = createEntitlementSession({ endpoint: online.auth, signIn: made });
-    const account = { endpoint: online.auth, accessToken: () => made.accessToken(), entitlements: read };
+    const account = { endpoint: online.auth, accessToken: () => made.accessToken(), entitlements: read, signIn: made };
     return { signIn: made, entitlements: read, bought: online.purchases?.(account) };
   });
   const getArrival = bought?.getArrival ?? noArrival;
@@ -55,7 +55,7 @@ function SignedApp({ online, ...props }: Readonly<EntitledAppProps & { online: O
       {...(bought ? { purchases: bought } : {})}
       notice={
         <>
-          <PurchaseNotice arrival={arrival} onRestore={reload} />
+          <PurchaseNotice arrival={arrival} />
           {/* Every look for a purchase on its way is such a check, and the line above already says so. */}
           {!(arrival === "waiting" && state === "loading") && (
             <EntitlementNotice state={state} known={known} onRetry={reload} />
