@@ -164,8 +164,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - In the tutorial's turns 2 and 3 nothing shows both lead cards: the Lead cards panel is off whenever there is a coach
   (`withoutOpeningPanel` in `packages/app/src/vsAi/VsAiScreen.tsx`), though the coach explains the picks only in turn 1. A
   tester was "suddenly spending points" from another card. [24 Dec 2026, playtest round 6]
-- A country out of reach for placing just dims: its box gives no reason, as it does for one that costs too much or is
-  closed (`packages/app/src/game/choiceReasons.ts`). [24 Dec 2026, playtest round 6]
 - More small wording and layout faults: Credibility can read "5 of 2" (`credibility` words, `packages/app/src/displayText.ts:153`);
   "4+ needs a draw of 4 or more" shows when no target is marked 4+ (`packages/app/src/promptChoices.tsx:105`); the gift code box is an unstyled
   white field (`packages/app/src/purchases/PurchaseControls.tsx`); at Fast, the rival's opening bid shows for one beat.

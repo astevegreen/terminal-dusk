@@ -2,7 +2,7 @@
 // (cards/cards.tsx, the real game view on the six-region map): at Escalation 3 a realignment's countries in the first
 // closed region dim, say "Closed while Escalation is 3 or more" on a hover, and in the details box a tap opens, which
 // lies wholly on the screen; with 1 point left, a placing in a country SAE controls says "Not enough points" the same
-// way; neither tap answers. (The tutorial coach's reason above the hand: tutorial.e2e.ts.)
+// way, and one out of reach says so; no tap answers. (The tutorial coach's reason above the hand: tutorial.e2e.ts.)
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import type { CardsChange, CardsPage } from "./cards/cards.tsx";
@@ -68,6 +68,34 @@ test("a placing the point left does not pay for dims and says Not enough points"
   for (const button of await dimmed.locator("button").all()) {
     await expect(button).toHaveAttribute("title", /\. Not enough points$/);
   }
+});
+
+test("a country out of reach for placing dims and says why, zoomed in too", async ({ page }) => {
+  await openCardsPage(page);
+  await show(page, { ask: "placeFew" });
+  const far = map(page).locator(".dm-marker[data-why]");
+  await expect(far.first()).toBeAttached();
+  const country = (await far.first().getAttribute("data-country"))!;
+  await expectTapSays(page, country, "Out of reach: place next to your influence");
+  // All the way in, the box still opens whole beside its country.
+  await zoomDeep(page, map(page));
+  const view = (await map(page).locator(".dm-view").boundingBox())!;
+  const inside = await far.evaluateAll((all, v) => {
+    const shown = all.find((m) => {
+      const r = m.querySelector(".dm-plaque")!.getBoundingClientRect();
+      const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+      const on = document.elementFromPoint(x, y)?.closest(".dm-marker") === m;
+      return on && x > v.x + 60 && x < v.x + v.width - 60 && y > v.y + 60 && y < v.y + v.height - 60;
+    });
+    return shown?.getAttribute("data-country") ?? null;
+  }, view);
+  expect(inside, "an out of reach country on the zoomed view").not.toBeNull();
+  await tapMiddle(page, map(page).locator(`.dm-marker[data-country="${inside}"]`));
+  const line = map(page).locator(".dm-details-why");
+  await expect(line).toHaveText(/^Out of reach: /);
+  await expect(line).toBeInViewport({ ratio: 1 });
+  const dir = process.env["SHOTS_DIR"];
+  if (dir !== undefined) await page.screenshot({ path: `${dir}/reach-${page.viewportSize()!.width}.png` });
 });
 
 // A keyboard-only player reaches a dimmed country's reason by Tab (#916 follow-up): the country takes focus, its name

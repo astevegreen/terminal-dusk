@@ -10,7 +10,7 @@ export { OWNER_KEPT_REPLAYS, REPLAY_KEEP_MS } from "./replayKeep.ts";
 export { hostLegalAnswers } from "./hostLegal.ts";
 export { choiceNotesIn } from "./choiceNotes.ts";
 export type { ChoiceNote, NoteOf } from "./choiceNotes.ts";
-export { closedChoices, unavailableIn } from "./unavailable.ts";
+export { closedChoices, outOfReachChoices, unavailableIn } from "./unavailable.ts";
 export type { ClosedChoice, Unavailable } from "./unavailable.ts";
 export { eventSpendNow } from "./eventSpend.ts";
 export { handPointsIn } from "./handPoints.ts";

@@ -3,7 +3,16 @@
 // with the waiting decision it names, in that card's era's theme, and a log naming cards, through `window.cardsPage`. So every card of every
 // era is opened whole at both sizes without playing a game to reach it. Each change draws at once (flushSync), so the
 // test measures the screen straight after.
-import type { AbilityState, ActiveModifier, AnswerValue, CardId, Decision, EraId, Side } from "@terminal-dusk/engine";
+import type {
+  AbilityState,
+  ActiveModifier,
+  AnswerValue,
+  CardId,
+  Decision,
+  EraId,
+  PointsAction,
+  Side,
+} from "@terminal-dusk/engine";
 import type { Frame } from "@terminal-dusk/host";
 import { firstDeckCardName, firstDeckCardRules, firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { eraText, mapNames } from "../../src/displayText.ts";
@@ -21,6 +30,7 @@ export type CardsAsk =
   | "menu"
   | "place"
   | "placeOne"
+  | "placeFew"
   | "order"
   | "realign"
   | "yesNo"
@@ -38,6 +48,8 @@ export type CardsChange = {
   discard?: CardId[];
   removed?: CardId[];
   ask?: CardsAsk;
+  /** With `ask: "menu"`, the actions the menu offers; left out, all of them. */
+  actions?: PointsAction[];
   /** The side at the screen; left out, as it was (LIO). */
   human?: Side;
   /** The card whose effect asks the waiting decision (the resolution stack's program source), or none (#776). */
@@ -86,6 +98,13 @@ const DECISIONS: Record<NonNullable<CardsAsk>, Decision> = {
   },
   place: { id: "ask-place", side: "lio", kind: "placeInfluence", options: { points: 3, countries } },
   placeOne: { id: "ask-place-one", side: "lio", kind: "placeInfluence", options: { points: 1, countries } },
+  // Only the first country in reach: the others with none of LIO's influence are out of reach.
+  placeFew: {
+    id: "ask-place-few",
+    side: "lio",
+    kind: "placeInfluence",
+    options: { points: 3, countries: countries.slice(0, 1) },
+  },
   order: { id: "ask-order", side: "lio", kind: "rivalEventOrder", options: {} },
   realign: { id: "ask-realign", side: "lio", kind: "realign", options: { attempts: 3, targets: countries } },
   yesNo: { id: "ask-yesno", side: "lio", kind: "yesNo", options: {} },
@@ -100,6 +119,14 @@ const DECISIONS: Record<NonNullable<CardsAsk>, Decision> = {
     options: { from: "hand", uses: { own: ["event", "points"], rival: ["points"], neutral: ["event", "points"] } },
   },
 };
+
+/** The decision `ask` names, its menu offering only `actions` when given. */
+function decisionFor(ask: NonNullable<CardsAsk>, actions: PointsAction[] | undefined): Decision {
+  const asked = DECISIONS[ask];
+  return ask === "menu" && actions !== undefined && "actions" in asked.options
+    ? ({ ...asked, options: { ...asked.options, actions } } as Decision)
+    : asked;
+}
 
 /** LIO's own state with `hand` as its hand and `shown` as the rival's cards it knows, or as they were. */
 const mineWith = (frame: Frame, hand: CardId[] | undefined, shown: CardId[] | undefined): Frame["view"]["mine"] => {
@@ -156,7 +183,7 @@ const page: CardsPage = {
     const snapshot = view.snapshot();
     const frame: Frame = snapshot.frame ?? start;
     let decision = frame.decision;
-    if (ask !== undefined) decision = ask === null ? null : DECISIONS[ask];
+    if (ask !== undefined) decision = ask === null ? null : decisionFor(ask, change.actions);
     const was = frame.view.public;
     const pub = {
       ...withMap(was, noMap),

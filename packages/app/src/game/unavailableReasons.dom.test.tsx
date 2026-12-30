@@ -127,6 +127,33 @@ describe("a country in a region Escalation closed", () => {
   });
 });
 
+describe("a country out of reach for placing", () => {
+  // LIO has influence in w1, w2, w3 and e1 of the fixture's map; Dunmoor (e2) is empty, and the placing leaves it out.
+  const placing: Decision = {
+    id: "d3",
+    side: "lio",
+    kind: "placeInfluence",
+    options: { points: 2, countries: ["w1", "e1", "w2", "w3"] },
+  };
+  const why = "Out of reach: place next to your influence";
+
+  it("dims, says why on a hover and to a screen reader, and answers nothing", async () => {
+    await draw(asking(placing));
+    const button = marker("e2").querySelector("button")!;
+    expect(marker("e2").dataset.pick).toBe("dim");
+    expect(button.title).toBe(`Dunmoor. ${why}`);
+    expect(button.querySelector(".dm-sr")!.textContent).toMatch(new RegExp(`\\. ${why}$`));
+    await act(async () => button.click());
+    expect(sent).toEqual([]);
+    expect(page.querySelectorAll("[data-why]")).toHaveLength(1);
+  });
+
+  it("says nothing in Test mode, which offers every choice so the rules refuse it", async () => {
+    await draw(asking(placing), { everyChoice: true });
+    expect(page.querySelector("[data-why]")).toBeNull();
+  });
+});
+
 describe("a placing the points left do not pay for", () => {
   // SAE controls Birchmark (e1): SAE 2 against LIO 1 at stability 1, so a placing there costs 2.
   const placing: Decision = {

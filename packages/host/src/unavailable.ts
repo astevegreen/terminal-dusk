@@ -16,6 +16,13 @@ export type ClosedChoice = { country: CountryId; why: string };
 /** A placing the points left do not pay for: one influence costs 2 where the rival controls the country. */
 export const NOT_ENOUGH_POINTS = "Not enough points";
 
+/** A country the side has no influence in or next to. */
+export const OUT_OF_REACH = "Out of reach: place next to your influence";
+
+/** A country next to one this very play placed in: a play's own influence opens no neighbours to it (the engine's
+ *  placing.ts), so it is the next play that reaches there. */
+export const IN_REACH_LATER = "In reach only from your next play";
+
 /** A region Escalation closed to interventions and realignments, from `level` on. */
 export const closedLine = (level: number): string => `Closed while Escalation is ${level} or more`;
 
@@ -78,5 +85,29 @@ export function closedChoices(frame: Frame): ClosedChoice[] {
   return countries.flatMap((country) => {
     const why = closedWhy(state, country);
     return why === null ? [] : [{ country, why }];
+  });
+}
+
+/**
+ * The map's countries the frame's placing leaves out because the side cannot reach them, in map order, each with its
+ * line. Not those the card's own limit leaves out, which no influence would open to it; nor one the side has influence
+ * in, which it reaches: that one has had its one influence from the card (`oncePerCountry`). Empty for any other
+ * decision, and in the opening before turn 1, whose countries are a list of its own.
+ */
+export function outOfReachChoices(frame: Frame): ClosedChoice[] {
+  const { decision } = frame;
+  const state = frame.view.public;
+  if (decision?.kind !== "placeInfluence" || !("countries" in decision.options) || state.opening !== undefined)
+    return [];
+  const { side } = decision;
+  const listed = new Set(decision.options.countries);
+  const has = new Set((state.influence ?? []).filter((entry) => entry[side] > 0).map((entry) => entry.country));
+  const countries = insideSpendLimit(
+    state,
+    (state.map?.countries ?? []).map((c) => c.id),
+  );
+  return countries.flatMap((country) => {
+    if (listed.has(country) || has.has(country)) return [];
+    return [{ country, why: placementCost(state, side, country) === null ? OUT_OF_REACH : IN_REACH_LATER }];
   });
 }
