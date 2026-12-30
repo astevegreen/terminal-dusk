@@ -98,8 +98,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - Rarely, when a frame holds both an era's scoring and the next turn's card move of the score, and the scoring moved
   nothing, the scoring walk's marker already shows the card's move (`placeAt`, `packages/app/src/game/ScoringWalk.tsx:188`).
   [25 Dec 2026, card overhaul]
-- The mouse wheel over a lasting chip doesn't zoom the map: the chips (`packages/app/src/game/lastingChips.tsx`) lie
-  outside the element that listens (`map/mapControl.ts:251`). [25 Dec 2026, #1305]
 - One late tutorial tip (turn 3, card folded, a map full of glowing countries) has no free spot on a phone, so the coach
   sits over some of them; phones narrower than 844 px were not sized for. [25 Dec 2026, #1306]
 - The tutorial's reading of a card's points (`packages/host/src/tutorial/livePoints.ts`) ignores a spend's limits, and
