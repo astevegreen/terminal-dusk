@@ -22,13 +22,16 @@ describe("who owns the Full Game", () => {
 });
 
 describe("what the offer promises", () => {
-  it("names the 20 online games and ranked, and says what stays free", () => {
-    expect(OFFER_TEXT).toMatch(/^Play up to 20 online games at once, and play ranked\./);
+  it("names the 20 online games, the 20 games against the AI and ranked, and says what stays free", () => {
+    expect(OFFER_TEXT).toMatch(
+      /^Play up to 20 online games at once, keep up to 20 unfinished games against the AI, and play ranked\./,
+    );
     expect(OFFER_TEXT).toContain("Every game against the AI is free, in every era");
+    expect(OFFER_TEXT).toContain("Free players keep one unfinished game against the AI");
     expect(OFFER_TEXT).toContain("one online game with a friend at a time");
   });
 
-  it("names no price, no end after Era 1, and nothing that is not built: many saves, kept replays", () => {
+  it("names no price, no end after Era 1, and nothing that is not built: kept replays, replay files", () => {
     expect(OFFER_TEXT).not.toMatch(/[$€£]|price|Era 1|Thaw|ends|save|replay/i);
   });
 });

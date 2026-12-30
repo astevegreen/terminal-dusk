@@ -112,7 +112,7 @@ describe("each entry opens what its old button opened (#769)", () => {
 describe("the short game with a saved game on the device (playtest, 27 Dec 2026)", () => {
   it("offers the saved game on the side picker and opens it from there", async () => {
     const store = memoryStore();
-    await saveAiGame(store, {
+    await saveAiGame(store, 0, {
       v: 1,
       ruleset: appGames.freeMapGame.ruleset.id,
       game: "freeMapGame",
@@ -186,10 +186,15 @@ describe("the AI difficulty chosen on the home panel (#508, #769)", () => {
 
   it("never restarts a running game when the saved difficulty is read late, and never overrides a pick", async () => {
     let answer: (saved: string) => void = () => {};
-    const slow: KeyValueStore = { ...memoryStore(), get: () => new Promise((resolve) => (answer = resolve)) };
+    const store = memoryStore();
+    const slow: KeyValueStore = {
+      ...store,
+      get: (key) => (key === "vsAi.difficulty" ? new Promise((resolve) => (answer = resolve)) : store.get(key)),
+    };
     await mount({ store: slow });
     await press(SHORT_GAME);
     await press("Play as LIO");
+    expect(made).toHaveLength(1);
     await act(async () => answer("hard"));
     await settle();
     expect(made.map((o) => o.tier)).toEqual(["medium"]);

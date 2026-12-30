@@ -24,7 +24,8 @@ import { PurchaseDeskContext } from "./purchases/desk.ts";
 import type { SignInReason } from "./purchases/desk.ts";
 import { TutorialNudge, useTutorialNudge } from "./tutorial/tutorialNudge.tsx";
 import { useAiTier } from "./vsAi/difficulty.tsx";
-import type { SavedAiGame } from "./vsAi/savedGame.ts";
+import { FREE_SAVED_GAMES, OWNER_SAVED_GAMES } from "./vsAi/savedGame.ts";
+import type { KeptAiGame, SavedAiGame } from "./vsAi/savedGame.ts";
 import type { VsAiGame } from "./vsAi/VsAiScreen.tsx";
 
 export type AppProps = {
@@ -111,8 +112,8 @@ export function App({
   // What Continue game opened: an online game's match id, or a saved game against the AI on its entry's screen.
   const [openMatch, setOpenMatch] = useState<string | null>(null);
   // `times` counts the openings, so a game continued from another continued game's screen opens a screen of its own.
-  const [resumed, setResumed] = useState<{ saved: SavedAiGame; entry: AiEntry; times: number } | null>(null);
-  const continueAi = (saved: SavedAiGame, entry: AiEntry): void => {
+  const [resumed, setResumed] = useState<{ saved: KeptAiGame; entry: AiEntry; times: number } | null>(null);
+  const continueAi = (saved: KeptAiGame, entry: AiEntry): void => {
     setResumed((was) => ({ saved, entry, times: (was?.times ?? 0) + 1 }));
     setScreen(entry);
   };
@@ -140,11 +141,11 @@ export function App({
     () => playerGames({ game, mapGame, freeGame, futureGame, freeMapGame }),
     [game, mapGame, freeGame, futureGame, freeMapGame],
   );
-  // The side picker's way to the saved game.
+  // The side picker's way to a saved game.
   const continuing = useMemo(
     () => ({
       canOpen: (saved: SavedAiGame) => entryOfSave(saved, aiGames) !== null,
-      open: (saved: SavedAiGame) => {
+      open: (saved: KeptAiGame) => {
         const entry = entryOfSave(saved, aiGames);
         if (entry !== null) continueAi(saved, entry);
       },
@@ -177,7 +178,7 @@ export function App({
     () => (online ? replayLoader(online.auth, () => Promise.resolve(null)) : undefined),
     [online],
   );
-  // Continue game, and the screens it opens: an online game, or the saved game against the AI on its own entry.
+  // Continue game, and the screens it opens: an online game, or a saved game against the AI on its own entry.
   const continuePage = (): ReactNode => (
     <ContinueScreen
       store={store}
@@ -212,6 +213,8 @@ export function App({
         {...(store ? { store } : {})}
         {...(resume ? { resume } : {})}
         continuing={continuing}
+        // Saved games past a free player's one stay after a refund; only new ones are limited.
+        keeps={owns ? OWNER_SAVED_GAMES : FREE_SAVED_GAMES}
         onBack={goHome}
         onHome={goHome}
       />

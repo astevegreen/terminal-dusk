@@ -71,7 +71,7 @@ const app = (store: ReturnType<typeof memoryStore>, online?: OnlineSetup) => (
 describe("the home menu's Continue game", () => {
   it("opens the saved game against the AI where it stands, with no side picker", async () => {
     const store = memoryStore();
-    await saveAiGame(store, SAVED);
+    await saveAiGame(store, 0, SAVED);
     await render(app(store));
     await press("Continue game");
     await settle();

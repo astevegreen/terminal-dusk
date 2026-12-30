@@ -9,13 +9,14 @@ import { testScreen } from "../test/screen.ts";
 import { REMOVE_SAVED, SAVED_GAME_STUCK } from "../refusalText.ts";
 import { saveAiGame } from "./savedGame.ts";
 import { readSavedGame } from "./test/readSavedGame.ts";
-import type { SavedAiGame } from "./savedGame.ts";
+import type { KeptAiGame } from "./savedGame.ts";
 import { standInAi } from "./test/standInAi.ts";
 import { VsAiScreen } from "./VsAiScreen.tsx";
 
 const { screen, render, press, button } = testScreen();
 const clock = (): number => 1_700_000_000_000;
-const SAVED: SavedAiGame = {
+const SAVED: KeptAiGame = {
+  slot: 0,
   v: 1,
   ruleset: firstDeckRuleset.id,
   game: "mapGame",
@@ -25,7 +26,12 @@ const SAVED: SavedAiGame = {
   aiSeed: 3,
   moves: [],
 };
-const screenOf = (props: { resume?: SavedAiGame; store?: ReturnType<typeof memoryStore> }) => (
+const withoutSlot = (kept: KeptAiGame): Partial<KeptAiGame> => {
+  const saved: Partial<KeptAiGame> = { ...kept };
+  delete (saved as { slot?: number }).slot;
+  return saved;
+};
+const screenOf = (props: { resume?: KeptAiGame; store?: ReturnType<typeof memoryStore> }) => (
   <VsAiScreen
     clock={clock}
     newSeed={() => "fresh-seed-b2"}
@@ -44,7 +50,7 @@ describe("continuing a saved game against the AI", () => {
   });
 
   it("goes to the side picker from New game when the saved game cannot be opened", async () => {
-    const broken: SavedAiGame = {
+    const broken: KeptAiGame = {
       ...SAVED,
       moves: [{ side: "sae", decisionId: "no-such-decision", expectedSeq: 0, value: { kind: "yesNo", yes: true } }],
     };
@@ -57,14 +63,14 @@ describe("continuing a saved game against the AI", () => {
 
   it("says a saved game that cannot be opened is still there, and removes it only when asked", async () => {
     const store = memoryStore();
-    const broken: SavedAiGame = {
+    const broken: KeptAiGame = {
       ...SAVED,
       moves: [{ side: "sae", decisionId: "no-such-decision", expectedSeq: 0, value: { kind: "yesNo", yes: true } }],
     };
-    await saveAiGame(store, broken);
+    await saveAiGame(store, 0, broken);
     await render(screenOf({ resume: broken, store }));
     expect(screen.querySelector('[role="alert"]')?.textContent).toBe(SAVED_GAME_STUCK);
-    expect(await readSavedGame(store)).toEqual(broken);
+    expect(await readSavedGame(store)).toEqual(withoutSlot(broken));
     await press(REMOVE_SAVED);
     expect(await readSavedGame(store)).toBeNull();
     expect(button("Play as LIO")).toBeDefined();

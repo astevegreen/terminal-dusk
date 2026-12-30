@@ -1,6 +1,7 @@
-// The unfinished game against the AI kept on the device, so Continue game has one to open (docs/design/screen-layout.md,
-// "Home menu screens"). One save only: the moves the host accepted, with the seeds, side, difficulty and which game it
-// is. A resumed game replays the moves through the host (transport/localMatch.ts), so the app never stores GameState.
+// The unfinished games against the AI kept on the device, so Continue game has them to open (docs/design/screen-layout.md,
+// "Home menu screens"): one for a free player, up to 20 for an owner of the Full Game. Each has a slot, a storage key of
+// its own, so a running game writes to its own save only; placeOfNewGame.ts chooses a new game's slot. A save is the
+// moves the host accepted, with the seeds, side, difficulty and which game it is. A resumed game replays the moves through the host (transport/localMatch.ts), so the app never stores GameState.
 //
 // A save names the ruleset it was played under. After a rules change its moves would mean something else, so it is never
 // replayed: the player is told (home/ContinueScreen.tsx), and it stays until they remove it or a new game replaces it.
@@ -14,8 +15,14 @@ import type { LocalMove } from "../transport/localMatch.ts";
 import type { AiTier } from "./aiOpponent.ts";
 import { AI_TIERS } from "./difficulty.tsx";
 
-/** The storage key of the saved game (Platform.storage, Decision 7), beside `vsAi.difficulty`. */
-export const SAVED_AI_GAME_KEY = "vsAi.savedGame";
+/** How many unfinished games are kept: a free player's one, and an owner's (docs/architecture.md, "The free and paid
+ *  limits"). An owner's number is also how many slots there are, for everybody. */
+export const FREE_SAVED_GAMES = 1;
+export const OWNER_SAVED_GAMES = 20;
+
+/** The storage key of a slot, from 0 (Platform.storage, Decision 7). The first is the one save of earlier versions, so
+ *  a game saved then is still there. */
+export const savedAiGameKey = (slot: number): string => (slot === 0 ? "vsAi.savedGame" : `vsAi.savedGame.${slot + 1}`);
 
 /** The games a save may name: the `saveKey` of the games the home menu's AI entries open (appGames.ts). */
 export const SAVED_GAMES = ["mapGame", "freeMapGame", "futureGame"] as const;
@@ -40,7 +47,16 @@ export type SavedAiGame = {
   gameSeed: string;
   aiSeed: number;
   moves: readonly LocalMove[];
+  /** When it was last saved, in milliseconds; a save from before this was kept has none. */
+  savedAt?: number;
 };
+
+/** A saved game with the slot it is kept in. */
+export type KeptAiGame = SavedAiGame & Readonly<{ slot: number }>;
+/** What a slot in use holds: a game, or one from other rules, of which nothing else is known. */
+export type KeptSave = KeptAiGame | Readonly<{ slot: number; kind: typeof OTHER_RULES }>;
+
+export const isFromOtherRules = (kept: KeptSave): kept is Exclude<KeptSave, KeptAiGame> => "kind" in kept;
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 const isSide = (v: unknown): v is Side => v === "lio" || v === "sae";
@@ -67,7 +83,7 @@ export function parseSavedGame(text: string | null, current: RulesetId): SavedAi
     return null;
   }
   if (!isObject(saved) || saved.v !== 1) return null;
-  const { ruleset = LEGACY_RULESET, game, human, tier, gameSeed, aiSeed, moves } = saved;
+  const { ruleset = LEGACY_RULESET, game, human, tier, gameSeed, aiSeed, moves, savedAt } = saved;
   if (typeof ruleset !== "string") return null;
   if (ruleset !== current) return OTHER_RULES;
   const games: readonly unknown[] = SAVED_GAMES;
@@ -75,30 +91,47 @@ export function parseSavedGame(text: string | null, current: RulesetId): SavedAi
   if (!games.includes(game) || !isSide(human) || !tiers.includes(tier)) return null;
   if (typeof gameSeed !== "string" || !isWhole(aiSeed)) return null;
   if (!Array.isArray(moves) || !moves.every(isMove)) return null;
-  return { v: 1, ruleset, game: game as SavedGameKey, human, tier: tier as AiTier, gameSeed, aiSeed, moves };
+  return {
+    v: 1,
+    ruleset,
+    game: game as SavedGameKey,
+    human,
+    tier: tier as AiTier,
+    gameSeed,
+    aiSeed,
+    moves,
+    ...(isWhole(savedAt) ? { savedAt } : {}),
+  };
 }
 
-/** What is saved, for a player of the `current` rules (parseSavedGame); a save that can't be read is removed. */
-export async function readAiGame(
-  store: KeyValueStore,
-  current: RulesetId,
-): Promise<SavedAiGame | typeof OTHER_RULES | null> {
-  const text = await store.get(SAVED_AI_GAME_KEY);
+async function readSlot(store: KeyValueStore, slot: number, current: RulesetId): Promise<KeptSave | null> {
+  const key = savedAiGameKey(slot);
+  const text = await store.get(key);
   const saved = parseSavedGame(text, current);
-  if (saved === null && text !== null) await store.remove(SAVED_AI_GAME_KEY);
-  return saved;
+  if (saved === OTHER_RULES) return { slot, kind: OTHER_RULES };
+  if (saved !== null) return { ...saved, slot };
+  if (text !== null) await store.remove(key);
+  return null;
+}
+
+/** Every slot in use, in slot order, for a player of the `current` rules (parseSavedGame); a save that can't be read is
+ *  removed. All slots are read, whoever asks: a buyer's games can still be finished after a refund. */
+export async function readAiGames(store: KeyValueStore, current: RulesetId): Promise<KeptSave[]> {
+  const slots = Array.from({ length: OWNER_SAVED_GAMES }, (_, slot) => readSlot(store, slot, current));
+  return (await Promise.all(slots)).filter((kept) => kept !== null);
 }
 
 /**
- * Keeps `game` as the one saved game, in place of any other. Resolves to whether the store kept it: a store that
- * drops a write (a private window, a full disk) reads back something else (#1156, P11).
+ * Keeps `game` in `slot`, in place of what was there. Resolves to whether the store kept it: a store that drops a write
+ * (a private window, a full disk) reads back something else (#1156, P11).
  */
-export async function saveAiGame(store: KeyValueStore, game: SavedAiGame): Promise<boolean> {
+export async function saveAiGame(store: KeyValueStore, slot: number, game: SavedAiGame): Promise<boolean> {
+  const key = savedAiGameKey(slot);
   const text = JSON.stringify(game);
-  await store.set(SAVED_AI_GAME_KEY, text);
-  return (await store.get(SAVED_AI_GAME_KEY)) === text;
+  await store.set(key, text);
+  return (await store.get(key)) === text;
 }
 
-export function clearAiGame(store: KeyValueStore): Promise<void> {
-  return store.remove(SAVED_AI_GAME_KEY);
+export function clearAiGame(store: KeyValueStore, slot: number): Promise<void> {
+  return store.remove(savedAiGameKey(slot));
 }

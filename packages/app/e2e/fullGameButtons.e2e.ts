@@ -27,11 +27,13 @@ test("a free player's home has every game unlocked and one entry for the Full Ga
   await shoot(page, testInfo, "free-eras", "free-home");
 });
 
-test("The Full Game opens the offer, which promises online games and ranked, and Back returns home", async ({
+test("The Full Game opens the offer, which promises online games, saved AI games and ranked, and Back returns home", async ({
   page,
 }, testInfo) => {
   const offer = await openOffer(page);
-  await expect(offer).toContainText("Play up to 20 online games at once, and play ranked.");
+  await expect(offer).toContainText(
+    "Play up to 20 online games at once, keep up to 20 unfinished games against the AI, and play ranked.",
+  );
   await expect(offer).toContainText("Every game against the AI is free, in every era");
   await expect(offer).not.toContainText(/Era 1|ends|placeholder/i);
   const back = page.getByRole("button", { name: "Back", exact: true });

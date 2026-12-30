@@ -68,7 +68,7 @@ export const SAVE_REFUSED =
   "This game cannot be saved on this device, so Continue game will not find it. A private window or full storage can cause this.";
 
 /** Shown when a saved game against the AI will not replay under its own rules, so it opens no game. */
-export const SAVED_GAME_STUCK = "Your saved game cannot be opened. A new game takes its place.";
+export const SAVED_GAME_STUCK = "Your saved game cannot be opened.";
 
 /** The button that takes a saved game that cannot be played off the device. */
 export const REMOVE_SAVED = "Remove the saved game";
