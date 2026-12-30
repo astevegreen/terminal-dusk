@@ -1,20 +1,21 @@
 // The HTTP side of the replay Edge Function (docs/architecture.md, Decisions 2, 3 and 5; #811), as plain data in
 // and out so it runs under vitest. For a finished match it serves the replay archive's four client fields (both
 // hands at every step), and never the seed, setup, move log or players. It reads the match row and the archive
-// only; a missing archive within the 5 days is built from the saved match and stored, as at the game's end.
+// only; a missing archive that is still kept is built from the saved match and stored, as at the game's end.
 import type { Ruleset, RulesetId } from "@terminal-dusk/engine";
 import { isVoided } from "@terminal-dusk/host";
 import type { MatchRecord, PlayerId, ReplayArchive } from "@terminal-dusk/host";
 import { buildAndStore, replayExpired, servedReplay } from "./archive.ts";
 import type { ArchiveStore } from "./archiveStore.ts";
 import { jsonObject, preflight, refusal, reply, signedIn } from "./http.ts";
+import type { KeptReplayStore } from "./replayEndStore.ts";
 import type { ReplayRebuilds } from "./replayRebuilds.ts";
 import type { Authenticate, HttpReply, HttpRequest } from "./http.ts";
 import type { LoadedMatch, MatchStore } from "./store.ts";
 
 /**
  * What the handler needs: `authenticate` (the caller's player id for a token, or null), the match store (only
- * read), the archive store, the rulesets it can rebuild with, who may read (`mayReadReplay` when deployed), the
+ * read), the archive store, which old replays an owner keeps, the rulesets it can rebuild with, who may read (`mayReadReplay` when deployed), the
  * rebuilds of missing archives (one per function instance, createReplayRebuilds), the clock, and an optional logger
  * that only ever gets match ids and codes.
  */
@@ -22,6 +23,7 @@ export type ReplayHandlerDeps = {
   authenticate: Authenticate;
   store: MatchStore;
   archives: ArchiveStore;
+  ends: KeptReplayStore;
   ruleset: (id: RulesetId) => Ruleset | undefined;
   mayRead: (caller: PlayerId | null, record: MatchRecord) => boolean;
   rebuilds: ReplayRebuilds;
@@ -51,6 +53,7 @@ const STATUS: Record<ReplayErrorCode, number> = {
 };
 
 const STORAGE_FAILED = "The replay could not be read. Try again.";
+const EXPIRED = "Replays are kept for 5 days after the game ends. This one has expired.";
 const INTERNAL = "Something went wrong on the server. Try again.";
 
 /** Handles one request. It never throws: anything unexpected gives 500 `internalError`. */
@@ -83,17 +86,22 @@ async function handle(deps: ReplayHandlerDeps, request: HttpRequest): Promise<Ht
   if (isVoided(record.status)) {
     return refused(deps, "noReplay", "This game was voided, so it has no replay.", matchId);
   }
-  if (replayExpired(record, deps.now())) {
-    return refused(
-      deps,
-      "replayExpired",
-      "Replays are kept for 5 days after the game ends. This one has expired.",
-      matchId,
-    );
-  }
+  // Past the 5 days only a Full Game owner's last 5 are still kept.
+  const old = replayExpired(record, deps.now());
+  const kept = old ? await attempt(() => deps.ends.keptForOwners([matchId])) : { ok: true as const, value: [matchId] };
+  if (!kept.ok) return refused(deps, "storageFailed", STORAGE_FAILED, matchId);
+  if (!kept.value.includes(matchId)) return refused(deps, "replayExpired", EXPIRED, matchId);
+  return served(deps, loaded.value, old);
+}
+
+/** The finished match's replay, stored or rebuilt. `old`: it is past the 5 days, kept for an owner. */
+async function served(deps: ReplayHandlerDeps, loaded: LoadedMatch, old: boolean): Promise<HttpReply> {
+  const { matchId } = loaded.record;
   const stored = await attempt(() => deps.archives.get(matchId));
   if (!stored.ok) return refused(deps, "storageFailed", STORAGE_FAILED, matchId);
-  const archive = stored.value ?? (await rebuilt(deps, loaded.value));
+  const archive = stored.value ?? (await rebuilt(deps, loaded));
+  // An old one whose file is gone and whose rules this server no longer has can never come back: no use trying again.
+  if (archive === null && old) return refused(deps, "replayExpired", EXPIRED, matchId);
   if (archive === null) return refused(deps, "internalError", INTERNAL, matchId);
   if (archive.matchId !== matchId || !Array.isArray(archive.frames)) {
     return refused(deps, "storageFailed", STORAGE_FAILED, matchId);

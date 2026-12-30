@@ -3,10 +3,11 @@
 // sees it: the drawn map fills the screen with each step's influence and lights the countries that step touched, the
 // thin banner says what the step did (its newest move, and the result on the last step), and since #780 the step
 // controls sit at the hand strip's left end, where the hand would be, with a Hands button that opens both hands
-// (ReplayControls). Close is in the menu and the seed check in the Details panel's This game section.
+// (ReplayControls). Close is in the menu, with an owner's Save replay (saveReplay.tsx), and the seed check in the Details panel's This game section.
 import type { CardId, EraId } from "@terminal-dusk/engine";
 import type { Frame, ReplayFrame } from "@terminal-dusk/host";
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { eraText, mapNames } from "../displayText.ts";
 import { logEntry } from "../eventPresentation.ts";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
@@ -16,6 +17,8 @@ import { GameScreen } from "../game/GameScreen.tsx";
 import { logLines } from "../online/gameText.ts";
 import type { ReplayRecording } from "./recording.ts";
 import { ReplayControls } from "./ReplayControls.tsx";
+import { ReplayGuard } from "./ReplayGuard.tsx";
+import { SaveReplay } from "./saveReplay.tsx";
 import { difficultyText } from "../vsAi/difficulty.tsx";
 import "./replayScreen.css";
 
@@ -28,6 +31,8 @@ export type ReplayScreenProps = {
   /** A card's rules text, shown on a card when it opens; left out, cards show names only. */
   rules?: CardRules | undefined;
   onClose: () => void;
+  /** Set for a replay opened from a file: it is saved already, so there is no Save replay. */
+  fromFile?: boolean;
   /** How long Play waits between steps, in milliseconds; 1500 when left out. */
   stepMs?: number;
 };
@@ -70,12 +75,15 @@ export function ReplayView({
   affiliation,
   rules,
   onClose,
+  save,
   index,
   onGo,
   playing = false,
   onPlay = () => {},
 }: Readonly<
-  Omit<ReplayScreenProps, "stepMs"> & {
+  Omit<ReplayScreenProps, "stepMs" | "fromFile"> & {
+    /** Save replay, under Close in the menu; left out, the replay can't be saved. */
+    save?: ReactNode;
     index: number;
     onGo: (index: number) => void;
     playing?: boolean;
@@ -113,9 +121,12 @@ export function ReplayView({
         onAnswer={undefined}
         refusal={null}
         menu={
-          <button type="button" style={TAP} onClick={onClose}>
-            Close
-          </button>
+          <>
+            <button type="button" style={TAP} onClick={onClose}>
+              Close
+            </button>
+            {save}
+          </>
         }
         foot={<ReplayControls index={index} count={frames.length} playing={playing} onGo={onGo} onPlay={onPlay} />}
         hands={{ lio: lio.hand, sae: sae.hand }}
@@ -130,7 +141,16 @@ export function ReplayView({
   );
 }
 
-export function ReplayScreen({ stepMs = 1500, ...props }: Readonly<ReplayScreenProps>) {
+/** The viewer, or a line saying so when the recording can't be drawn. */
+export function ReplayScreen(props: Readonly<ReplayScreenProps>) {
+  return (
+    <ReplayGuard onClose={props.onClose}>
+      <ReplaySteps {...props} />
+    </ReplayGuard>
+  );
+}
+
+function ReplaySteps({ stepMs = 1500, fromFile = false, ...props }: Readonly<ReplayScreenProps>) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const last = props.recording.frames.length - 1;
@@ -147,6 +167,7 @@ export function ReplayScreen({ stepMs = 1500, ...props }: Readonly<ReplayScreenP
   const view = (
     <ReplayView
       {...props}
+      save={fromFile ? undefined : <SaveReplay recording={props.recording} />}
       index={index}
       onGo={(to) => {
         setPlaying(false);

@@ -136,6 +136,7 @@ await onLocalStack("the replay handler's 5-day limit on the local Supabase stack
           authenticate: supabaseAuthenticate(game.service),
           store: new SupabaseStore(game.service),
           archives: new SupabaseArchiveStore(game.service),
+          ends: new SupabaseStore(game.service),
           ruleset: (id: string) => (id === firstDeckRuleset.id ? firstDeckRuleset : undefined),
           mayRead: mayReadReplay,
           rebuilds: createReplayRebuilds({ now: () => endedAt + offset }),

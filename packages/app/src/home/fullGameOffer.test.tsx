@@ -1,5 +1,5 @@
-// The Full Game offer (#647, #685): it promises only what the purchase unlocks today, starting online games and playing
-// ranked (owner, 27 Dec 2026), and who is offered it.
+// The Full Game offer (#647, #685): it promises only what the purchase unlocks today, many games at once, ranked,
+// kept replays and replay files (owner, 27 Dec 2026), and who is offered it.
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ownsGame } from "../entitlements/owned.ts";
@@ -22,17 +22,17 @@ describe("who owns the Full Game", () => {
 });
 
 describe("what the offer promises", () => {
-  it("names the 20 online games, the 20 games against the AI and ranked, and says what stays free", () => {
+  it("names the 20 online games, the 20 games against the AI, ranked and the replays, and says what stays free", () => {
     expect(OFFER_TEXT).toMatch(
-      /^Play up to 20 online games at once, keep up to 20 unfinished games against the AI, and play ranked\./,
+      /^Play up to 20 online games at once, keep up to 20 unfinished games against the AI, play ranked, keep your last 5 online replays, and save any replay to a file\./,
     );
     expect(OFFER_TEXT).toContain("Every game against the AI is free, in every era");
     expect(OFFER_TEXT).toContain("Free players keep one unfinished game against the AI");
     expect(OFFER_TEXT).toContain("one online game with a friend at a time");
   });
 
-  it("names no price, no end after Era 1, and nothing that is not built: kept replays, replay files", () => {
-    expect(OFFER_TEXT).not.toMatch(/[$€£]|price|Era 1|Thaw|ends|save|replay/i);
+  it("names no price, and no end after Era 1", () => {
+    expect(OFFER_TEXT).not.toMatch(/[$€£]|price|Era 1|Thaw|ends/i);
   });
 });
 

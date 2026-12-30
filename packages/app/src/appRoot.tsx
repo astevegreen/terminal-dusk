@@ -16,6 +16,7 @@ import { realTimers } from "./online/timers.ts";
 import { matchIdFromSearch } from "./online/watch/watchLink.ts";
 import { unlockOnGesture, webAudio } from "./platform/audio.ts";
 import type { SoundFiles } from "./platform/audio.ts";
+import { webFiles } from "./platform/files.ts";
 import { browserStore } from "./platform/storage.ts";
 
 type AppGames = typeof import("./appGames.ts").appGames;
@@ -59,6 +60,7 @@ export function mountApp(sounds: SoundFiles, online: OnlineSetup | undefined): (
                   {...games}
                   gamesPending={games === null}
                   store={browserStore()}
+                  files={webFiles()}
                   timers={realTimers}
                   {...(watchId === null ? {} : { watch: watchId })}
                   // Test mode, the developer's fixture, only on the dev server: every `vite build` is a release (#911).

@@ -61,3 +61,34 @@ describe("SupabaseStore.ended", () => {
     );
   });
 });
+
+describe("SupabaseStore.keptForOwners", () => {
+  /** A stand-in client whose `rpc` answers `answer`, recording each call. */
+  function fakeRpc(answer: { data: unknown; error: { code: string; message: string } | null } | "throws") {
+    const calls: { name: string; args: unknown }[] = [];
+    const rpc = (name: string, args: unknown) => {
+      calls.push({ name, args });
+      return answer === "throws" ? Promise.reject(new Error("fetch failed")) : Promise.resolve(answer);
+    };
+    return { store: new SupabaseStore({ rpc } as unknown as SupabaseClient), calls };
+  }
+
+  it("asks kept_replays for the last 5, and asks nothing for no ids", async () => {
+    const { store, calls } = fakeRpc({ data: ["b"], error: null });
+    expect(await store.keptForOwners(["a", "b"])).toEqual(["b"]);
+    expect(calls).toEqual([{ name: "kept_replays", args: { p_match_ids: ["a", "b"], p_keep: 5 } }]);
+    expect(await store.keptForOwners([])).toEqual([]);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("an error names only the step and the code; an answer that is not a list is an error too, never 'none kept'", async () => {
+    const failing = fakeRpc({ data: null, error: { code: "57014", message: "quoted row" } });
+    await expect(failing.store.keptForOwners(["a"])).rejects.toThrow("Storage kept failed: database error 57014.");
+    await expect(fakeRpc("throws").store.keptForOwners(["a"])).rejects.toThrow(
+      "Storage kept failed: the database did not answer.",
+    );
+    await expect(fakeRpc({ data: null, error: null }).store.keptForOwners(["a"])).rejects.toThrow(
+      "Storage kept failed: the database gave an unexpected answer.",
+    );
+  });
+});

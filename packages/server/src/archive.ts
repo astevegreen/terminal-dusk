@@ -1,7 +1,8 @@
 // Finalize's replay step (docs/architecture.md, Decisions 3 and 5; #811): when a game ends, the server re-runs it
 // with `hostArchive` from the record and secret it just saved and stores the archive, one omniscient frame per step.
 // Clients get only `servedReplay`'s four fields, never the seed, setup, move log or players. Replays are kept for
-// 5 days after the game ends (owner's decision, 2 Dec 2026); past that they are never rebuilt.
+// 5 days after the game ends (owner's decision, 2 Dec 2026), and a Full Game owner's last 5 for as long as they own it
+// (27 Dec 2026, replayEndStore.ts keptForOwners); past that they are never rebuilt.
 import type { Ruleset } from "@terminal-dusk/engine";
 import { hostArchive, REPLAY_KEEP_MS } from "@terminal-dusk/host";
 import type { MatchRecord, MatchSecret, PlayerId, ReplayArchive } from "@terminal-dusk/host";
@@ -11,7 +12,7 @@ import type { ArchiveStore } from "./archiveStore.ts";
 export { REPLAY_KEEP_MS };
 
 /**
- * Whether a finished match's replay has expired at `now`. The game's end is the record's `updatedAt` (the match row's
+ * Whether the 5 days a finished match's replay is kept for everyone have passed at `now`. The game's end is the record's `updatedAt` (the match row's
  * `updated_at`): the finishing step sets it, and nothing changes it after the game is over (deleting an account
  * nulls only a player column, #744). Exactly 5 days is still kept. The `replay` function and the daily clean-up (expireReplays.ts) both ask this, so they agree.
  */

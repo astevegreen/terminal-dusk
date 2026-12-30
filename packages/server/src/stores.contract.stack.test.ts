@@ -179,10 +179,27 @@ await onLocalStack("the Supabase stores keep the store contracts on the local Su
     TIMEOUT,
   );
 
+  // Players who own nothing yet; an entitlement has no link to a user, so a fresh id is enough.
+  const replayOwners: string[] = [];
+  afterAll(async () => {
+    if (replayOwners.length > 0) await stack.service.from("entitlement").delete().in("player", replayOwners);
+  }, TIMEOUT);
   replayEndStoreContract(
     () => ({
       store: new SupabaseStore(stack.service),
-      fresh: () => fresh(),
+      fresh: (players) => fresh(players),
+      player: freshId,
+      give: async (player) => {
+        replayOwners.push(player);
+        const { error } = await stack.service
+          .from("entitlement")
+          .insert({ player, platform: "web", source: "test", created_at: 0 });
+        if (error) throw new Error(`giving the test Full Game failed: ${error.code}`);
+      },
+      takeBack: async (player) => {
+        const { error } = await stack.service.from("entitlement").delete().eq("player", player);
+        if (error) throw new Error(`taking the test Full Game back failed: ${error.code}`);
+      },
       unknownId: () => stack.matchId(),
       putIn: (write) => putIn(stack.service, write),
     }),

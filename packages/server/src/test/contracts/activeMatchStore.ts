@@ -7,7 +7,7 @@ import { writeOf } from "../stack.ts";
 import { overAt } from "./replayEndStore.ts";
 import type { ReplayEndStoreHarness } from "./replayEndStore.ts";
 
-export type ActiveMatchStoreHarness = Omit<ReplayEndStoreHarness, "store" | "unknownId"> & { store: ActiveMatchStore };
+export type ActiveMatchStoreHarness = Pick<ReplayEndStoreHarness, "fresh" | "putIn"> & { store: ActiveMatchStore };
 
 export function activeMatchStoreContract(setup: () => ActiveMatchStoreHarness, timeout?: number): void {
   it(

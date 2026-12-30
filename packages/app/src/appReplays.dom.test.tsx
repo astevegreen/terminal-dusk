@@ -11,12 +11,17 @@ import { NOT_SET_UP } from "./online/SignInView.tsx";
 import { OTHER, PLAYER, TOKEN, createFakeLobby } from "./online/test/fakeLobby.ts";
 import type { WatchScreenProps } from "./online/watch/WatchScreen.tsx";
 import { memoryStore } from "./platform/storage.ts";
-import { settle, testScreen } from "./test/screen.ts";
-import { ReplaysScreen, WatchRoute } from "./lazyScreens.tsx";
+import { packReplay } from "./replay/replayFile.ts";
+import { SAVE_REPLAY } from "./replay/saveReplay.tsx";
+import { acted, settle, testScreen } from "./test/screen.ts";
+import { createVsAiSession } from "./vsAi/session.ts";
+import { playOut } from "./vsAi/test/scriptedHuman.ts";
+import { standInAi } from "./vsAi/test/standInAi.ts";
+import { FileReplayRoute, ReplaysScreen, WatchRoute } from "./lazyScreens.tsx";
 import { preloadOnly } from "./test/preloadOnly.ts";
 
 // Only the screens these tests open are fetched (#1184), so they check at once.
-beforeAll(() => preloadOnly(ReplaysScreen, WatchRoute));
+beforeAll(() => preloadOnly(ReplaysScreen, WatchRoute, FileReplayRoute));
 
 const given: WatchScreenProps[] = [];
 vi.mock("./online/watch/WatchScreen.tsx", () => ({
@@ -30,7 +35,7 @@ vi.mock("./online/watch/WatchScreen.tsx", () => ({
   },
 }));
 
-const { screen, render, press } = testScreen();
+const { screen, render, button, press } = testScreen();
 
 const NOW = new Date(2026, 11, 10, 12, 0, 0).getTime();
 
@@ -84,6 +89,50 @@ describe("the home menu's Replays", () => {
 
     await press("Back");
     expect(screen.querySelector("h1")?.textContent).toBe("Terminal Dusk");
+  });
+
+  it("asks for an owner's older games too, whichever store they bought it in", async () => {
+    const fake = createFakeLobby();
+    const online: OnlineSetup = { auth: fake.endpoint, store: memoryStore(), platform: "web", copy: () => {} };
+    fake.answerNext({ status: 200, body: [{ ...ROW, updated_at: 1 }] });
+    const entitlements = { owned: [{ platform: "steam", source: "steam" } as const], platform: "web" as const };
+    await render(
+      <App
+        clock={() => NOW}
+        newSeed={() => "s"}
+        newAiSeed={() => 1}
+        online={online}
+        signIn={signIn}
+        entitlements={entitlements}
+      />,
+    );
+    await press("Replays");
+    expect(screen.querySelectorAll("li")).toHaveLength(1);
+  });
+
+  it("opens a replay file in the viewer with no account and no Save replay, and Close returns to the list", async () => {
+    const standIn = standInAi();
+    const session = createVsAiSession({
+      human: "lio",
+      gameSeed: "app-replay-file",
+      aiSeed: 5,
+      clock: () => NOW,
+      makeAi: standIn.makeAi,
+    });
+    await playOut(session, standIn);
+    await render(app());
+    await press("Replays");
+    const input = screen.querySelector<HTMLInputElement>('input[type="file"]')!;
+    Object.defineProperty(input, "files", { value: [await packReplay(session.replay()!)], configurable: true });
+    await acted(() => input.dispatchEvent(new Event("change", { bubbles: true })));
+    await vi.waitFor(() => expect(screen.querySelector(".replay-move")?.textContent).toMatch(/^Move 1 of \d+$/));
+    expect(button(SAVE_REPLAY)).toBeUndefined();
+    await acted(() =>
+      [...screen.querySelectorAll<HTMLButtonElement>(".game-menu-body button")]
+        .find((b) => b.textContent === "Close")!
+        .click(),
+    );
+    expect(screen.querySelector("h1")?.textContent).toBe("Replays");
   });
 
   it("with no online play in the build, says so, as Play online does", async () => {

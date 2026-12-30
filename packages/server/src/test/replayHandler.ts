@@ -34,6 +34,7 @@ export async function replayHandlerWorld(
     authenticate: (token) => later(() => TOKENS[token] ?? null),
     store: world.store,
     archives,
+    ends: world.store,
     ruleset: (id) => (id === ruleset.id ? ruleset : undefined),
     mayRead: mayReadReplay,
     rebuilds: createReplayRebuilds({ now: () => now }),

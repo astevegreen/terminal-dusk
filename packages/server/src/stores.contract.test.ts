@@ -49,10 +49,14 @@ describe("MemoryArchiveStore keeps the ArchiveStore contract", () => {
 
 describe("MemoryStore keeps the ReplayEndStore contract", () => {
   replayEndStoreContract(() => {
-    const store = new MemoryStore();
+    const entitlements = new MemoryEntitlementStore();
+    const store = new MemoryStore(entitlements);
     return {
       store,
-      fresh: () => created(freshMatchId()),
+      fresh: (players) => created(freshMatchId(), players),
+      player: () => `player-${next()}`,
+      give: (player) => entitlements.grant(player, { platform: "web", source: "test" }),
+      takeBack: (player) => entitlements.revokeAll(player),
       unknownId: freshMatchId,
       putIn: (write) => Promise.resolve(store.insert(write.record.matchId, write)),
     };

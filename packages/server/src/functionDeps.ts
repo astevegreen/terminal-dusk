@@ -39,12 +39,12 @@ export function submitFunctionDeps(
   };
 }
 
-/** The delete-account function's deps (#744): submit's own, to resign the player's matches, and the account store. */
+/** The delete-account function's deps (#744): submit's own, to resign the player's matches, the account store, and which replays an opponent keeps. */
 export function deleteAccountFunctionDeps(
   db: SupabaseClient,
   runtime: { rulesets: readonly Ruleset[]; now: () => number; log: (line: string) => void },
 ): DeleteAccountDeps {
-  return { ...submitFunctionDeps(db, runtime), accounts: new SupabaseAccountStore(db) };
+  return { ...submitFunctionDeps(db, runtime), accounts: new SupabaseAccountStore(db), ends: new SupabaseStore(db) };
 }
 
 /** The sweep-deadlines function's deps: the rulesets it runs, the service role key callers must present, the clock. */
@@ -87,6 +87,7 @@ export function replayFunctionDeps(
   return {
     store: new SupabaseStore(db),
     archives: new SupabaseArchiveStore(db),
+    ends: new SupabaseStore(db),
     ruleset: (id) => runtime.rulesets.find((ruleset) => ruleset.id === id),
     mayRead: mayReadReplay,
     rebuilds: createReplayRebuilds({ now: runtime.now }),

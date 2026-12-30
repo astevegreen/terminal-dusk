@@ -71,6 +71,8 @@ describe("the first page load (#1031)", () => {
     "online/OnlineScreen.tsx",
     "online/replays/ReplaysScreen.tsx",
     "online/watch/WatchScreen.tsx",
+    "replay/FileReplayRoute.tsx",
+    "replay/replayFile.ts",
     "settings/SettingsScreen.tsx",
     "testMode/TestModeScreen.tsx",
     "tutorial/TutorialScreen.tsx",

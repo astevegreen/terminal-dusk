@@ -27,6 +27,7 @@ const FUNCTIONS = [
   "expire_replays_job",
   "grant_receipt",
   "grant_unmatched_receipt",
+  "kept_replays",
   "matchmake_job",
   "online_game_count",
   "pair_seeks",

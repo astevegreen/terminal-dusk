@@ -1,5 +1,5 @@
 // The `expire-replays` Edge Function (docs/architecture.md, Decision 5; #811 criterion 18, #862): the scheduled job
-// calls it once a day to delete every stored replay whose game ended more than 5 days ago. Only wiring lives here;
+// calls it once a day to delete every stored replay whose game ended more than 5 days ago, but for a Full Game owner's last 5. Only wiring lives here;
 // every decision is in src/expireReplays.ts, src/sweepEdge.ts and src/functionDeps.ts, which are tested. A call must
 // present the service role key. The Supabase runtime provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; none are
 // in the repository. It logs counts and match ids only (.claude/rules/server.md).

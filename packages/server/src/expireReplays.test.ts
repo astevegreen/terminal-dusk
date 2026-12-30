@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { REPLAY_KEEP_MS } from "./archive.ts";
 import type { ArchiveStore } from "./archiveStore.ts";
 import { MemoryArchiveStore } from "./archiveStore.ts";
+import { MemoryEntitlementStore } from "./entitlementStore.ts";
 import { EXPIRE_REPLAY_STATUSES, expireReplays, expireReplaysLine } from "./expireReplays.ts";
 import { MemoryStore } from "./store.ts";
 import { stubArchive } from "./test/contracts/archiveStore.ts";
@@ -17,15 +18,17 @@ const DAY = 24 * 60 * 60 * 1000;
 const MINUTE = 60 * 1000;
 
 /** A world with a stored replay for each named match, ended at the given time (or still active, or with no row). */
-async function world(matches: Record<string, number | "active" | "noRow">) {
-  const store = new MemoryStore();
+async function world(matches: Record<string, number | "active" | "noRow">, owners: string[] = []) {
+  const owned = owners.map((player) => ({ player, platform: "web" as const, source: "test" }));
+  const entitlements = new MemoryEntitlementStore(owned);
+  const store = new MemoryStore(entitlements);
   const archives = new MemoryArchiveStore();
   for (const [id, end] of Object.entries(matches)) {
     if (end === "active") store.insert(id, writeOf(created(id)));
     else if (end !== "noRow") store.insert(id, overAt(created(id), end));
     await archives.put(id, stubArchive(id));
   }
-  return { store, archives };
+  return { store, archives, entitlements };
 }
 
 /** An archive store that counts calls and refuses to give a file's contents. */
@@ -123,18 +126,49 @@ describe("expireReplays (criterion 18)", () => {
     const ids = Array.from({ length: 250 }, (_, i) => `m-${String(i).padStart(3, "0")}`);
     const { store, archives } = await world(Object.fromEntries(ids.map((id) => [id, NOW - 6 * DAY])));
     const asked: number[] = [];
-    const ends = { ended: (batch: readonly string[]) => (asked.push(batch.length), store.ended(batch)) };
+    const ends = {
+      ended: (batch: readonly string[]) => (asked.push(batch.length), store.ended(batch)),
+      keptForOwners: (batch: readonly string[]) => (asked.push(batch.length), store.keptForOwners(batch)),
+    };
     const results = await expireReplays(archives, ends, NOW);
     expect(results.filter((r) => r.status === "deleted")).toHaveLength(250);
     expect(Math.max(...asked)).toBeLessThanOrEqual(100);
     expect(await archives.list()).toEqual([]);
   });
 
-  it("a failing store rejects, deleting nothing it did not decide on", async () => {
+  it("a failing store rejects, deleting nothing, whichever lookup fails", async () => {
     const { archives } = await world({ old: NOW - 6 * DAY });
-    const ends = { ended: () => Promise.reject(new Error("database down")) };
-    await expect(expireReplays(archives, ends, NOW)).rejects.toThrow();
-    expect(archives.has("old")).toBe(true);
+    const { store } = await world({ old: NOW - 6 * DAY });
+    const down = () => Promise.reject(new Error("database down"));
+    for (const ends of [
+      { ended: down, keptForOwners: down },
+      { ended: (ids: readonly string[]) => store.ended(ids), keptForOwners: down },
+    ]) {
+      await expect(expireReplays(archives, ends, NOW)).rejects.toThrow();
+      expect(archives.has("old")).toBe(true);
+    }
+  });
+
+  it("keeps the last 5 replays of a player who owns the Full Game, however old, and deletes the ones before", async () => {
+    const ends = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`g${n}`, NOW - (100 - n) * DAY]));
+    const { store, archives, entitlements } = await world(ends, ["alice"]);
+    await expireReplays(archives, store, NOW);
+    expect(await archives.list()).toEqual(["g3", "g4", "g5", "g6", "g7"]);
+    // The Full Game taken back (a refund): the next run deletes them.
+    await entitlements.revokeAll("alice");
+    await expireReplays(archives, store, NOW);
+    expect(await archives.list()).toEqual([]);
+  });
+
+  it("asks who keeps a replay only for the ones past 5 days", async () => {
+    const { store, archives } = await world({ old: NOW - 6 * DAY, young: NOW - DAY, active: "active" });
+    const asked: string[][] = [];
+    const ends = {
+      ended: (ids: readonly string[]) => store.ended(ids),
+      keptForOwners: (ids: readonly string[]) => (asked.push([...ids]), store.keptForOwners(ids)),
+    };
+    await expireReplays(archives, ends, NOW);
+    expect(asked).toEqual([["old"]]);
   });
 });
 

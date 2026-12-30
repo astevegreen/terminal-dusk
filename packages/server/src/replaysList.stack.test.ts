@@ -1,6 +1,7 @@
 // The home menu's Replays list read on the local Supabase stack, under real row-level security: the query the app
 // sends (packages/app/src/online/myReplays.ts, pinned there by myReplays.test.ts) gives a signed-in player only
-// their own finished games that ended within the 5 days, newest first, and never the seed column. A voided game comes
+// their own finished games that ended within the 5 days, newest first, and never the seed column; an owner of the Full
+// Game asks without the 5 days, for the older ones too, of which the app keeps the last 5. A voided game comes
 // back from the database too, and the app drops it (myReplays.test.ts). The server package cannot import the app, so
 // the same filters are written out here, sent through the player's own signed-in client.
 import { REPLAY_KEEP_MS, VOID_REASON } from "@terminal-dusk/host";
@@ -61,5 +62,19 @@ await onLocalStack("the Replays list read on the local Supabase stack", (keys) =
     expect(mine.map((row) => row.match_id)).toEqual([ids.recent, ids.voided, ids.lastDay]);
     for (const row of rows) expect(Object.keys(row).sort()).toEqual(COLUMNS.split(",").sort());
     expect(rows.find((row) => row.match_id === ids.recent)).toMatchObject({ status: WON, updated_at: now - HOUR });
+  });
+
+  it("without the 5 days, as an owner asks, gives the older finished games too, still only the player's own", async () => {
+    const me = game.users[0]!;
+    const { data, error } = await me.db
+      .from("match")
+      .select(COLUMNS)
+      .or(`lio_player.eq.${me.id},sae_player.eq.${me.id}`)
+      .eq("status->>kind", "over")
+      .order("updated_at", { ascending: false });
+    expect(error).toBeNull();
+    const rows = (data ?? []) as unknown as Record<string, unknown>[];
+    const mine = rows.filter((row) => Object.values(ids).includes(row.match_id as string));
+    expect(mine.map((row) => row.match_id)).toEqual([ids.recent, ids.voided, ids.lastDay, ids.expired]);
   });
 });

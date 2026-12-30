@@ -72,6 +72,7 @@ describe("replayFunctionDeps", () => {
   it("reads and rebuilds through the Supabase archive and match stores (#811, criterion 9)", () => {
     expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
     expect(deps.store).toBeInstanceOf(SupabaseStore);
+    expect(deps.ends).toBeInstanceOf(SupabaseStore);
   });
 
   it("lets mayReadReplay decide who may read, with the given rulesets, clock and logger", () => {
@@ -104,6 +105,7 @@ describe("deleteAccountFunctionDeps (#744)", () => {
     expect(deps.store).toBeInstanceOf(SupabaseStore);
     expect(deps.notify).toBeInstanceOf(SupabaseNotifyStore);
     expect(deps.archives).toBeInstanceOf(SupabaseArchiveStore);
+    expect(deps.ends).toBeInstanceOf(SupabaseStore);
     expect(deps.ruleset("first-deck" as Ruleset["id"])).toBe(ruleset);
     expect(deps.now()).toBe(19);
   });

@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { playToGameOver } from "./finishGame.ts";
-import { expectTapTargets } from "./measure.ts";
+import { expectTapTargets, shoot } from "./measure.ts";
 import { menuBody, menuClick, openDetails, openMenu } from "./menu.ts";
 
-test("vs AI replay: a full first-deck game steps from the first step to the last and ends as the game did", async ({
+const SAVE = { name: "Save replay", exact: true } as const;
+
+test("vs AI replay: a full first-deck game steps from the first step to the last and ends as the game did; an owner saves it to a file, and a player with no account opens it", async ({
   page,
-}) => {
+}, testInfo) => {
   test.setTimeout(180_000);
   const endLine = await playToGameOver(page);
   expect(endLine).toMatch(/^Game over: .+, .+$/);
@@ -58,9 +60,35 @@ test("vs AI replay: a full first-deck game steps from the first step to the last
   await page.getByRole("button", { name: "Last", exact: true }).click();
   await expect(step).toHaveText(`Move ${total} of ${total}`);
 
+  // Save replay (the page's player owns the Full Game) downloads a file and says its name.
+  await openMenu(page);
+  const downloading = page.waitForEvent("download");
+  await menuBody(page).getByRole("button", SAVE).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^terminal-dusk-\d{4}-\d\d-\d\d-\w+\.tdreplay$/);
+  await expect(menuBody(page).getByText(`Look for ${download.suggestedFilename()}`)).toBeVisible();
+  await expectTapTargets(page);
+  await shoot(page, testInfo, "replay-file", "saved");
+  const file = testInfo.outputPath("saved.tdreplay");
+  await download.saveAs(file);
+
   // Close returns to the end screen, unchanged.
   await menuClick(page, "Close");
   await expect(page.getByTestId("status-bar").getByText(/^Game over: /)).toHaveText(endLine, { useInnerText: true });
   await openMenu(page);
   await expect(menuBody(page).getByRole("button", { name: "New game" })).toBeVisible();
+
+  // The app itself, where nobody is signed in and nothing is owned: the file opens there and ends the same.
+  await page.goto("/");
+  await page.getByRole("button", { name: "Replays", exact: true }).click();
+  const choosing = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Open a replay file" }).click();
+  await (await choosing).setFiles(file);
+  await expect(step).toHaveText(`Move 1 of ${total}`);
+  await page.getByRole("button", { name: "Last", exact: true }).click();
+  await expect(status.getByText(/^Game over: /)).toHaveText(endLine, { useInnerText: true });
+  await openMenu(page);
+  await expect(menuBody(page).getByRole("button", SAVE)).toHaveCount(0);
+  await menuBody(page).getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Replays" })).toBeVisible();
 });

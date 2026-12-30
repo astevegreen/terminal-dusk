@@ -4,7 +4,15 @@ import { Suspense, startTransition, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { onlineRoute, testModeRoute, tutorialRoute } from "./appRoutes.tsx";
 import type { TestScreen } from "./appRoutes.tsx";
-import { CodexScreen, ReplaysScreen, SettingsScreen, SignInToBuy, VsAiScreen, WatchRoute } from "./lazyScreens.tsx";
+import {
+  CodexScreen,
+  FileReplayRoute,
+  ReplaysScreen,
+  SettingsScreen,
+  SignInToBuy,
+  VsAiScreen,
+  WatchRoute,
+} from "./lazyScreens.tsx";
 import { playerGames } from "./playerGames.ts";
 import type { AiEntry } from "./playerGames.ts";
 import { ownsGame } from "./entitlements/owned.ts";
@@ -18,10 +26,13 @@ import type { OnlineSetup } from "./online/OnlineScreen.tsx";
 import type { SignIn } from "./online/signIn.ts";
 import { realTimers } from "./online/timers.ts";
 import type { Timers } from "./online/timers.ts";
+import type { PlatformFiles } from "./platform/files.ts";
 import type { PlatformPurchases } from "./platform/purchases.ts";
 import type { KeyValueStore } from "./platform/storage.ts";
 import { PurchaseDeskContext } from "./purchases/desk.ts";
 import type { SignInReason } from "./purchases/desk.ts";
+import type { ReplayRecording } from "./replay/recording.ts";
+import { SaveReplayContext } from "./replay/saveContext.ts";
 import { TutorialNudge, useTutorialNudge } from "./tutorial/tutorialNudge.tsx";
 import { useAiTier } from "./vsAi/difficulty.tsx";
 import { FREE_SAVED_GAMES, OWNER_SAVED_GAMES } from "./vsAi/savedGame.ts";
@@ -47,6 +58,8 @@ export type AppProps = {
   freeMapGame?: VsAiGame;
   /** Where the AI's difficulty is kept between visits (Platform.storage); left out, it is not kept. */
   store?: KeyValueStore;
+  /** Saves a file on the device (Platform.files), for an owner's Save replay; left out, no replay can be saved. */
+  files?: PlatformFiles;
   /** Supabase Auth and the session store; left out when this build has no online play set up. */
   online?: OnlineSetup;
   /** The player's owned copies of the Full Game and the platform they are checked against; left out, the player owns
@@ -93,6 +106,7 @@ export function App({
   futureGame,
   freeMapGame,
   store,
+  files,
   online,
   entitlements,
   signIn,
@@ -128,6 +142,8 @@ export function App({
     setScreen("home");
   };
   const [watching, setWatching] = useState(watch ?? null);
+  // The replay opened from a file on the Replays screen, which Close goes back to.
+  const [fromFile, setFromFile] = useState<ReplayRecording | null>(null);
   // Held here, above the screens, so the panel and every game against the AI share one difficulty (#508).
   const [tier, chooseTier] = useAiTier(store);
   const [nudge, tutorialPlayed] = useTutorialNudge(store);
@@ -136,6 +152,8 @@ export function App({
     startTransition(() => setScreen("tutorial"));
   };
   const owns = ownsGame(entitlements);
+  // Saving a replay to a file is part of the Full Game; opening one is free (docs/architecture.md).
+  const saver = useMemo(() => (owns && files ? { files, clock } : null), [owns, files, clock]);
   // Kept between renders, so a screen is handed a new game only when the app's games change.
   const aiGames = useMemo(
     () => playerGames({ game, mapGame, freeGame, futureGame, freeMapGame }),
@@ -249,7 +267,11 @@ export function App({
           online={online}
           signIn={signIn}
           clock={clock}
+          // Kept for a copy on any platform, as the server does (kept_replays), not only this one's.
+          owns={(entitlements?.owned.length ?? 0) > 0}
+          checking={checking}
           onOpen={setWatching}
+          onOpenFile={setFromFile}
           onBack={() => setScreen("home")}
         />
       );
@@ -267,6 +289,9 @@ export function App({
     );
   };
   const page = (): ReactNode => {
+    if (fromFile !== null) {
+      return <FileReplayRoute game={game} clock={clock} recording={fromFile} onClose={() => setFromFile(null)} />;
+    }
     if (watching !== null && online) {
       return (
         <WatchRoute
@@ -313,8 +338,10 @@ export function App({
   };
   return (
     <PurchaseDeskContext.Provider value={desk}>
-      {/* A screen off the first path is fetched when opened: a blank frame, no words (#1031). */}
-      <Suspense fallback={null}>{gamesPending ? waitingPage : page()}</Suspense>
+      <SaveReplayContext.Provider value={saver}>
+        {/* A screen off the first path is fetched when opened: a blank frame, no words (#1031). */}
+        <Suspense fallback={null}>{gamesPending ? waitingPage : page()}</Suspense>
+      </SaveReplayContext.Provider>
     </PurchaseDeskContext.Provider>
   );
 }

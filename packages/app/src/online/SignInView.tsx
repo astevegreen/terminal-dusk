@@ -1,7 +1,7 @@
 // The sign-in screen drawn from a sign-in snapshot (online/signIn.ts): the email step, the code step and the
 // signed-in step, each with a Back button home. It uses no hooks, so tests can walk and press it without a
 // browser. The fields are uncontrolled, so the typed code never sits in React state or in the rendered page.
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import type { AuthRefusal } from "../transport/emailAuth.ts";
 import type { SignIn, SignInSnapshot } from "./signIn.ts";
 
@@ -130,6 +130,7 @@ export function SignInView({
   title = "Play online",
   note = PLAY_ONLINE_NOTE,
   alert,
+  more,
 }: Readonly<{
   snapshot: SignInSnapshot;
   actions: SignInActions | null;
@@ -138,6 +139,8 @@ export function SignInView({
   note?: string | undefined;
   /** What went wrong before this screen, such as a sign-in the server no longer takes. */
   alert?: string | undefined;
+  /** What else the screen offers with no sign-in, above Back. */
+  more?: ReactNode;
 }>) {
   return (
     <main className="screen" data-theme={SCREEN_THEME}>
@@ -145,6 +148,7 @@ export function SignInView({
       {alert !== undefined && <p role="alert">{alert}</p>}
       {snapshot.kind !== "signedIn" && <p>{note}</p>}
       <Step snapshot={snapshot} actions={actions} />
+      {more}
       <button type="button" style={TAP} onClick={onBack}>
         Back
       </button>
