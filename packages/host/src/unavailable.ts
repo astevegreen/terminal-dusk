@@ -19,9 +19,9 @@ export const NOT_ENOUGH_POINTS = "Not enough points";
 /** A country the side has no influence in or next to. */
 export const OUT_OF_REACH = "Out of reach: place next to your influence";
 
-/** A country next to one this very play placed in: a play's own influence opens no neighbours to it (the engine's
- *  placing.ts), so it is the next play that reaches there. */
-export const IN_REACH_LATER = "In reach only from your next play";
+/** A country next to one the side placed in with these same points: the countries in reach are fixed when the points
+ *  start going to placing (the engine's placing.ts). Its next points reach there, which may come in the same play. */
+export const NOT_IN_REACH_YET = "Not in reach yet: you placed next to it just now";
 
 /** A region Escalation closed to interventions and realignments, from `level` on. */
 export const closedLine = (level: number): string => `Closed while Escalation is ${level} or more`;
@@ -108,6 +108,6 @@ export function outOfReachChoices(frame: Frame): ClosedChoice[] {
   );
   return countries.flatMap((country) => {
     if (listed.has(country) || has.has(country)) return [];
-    return [{ country, why: placementCost(state, side, country) === null ? OUT_OF_REACH : IN_REACH_LATER }];
+    return [{ country, why: placementCost(state, side, country) === null ? OUT_OF_REACH : NOT_IN_REACH_YET }];
   });
 }

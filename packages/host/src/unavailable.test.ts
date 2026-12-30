@@ -1,18 +1,19 @@
 // Why a choice cannot be sent (#916): "Not enough points" for a placing the points left do not pay for, and a closed
 // region's line for a realignment or an intervention there, worked out from the frame alone; and the countries a placing
 // cannot reach, with their line.
-import { placementCost } from "@terminal-dusk/engine";
-import type { CountryId, Decision, PublicState, Step } from "@terminal-dusk/engine";
+import { apply, placementCost } from "@terminal-dusk/engine";
+import type { CountryId, Decision, GameState, PublicState, Step } from "@terminal-dusk/engine";
 import { describe, expect, it } from "vitest";
 import { firstDeckRuleset, sixRegionMapConfig } from "./firstDeck.ts";
+import { copyJson } from "./frames.ts";
 import { hostCreate } from "./hostCreate.ts";
 import { deepFreeze } from "./test/deepFreeze.ts";
 import type { Frame } from "./types.ts";
 import {
   closedChoices,
   closedLine,
-  IN_REACH_LATER,
   NOT_ENOUGH_POINTS,
+  NOT_IN_REACH_YET,
   OUT_OF_REACH,
   outOfReachChoices,
   unavailableIn,
@@ -113,6 +114,8 @@ describe("a country out of reach for placing", () => {
   const placing = (options: object = {}) => decide("placeInfluence", { points: 2, countries: [home!], ...options });
   const countriesOf = (frame: Frame): CountryId[] => outOfReachChoices(frame).map((c) => c.country);
 
+  const beyond = (ids: readonly CountryId[]): CountryId[] => ids.filter((id) => !map.homeBox.lio.includes(id));
+
   /** The map with 1 LIO influence in each of `ids` and nothing anywhere else. */
   const onlyIn = (...ids: CountryId[]): Partial<PublicState> => ({
     influence: map.countries.map(({ id }) => ({ country: id, lio: ids.includes(id) ? 1 : 0, sae: 0 })),
@@ -126,13 +129,44 @@ describe("a country out of reach for placing", () => {
     expect(OUT_OF_REACH).toBe("Out of reach: place next to your influence");
   });
 
-  it("says a country beside one this play has just placed in is in reach only from the next play", () => {
+  it("says a country beside one this play has just placed in is not in reach yet", () => {
     const beside = map.countries.find((c) => c.neighbours.some((n) => !map.homeBox.lio.includes(n)))!;
     const neighbour = beside.neighbours.find((n) => !map.homeBox.lio.includes(n))!;
     const listed = outOfReachChoices(frameWith(placing({ countries: [beside.id] }), 0, onlyIn(beside.id)));
-    expect(listed.find((c) => c.country === neighbour)!.why).toBe(IN_REACH_LATER);
-    expect(IN_REACH_LATER).toBe("In reach only from your next play");
+    expect(listed.find((c) => c.country === neighbour)!.why).toBe(NOT_IN_REACH_YET);
+    expect(NOT_IN_REACH_YET).toBe("Not in reach yet: you placed next to it just now");
     expect(listed.map((c) => c.why)).toContain(OUT_OF_REACH);
+  });
+
+  it("and the same play's next placing does reach it, so the line names no later play", () => {
+    const from = map.countries.find((c) => map.homeBox.lio.includes(c.id) && beyond(c.neighbours).length > 0)!;
+    const neighbour = beyond(from.neighbours)[0]!;
+    // One card's event that gives LIO two placings, one after the other.
+    const spend: Step = { op: "spendPoints", side: "lio", amount: 2, placeOnly: true };
+    const countries = map.homeBox.lio;
+    const first = placing({ countries });
+    const state: GameState = copyJson(created.value.secret.state);
+    delete state.public.opening;
+    Object.assign(state.public, onlyIn(), {
+      stack: [{ kind: "program", steps: [spend, spend], next: 0, vars: [] }],
+      pending: [first],
+    });
+    const place = (at: GameState): GameState => {
+      const value = { kind: "placeInfluence", country: from.id } as const;
+      const next = apply(firstDeckRuleset, at, { decisionId: at.public.pending[0]!.id, side: "lio", value });
+      if (!next.ok) throw new Error(next.error.message);
+      return next.value.state;
+    };
+    const whyNow = (at: GameState): string | undefined =>
+      outOfReachChoices(frameWith(at.public.pending[0]!, 0, at.public)).find((c) => c.country === neighbour)?.why;
+    expect(whyNow(state)).toBe(OUT_OF_REACH);
+    const once = place(state);
+    expect(whyNow(once)).toBe(NOT_IN_REACH_YET);
+    const twice = place(once);
+    expect(twice.public.pending[0]).toMatchObject({ kind: "placeInfluence", side: "lio" });
+    expect(twice.public.stack[0]).toMatchObject({ next: 1 });
+    expect(whyNow(twice)).toBeUndefined();
+    expect(twice.public.pending[0]).toMatchObject({ options: { countries: expect.arrayContaining([neighbour]) } });
   });
 
   it("leaves out a country that took its one influence from this card already: it is in reach", () => {
