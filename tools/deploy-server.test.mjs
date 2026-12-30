@@ -9,7 +9,7 @@ const PUSH = `db push --remote=${REF} --skip-vault`;
 const FUNCTIONS = `functions deploy seek submit --remote=${REF} --use-api`;
 
 /** Runs the tool; `fails` is the CLI command (its start) that fails. */
-async function deploy(argv, { unsaved = "", fails = null, bundle = async () => ({ submit: "", seek: "" }) } = {}) {
+async function deploy(argv, { unsaved = "", fails = null, bundle = async () => ({ seek: "", submit: "" }) } = {}) {
   const steps = [];
   const out = [];
   const err = [];

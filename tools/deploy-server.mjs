@@ -59,7 +59,7 @@ export async function main(argv, { git, bundle, supabase, out, err }) {
   out(`Commit: ${git(["log", "-1", "--format=%h %s"]).trim()}`);
 
   // Built before anything is sent, so a function that does not build stops the deploy with the server untouched.
-  const names = Object.keys(await bundle()).sort();
+  const names = Object.keys(await bundle());
   out(`Functions: ${names.length} built (${names.join(", ")}).`);
 
   // --skip-vault: the project's own secrets are set by hand, never from this checkout.
