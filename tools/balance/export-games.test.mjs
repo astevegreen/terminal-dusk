@@ -121,7 +121,7 @@ test("writes a file the side-balance report reads", async () => {
   const stats = sideBalance(JSON.parse(written.text));
   assert.equal(stats.games, 2);
   assert.match(formatSideBalance(stats), /2 finished ranked games/);
-  assert.deepEqual(lines, ["Wrote 2 finished ranked games and 2 rating rows to out.json."]);
+  assert.deepEqual(lines, ["Project: db.test", "Wrote 2 finished ranked games and 2 rating rows to out.json."]);
 });
 
 test("a failed request writes no file and prints no key or reply body", async () => {
@@ -146,6 +146,19 @@ test("refuses a missing key or file name without any request", async () => {
   const db = fakeDb({});
   const base = { fetch: db.fetch, writeFile: () => assert.fail(), out: () => {}, err: () => {} };
   assert.equal(await main(["out.json"], { ...base, env: {} }), 1);
+  assert.equal(await main(["out.json"], { ...base, env: { SUPABASE_URL: URL_, ANON_KEY: KEY } }), 1);
   assert.equal(await main([], { ...base, env: { API_URL: URL_, ANON_KEY: KEY } }), 1);
   assert.equal(db.requests.length, 0);
+});
+
+test("sends the old public key both ways, and a new one as the apikey only", async () => {
+  for (const [key, authorization] of [
+    [KEY, `Bearer ${KEY}`],
+    ["sb_publishable_x", undefined],
+  ]) {
+    const db = fakeDb({ match: [], rating_change: [] });
+    await exportGames(db.fetch, URL_, key);
+    assert.equal(db.requests[0].init.headers.apikey, key);
+    assert.equal(db.requests[0].init.headers.Authorization, authorization);
+  }
 });

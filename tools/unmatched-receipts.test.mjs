@@ -150,7 +150,7 @@ test("without the URL or the service role key it stops before calling the databa
     const { exit, err } = await run(GRANT, { env, store });
     assert.equal(exit, 1);
     assert.equal(store.requests.length, 0);
-    assert.match(err[0], /SUPABASE_(URL|SERVICE_ROLE_KEY)/);
+    assert.match(err[0], /SUPABASE_(URL|SECRET_KEY)/);
     assert.ok(!err.join("\n").includes(KEY));
   }
 });
@@ -190,4 +190,21 @@ test("bad arguments print the usage line and exit 1, without calling the databas
   assert.deepEqual(out, []);
   assert.equal(store.requests.length, 0);
   assert.match(err.join("\n"), /UUID/);
+});
+
+test("names the project it reaches first, and refuses one server's address with another's key", async () => {
+  const good = await run(GRANT);
+  assert.equal(good.project, "Project: 127.0.0.1:44321");
+  const store = fakeStore();
+  const mixed = await run(GRANT, { env: { SUPABASE_URL: URL, SERVICE_ROLE_KEY: KEY }, store });
+  assert.equal(mixed.exit, 1);
+  assert.equal(store.requests.length, 0);
+  assert.match(mixed.err[0], /mix two sets of names/);
+});
+
+test("sends a new secret key as the apikey only", async () => {
+  const { store } = await run(GRANT, { env: { SUPABASE_URL: URL, SUPABASE_SECRET_KEY: "sb_secret_x" } });
+  const { headers } = store.requests[0].init;
+  assert.equal(headers.apikey, "sb_secret_x");
+  assert.equal(headers.Authorization, undefined);
 });

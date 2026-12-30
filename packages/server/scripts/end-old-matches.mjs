@@ -6,21 +6,22 @@
 //   node packages/server/scripts/end-old-matches.mjs
 //   node packages/server/scripts/end-old-matches.mjs --end <ruleset id> --expect <number of matches>
 //
-// It reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment (or API_URL and SERVICE_ROLE_KEY, the names
-// `supabase status -o env` prints) and never prints the key. The work is in src/endOldMatches.ts, which is tested.
+// It reads SUPABASE_URL and SUPABASE_SECRET_KEY from the environment (owner-target.mjs lists the other names it
+// takes), prints which project that is, and never prints the key. The work is in src/endOldMatches.ts, which is tested.
 import { createClient } from "@supabase/supabase-js";
 import { firstDeckRuleset } from "@terminal-dusk/host/first-deck";
 import { runEndOldMatches } from "../src/endOldMatches.ts";
+import { keyFetch, ownerTarget } from "./owner-target.mjs";
 import { SupabaseStore } from "../src/supabaseStore.ts";
 
-const url = process.env.SUPABASE_URL ?? process.env.API_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SERVICE_ROLE_KEY;
-if (!url || !key || !URL.canParse(url)) {
-  console.error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (the service role key, never a client key).");
+const target = ownerTarget(process.env, "secret");
+if ("refusal" in target) {
+  console.error(target.refusal);
   process.exitCode = 1;
 } else {
-  console.log(`Project: ${new URL(url).host}`);
-  const db = createClient(url, key, {
+  console.log(`Project: ${target.host}`);
+  const db = createClient(target.url, target.key, {
+    global: { fetch: keyFetch(target.key, fetch) },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
   process.exitCode = await runEndOldMatches(process.argv.slice(2), {

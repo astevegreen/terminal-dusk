@@ -5,12 +5,13 @@
 //
 //   node tools/gift-codes.mjs --platform web --count 20
 //
-// It reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment (or API_URL and SERVICE_ROLE_KEY, the
-// names `supabase status -o env` prints) and never prints the key. The batch is saved in one request, so it saves
+// It reads SUPABASE_URL and SUPABASE_SECRET_KEY from the environment (packages/server/scripts/owner-target.mjs lists the
+// other names it takes), prints which project that is, and never prints the key. The batch is saved in one request, so it saves
 // fully or not at all, and the codes are printed only after it saved.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { giftCode, hashGiftCode, normalizeGiftCode } from "../packages/server/src/giftCode.ts";
+import { keyHeaders, ownerTarget } from "../packages/server/scripts/owner-target.mjs";
 
 const USAGE = "Usage: node tools/gift-codes.mjs --platform web --count <1-1000>";
 const MAX_COUNT = 1000;
@@ -40,12 +41,12 @@ export async function main(argv, { env, fetch, now, out, err }) {
     err(error.message);
     return 1;
   }
-  const url = env.SUPABASE_URL ?? env.API_URL;
-  const key = env.SUPABASE_SERVICE_ROLE_KEY ?? env.SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    err("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (the service role key, never a client key).");
+  const target = ownerTarget(env, "secret");
+  if ("refusal" in target) {
+    err(target.refusal);
     return 1;
   }
+  out(`Project: ${target.host}`);
   const codes = new Set();
   while (codes.size < options.count) codes.add(giftCode());
   const createdAt = now();
@@ -56,7 +57,7 @@ export async function main(argv, { env, fetch, now, out, err }) {
       created_at: createdAt,
     })),
   );
-  const saved = await save(fetch, url, key, rows);
+  const saved = await save(fetch, target, rows);
   if (saved !== null) {
     err(`The codes were not saved (${saved}), so none are printed. Nothing was written.`);
     return 1;
@@ -65,22 +66,14 @@ export async function main(argv, { env, fetch, now, out, err }) {
   return 0;
 }
 
-/** The URL without any slashes at its end, so a path can follow it. */
-function withoutTrailingSlashes(url) {
-  let end = url.length;
-  while (end > 0 && url[end - 1] === "/") end--;
-  return url.slice(0, end);
-}
-
 /** Saves the rows in one request: null when it worked, else the status and database error code, nothing more. */
-async function save(fetch, url, key, rows) {
+async function save(fetch, { url, key }, rows) {
   let response;
   try {
-    response = await fetch(`${withoutTrailingSlashes(url)}/rest/v1/gift_code`, {
+    response = await fetch(`${url}/rest/v1/gift_code`, {
       method: "POST",
       headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
+        ...keyHeaders(key),
         "Content-Type": "application/json",
         Prefer: "return=minimal",
       },

@@ -7,12 +7,13 @@
 //   node tools/balance/export-games.mjs <out.json>
 //   node tools/balance/side-balance.mjs <out.json>
 //
-// It reads SUPABASE_URL and SUPABASE_ANON_KEY from the environment (or API_URL and ANON_KEY, the names
-// `supabase status -o env` prints). Both tables are readable by anyone, so the public key is enough and no service
+// It reads SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY from the environment (packages/server/scripts/owner-target.mjs lists the
+// other names it takes) and prints which project that is. Both tables are readable by anyone, so the public key is enough and no service
 // key is needed. The key is never printed, and neither is a reply body: only counts and the file path.
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { keyHeaders, ownerTarget } from "../../packages/server/scripts/owner-target.mjs";
 
 export const USAGE = "Usage: node tools/balance/export-games.mjs <out.json>";
 export const MATCH_COLUMNS = ["match_id", "lio_player", "sae_player", "ranked", "status"];
@@ -23,12 +24,6 @@ const pick = (row, columns) => Object.fromEntries(columns.map((c) => [c, row[c]]
 const ESCAPED_BACKSLASH = String.raw`\\`;
 const ESCAPED_QUOTE = String.raw`\"`;
 const quoted = (value) => `"${String(value).replaceAll("\\", ESCAPED_BACKSLASH).replaceAll('"', ESCAPED_QUOTE)}"`;
-
-function withoutTrailingSlashes(url) {
-  let end = url.length;
-  while (end > 0 && url[end - 1] === "/") end--;
-  return url.slice(0, end);
-}
 
 /** Thrown for any failed request; the message holds the status and PostgREST error code, nothing more. */
 class ExportError extends Error {}
@@ -47,7 +42,7 @@ async function getPage(fetch, base, key, table, params) {
   let response;
   try {
     response = await fetch(`${base}/rest/v1/${table}?${params}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}`, Accept: "application/json" },
+      headers: { ...keyHeaders(key), Accept: "application/json" },
     });
   } catch {
     throw new ExportError(`the database did not answer (${table})`);
@@ -82,7 +77,7 @@ async function getAll(fetch, base, key, table, { select, filters, order, after }
 
 /** The export's two lists, fetched through `fetch`. */
 export async function exportGames(fetch, url, key) {
-  const base = withoutTrailingSlashes(url);
+  const base = new URL(url).origin;
   const matchRows = await getAll(fetch, base, key, "match", {
     select: MATCH_COLUMNS,
     filters: [
@@ -115,15 +110,15 @@ export async function main(argv, { env, fetch, writeFile, out, err }) {
     err(USAGE);
     return 1;
   }
-  const url = env.SUPABASE_URL ?? env.API_URL;
-  const key = env.SUPABASE_ANON_KEY ?? env.ANON_KEY;
-  if (!url || !key) {
-    err("Set SUPABASE_URL and SUPABASE_ANON_KEY (the public key; no service key is needed).");
+  const target = ownerTarget(env, "public");
+  if ("refusal" in target) {
+    err(target.refusal);
     return 1;
   }
+  out(`Project: ${target.host}`);
   let data;
   try {
-    data = await exportGames(fetch, url, key);
+    data = await exportGames(fetch, target.url, target.key);
   } catch (error) {
     if (!(error instanceof ExportError)) throw error;
     err(`The export failed (${error.message}). No file was written.`);
