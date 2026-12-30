@@ -1,6 +1,6 @@
 // The test page behind continue.e2e.ts: the real Continue game screen over a fake server, a fake sign-in and a device
 // store, so it can be measured in a browser at phone and desktop sizes. `?state=` picks `list` (the default: three
-// online games waiting on the player's move, one ranked, and a saved game against the AI), `otherRules` (a saved game
+// online games waiting on the player's move, one ranked, and two saved games against the AI), `otherRules` (a saved game
 // from before a rules change), `empty`, `failed` or `signedOut`. Open and Continue write what they open into the page.
 import { createRoot } from "react-dom/client";
 import { playerGames } from "../../src/App.tsx";
@@ -37,7 +37,7 @@ const signIn = fakeSignIn(state);
 
 const store = memoryStore();
 if (state === "list" || state === "otherRules") {
-  await saveAiGame(store, {
+  await saveAiGame(store, 0, {
     v: 1,
     ruleset: state === "list" ? appGames.futureGame.ruleset.id : "rules-before",
     game: "futureGame",
@@ -46,6 +46,20 @@ if (state === "list" || state === "otherRules") {
     gameSeed: "page-seed",
     aiSeed: 1,
     moves: [],
+    savedAt: 2000,
+  });
+}
+if (state === "list") {
+  await saveAiGame(store, 1, {
+    v: 1,
+    ruleset: appGames.mapGame.ruleset.id,
+    game: "mapGame",
+    human: "lio",
+    tier: "easy",
+    gameSeed: "page-seed-2",
+    aiSeed: 2,
+    moves: [],
+    savedAt: 1000,
   });
 }
 

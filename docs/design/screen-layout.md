@@ -424,12 +424,13 @@ The owner settled these on 10 Dec 2026 ("Approve your recommendations for 1-4. F
 questions. Each is its own task; the home menu gains the entry when its screen exists. Watching keeps opening from a
 watch link, as today.
 
-- **Continue game** lists your online games waiting on your move, newest first, and your last unfinished game against
-  the AI. Choosing one opens that game where it stands. Unfinished AI games are saved on the device so there is one to
-  continue. One is kept: the side picker offers to continue it, and asks before a new game replaces it once you have
-  moved in it. A finished game stays saved until its Game over panel has shown, so a page loaded again during the last
+- **Continue game** lists your online games waiting on your move, newest first, and your unfinished games against the
+  AI, last played first, each with when it was last played. Choosing one opens that game where it stands. Unfinished AI
+  games are saved on the device. A free player keeps one, an owner of the Full Game up to 20. The side picker offers to
+  continue the last one played. With no room for another, it asks before a new game replaces the one played longest ago;
+  a game you have not moved in yet is replaced without asking. A finished game stays saved until its Game over panel has shown, so a page loaded again during the last
   scoring still comes to the result. That panel says the replay is gone once you leave it. A game saved before a rules change cannot be continued: the screen says so, and it stays on the device until
-  you remove it or a new game takes its place (#1106).
+  you remove it or a new game needs its place (#1106).
 - **Replays** lists your finished online games, newest first. Replays past their 5 days (Decision in
   `docs/architecture.md`) are left out. Choosing one opens the replay viewer, as a watch link does today.
 - **Codex** (#1106) shows every card to read, by era and side, with the future cards under their own heading. Everybody

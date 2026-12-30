@@ -9,7 +9,7 @@ import { SharpTilesWanted } from "../game/map/SharpTiles.tsx";
 import type { AiTier, MakeAi } from "./aiOpponent.ts";
 import { DEFAULT_TIER } from "./difficulty.tsx";
 import type { KeyValueStore } from "../platform/storage.ts";
-import type { SavedAiGame } from "./savedGame.ts";
+import type { KeptAiGame } from "./savedGame.ts";
 import { vsAiOptions } from "./sessionOptions.ts";
 import { exposeForPlaytest } from "./playtestProbe.ts";
 import { createVsAiSession } from "./session.ts";
@@ -115,10 +115,12 @@ export type VsAiScreenProps = {
   confirmHome?: boolean;
   /** Where an unfinished game is kept (Platform.storage) when the game has a `saveKey`; left out, nothing is kept. */
   store?: KeyValueStore;
-  /** Opens the device's saved game from the side picker (Continue game). */
+  /** Opens one of the device's saved games from the side picker (Continue game). */
   continuing?: Continuing;
   /** A saved game to open where it stands, in place of the side picker (Continue game). `game` must be its game. */
-  resume?: SavedAiGame;
+  resume?: KeptAiGame;
+  /** How many unfinished games this player may keep on the device; a free player's one when left out. */
+  keeps?: number;
 };
 
 export { vsAiOptions } from "./sessionOptions.ts";
@@ -137,26 +139,31 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
     confirmHome,
     store,
     continuing,
+    keeps,
   } = props;
   // The saved game opens first; New game afterwards goes to the side picker as ever.
   const [resume, setResume] = useState(props.resume);
   // The side, the game and the difficulty as they were when the side was picked: a running game is never swapped or
   // restarted when the saved difficulty is read late (#508); the next game is the new one.
-  const [chosen, setChosen] = useState<{ side: Side; game: VsAiGame | undefined; tier: AiTier } | null>(
-    resume ? { side: resume.human, game, tier: resume.tier } : null,
-  );
+  const [chosen, setChosen] = useState<{
+    side: Side;
+    game: VsAiGame | undefined;
+    tier: AiTier;
+    slot: number;
+  } | null>(resume ? { side: resume.human, game, tier: resume.tier, slot: resume.slot } : null);
   const side = chosen?.side ?? "lio";
   const played = chosen?.game;
   const level = chosen?.tier;
+  const slot = chosen?.slot;
   const start = useCallback(
     () =>
       createVsAiSession(
-        vsAiOptions(side, { clock, newSeed, newAiSeed, makeAi, game: played, tier: level, store }, resume),
+        vsAiOptions(side, { clock, newSeed, newAiSeed, makeAi, game: played, tier: level, store, slot }, resume),
       ),
-    [side, newSeed, newAiSeed, clock, makeAi, played, level, store, resume],
+    [side, newSeed, newAiSeed, clock, makeAi, played, level, store, slot, resume],
   );
   if (!chosen) {
-    const pickSide = (next: Side): void => setChosen({ side: next, game, tier });
+    const pickSide = (next: Side, at: number): void => setChosen({ side: next, game, tier, slot: at });
     return (
       <SidePage
         onPick={pickSide}
@@ -166,6 +173,7 @@ export function VsAiScreen(props: Readonly<VsAiScreenProps>) {
         store={game?.saveKey ? store : undefined}
         rules={game?.ruleset.id}
         continuing={continuing}
+        keeps={keeps}
       />
     );
   }

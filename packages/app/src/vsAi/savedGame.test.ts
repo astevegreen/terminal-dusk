@@ -4,13 +4,15 @@ import { memoryStore } from "../platform/storage.ts";
 import {
   LEGACY_RULESET,
   OTHER_RULES,
-  SAVED_AI_GAME_KEY,
+  OWNER_SAVED_GAMES,
   clearAiGame,
+  isFromOtherRules,
   parseSavedGame,
-  readAiGame,
+  readAiGames,
   saveAiGame,
+  savedAiGameKey,
 } from "./savedGame.ts";
-import type { SavedAiGame } from "./savedGame.ts";
+import type { KeptAiGame, KeptSave, SavedAiGame } from "./savedGame.ts";
 
 const RULES = "rules-now";
 const GAME: SavedAiGame = {
@@ -27,18 +29,25 @@ const GAME: SavedAiGame = {
   ],
 };
 
+type Store = ReturnType<typeof memoryStore>;
+/** The only save, or null. */
+async function readOnly(store: Store, current = RULES): Promise<KeptSave | null> {
+  const read = await readAiGames(store, current);
+  expect(read.length).toBeLessThan(2);
+  return read[0] ?? null;
+}
 /** The saved game, which these tests expect to open under the same rules. */
-async function readGame(store: ReturnType<typeof memoryStore>): Promise<SavedAiGame | null> {
-  const read = await readAiGame(store, RULES);
-  if (read === OTHER_RULES) throw new Error("the save is from other rules");
+async function readGame(store: Store): Promise<KeptAiGame | null> {
+  const read = await readOnly(store);
+  if (read !== null && isFromOtherRules(read)) throw new Error("the save is from other rules");
   return read;
 }
 
 describe("the saved game against the AI", () => {
   it("is kept under vsAi.savedGame and read back field for field", async () => {
     const store = memoryStore();
-    await saveAiGame(store, GAME);
-    expect(await store.get(SAVED_AI_GAME_KEY)).not.toBeNull();
+    await saveAiGame(store, 0, GAME);
+    expect(await store.get(savedAiGameKey(0))).not.toBeNull();
     const read = await readGame(store);
     expect(read?.game).toBe("mapGame");
     expect(read?.human).toBe("sae");
@@ -47,10 +56,10 @@ describe("the saved game against the AI", () => {
     expect(read?.moves).toEqual(GAME.moves);
   });
 
-  it("is one game: a new save takes the old one's place", async () => {
+  it("holds one game in a slot: a new save there takes the old one's place", async () => {
     const store = memoryStore();
-    await saveAiGame(store, GAME);
-    await saveAiGame(store, { ...GAME, game: "futureGame", moves: [] });
+    await saveAiGame(store, 0, GAME);
+    await saveAiGame(store, 0, { ...GAME, game: "futureGame", moves: [] });
     const read = await readGame(store);
     expect(read?.game).toBe("futureGame");
     expect(read?.moves).toEqual([]);
@@ -58,13 +67,13 @@ describe("the saved game against the AI", () => {
 
   it("is gone once cleared", async () => {
     const store = memoryStore();
-    await saveAiGame(store, GAME);
-    await clearAiGame(store);
-    expect(await readAiGame(store, RULES)).toBeNull();
+    await saveAiGame(store, 0, GAME);
+    await clearAiGame(store, 0);
+    expect(await readOnly(store)).toBeNull();
   });
 
   it("reads as none when nothing is saved", async () => {
-    expect(await readAiGame(memoryStore(), RULES)).toBeNull();
+    expect(await readOnly(memoryStore())).toBeNull();
   });
 
   const broken: [string, unknown][] = [
@@ -84,14 +93,43 @@ describe("the saved game against the AI", () => {
   for (const [what, saved] of broken)
     it(`is dropped and removed when it has ${what}`, async () => {
       const store = memoryStore();
-      await store.set(SAVED_AI_GAME_KEY, JSON.stringify(saved));
-      expect(await readAiGame(store, RULES)).toBeNull();
-      expect(await store.get(SAVED_AI_GAME_KEY)).toBeNull();
+      await store.set(savedAiGameKey(0), JSON.stringify(saved));
+      expect(await readOnly(store)).toBeNull();
+      expect(await store.get(savedAiGameKey(0))).toBeNull();
     });
 
   it("is dropped when the text is not JSON", () => {
     expect(parseSavedGame("{not json", RULES)).toBeNull();
     expect(parseSavedGame(null, RULES)).toBeNull();
+  });
+});
+
+describe("several saved games against the AI", () => {
+  it("keeps each in its own slot, up to an owner's 20, and clears only the one named", async () => {
+    const store = memoryStore();
+    for (let slot = 0; slot < OWNER_SAVED_GAMES; slot++) await saveAiGame(store, slot, { ...GAME, aiSeed: slot });
+    const seeds = async () => (await readAiGames(store, RULES)).map((kept) => !isFromOtherRules(kept) && kept.aiSeed);
+    expect(await seeds()).toEqual(Array.from({ length: 20 }, (_, i) => i));
+    await clearAiGame(store, 7);
+    expect(await seeds()).toEqual(Array.from({ length: 20 }, (_, i) => i).filter((i) => i !== 7));
+  });
+
+  it("still finds the one game saved by an earlier version, which has no time", async () => {
+    const store = memoryStore();
+    await store.set("vsAi.savedGame", JSON.stringify(GAME));
+    expect(await readOnly(store)).toEqual({ ...GAME, slot: 0 });
+  });
+
+  it("drops one that can't be read and keeps the others", async () => {
+    const store = memoryStore();
+    await store.set(savedAiGameKey(1), "{not json");
+    await saveAiGame(store, 2, { ...GAME, savedAt: 5 });
+    expect(await readOnly(store)).toEqual({ ...GAME, savedAt: 5, slot: 2 });
+    expect(await store.get(savedAiGameKey(1))).toBeNull();
+  });
+
+  it("reads a game whose time makes no sense as one without a time", () => {
+    expect(parseSavedGame(JSON.stringify({ ...GAME, savedAt: "yesterday" }), RULES)).toEqual(GAME);
   });
 });
 
@@ -101,22 +139,25 @@ describe("a save from other rules", () => {
   const kept = async (saved: unknown, current: string): Promise<{ read: unknown; same: boolean }> => {
     const store = memoryStore();
     const text = JSON.stringify(saved);
-    await store.set(SAVED_AI_GAME_KEY, text);
-    const read = await readAiGame(store, current);
-    return { read, same: (await store.get(SAVED_AI_GAME_KEY)) === text };
+    await store.set(savedAiGameKey(0), text);
+    const read = await readOnly(store, current);
+    return { read, same: (await store.get(savedAiGameKey(0))) === text };
   };
 
   it("is named as such, never handed over to play, and stays on the device", async () => {
-    expect(await kept(GAME, "rules-later")).toEqual({ read: OTHER_RULES, same: true });
+    expect(await kept(GAME, "rules-later")).toEqual({ read: { slot: 0, kind: OTHER_RULES }, same: true });
   });
 
   it("is never judged broken, whatever else has changed since", async () => {
     const old = { ...GAME, game: "a-game-no-longer-made", tier: "expert", moves: [{ nothing: "known" }] };
-    expect(await kept(old, "rules-later")).toEqual({ read: OTHER_RULES, same: true });
+    expect(await kept(old, "rules-later")).toEqual({ read: { slot: 0, kind: OTHER_RULES }, same: true });
   });
 
   it("with no ruleset id counts as saved under the rules in force when saves began to carry one", async () => {
-    expect(await kept(WITHOUT_ID, LEGACY_RULESET)).toEqual({ read: { ...GAME, ruleset: LEGACY_RULESET }, same: true });
-    expect(await kept(WITHOUT_ID, "rules-later")).toEqual({ read: OTHER_RULES, same: true });
+    expect(await kept(WITHOUT_ID, LEGACY_RULESET)).toEqual({
+      read: { ...GAME, ruleset: LEGACY_RULESET, slot: 0 },
+      same: true,
+    });
+    expect(await kept(WITHOUT_ID, "rules-later")).toEqual({ read: { slot: 0, kind: OTHER_RULES }, same: true });
   });
 });

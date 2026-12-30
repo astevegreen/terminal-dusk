@@ -27,7 +27,7 @@ const naming = (pattern: RegExp): string[] =>
 
 describe("the saved game against the AI stays on the device", () => {
   it("only the save, its writer, the Continue screen and the side picker's page read, write or clear it", () => {
-    expect(naming(/\b(readAiGame|saveAiGame|clearAiGame|SAVED_AI_GAME_KEY)\b|vsAi\.savedGame/)).toEqual([
+    expect(naming(/\b(readAiGames?|saveAiGame|clearAiGame|savedAiGameKey)\b|vsAi\.savedGame/)).toEqual([
       "home/ContinueScreen.tsx",
       "vsAi/savedGame.ts",
       "vsAi/sessionOptions.ts",
@@ -51,6 +51,7 @@ describe("the saved game against the AI stays on the device", () => {
   it("none of those files sends anything over the network", () => {
     const files = [
       "vsAi/savedGame.ts",
+      "vsAi/placeOfNewGame.ts",
       "vsAi/session.ts",
       "vsAi/sessionOptions.ts",
       "tutorial/tutorialSession.ts",

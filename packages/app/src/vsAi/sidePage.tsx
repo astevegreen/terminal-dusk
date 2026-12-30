@@ -1,52 +1,35 @@
-// The side picker with the device's saved game beside it (playtest, 27 Dec 2026): one save is kept, so the page offers to
-// continue it, and asks before a new game takes its place. Nothing is asked for a save the player has not moved in yet,
-// nor for one that can't be continued (other rules, or a game the app no longer has).
+// The side picker with the device's saved games beside it (playtest, 27 Dec 2026): the page offers to continue the one
+// played last, and asks before a new game takes the place of one, which it does only for a player with no room for more
+// (placeOfNewGame.ts). Nothing is asked for a save the player has not moved in yet, nor for one that can't be continued
+// (other rules, or a game the app no longer has).
 import type { RulesetId, Side } from "@terminal-dusk/engine";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { KeyValueStore } from "../platform/storage.ts";
-import { OTHER_RULES, readAiGame } from "./savedGame.ts";
-import type { SavedAiGame } from "./savedGame.ts";
-import { savedGameLine } from "./savedGameText.ts";
-import { SidePicker } from "./sidePicker.tsx";
+import { openable, placeOfNewGame } from "./placeOfNewGame.ts";
+import type { Place } from "./placeOfNewGame.ts";
+import { FREE_SAVED_GAMES, readAiGames } from "./savedGame.ts";
+import type { KeptAiGame, KeptSave, SavedAiGame } from "./savedGame.ts";
+import { savedGameLine, savedGameText } from "./savedGameText.ts";
+import { REPLACES_SAVED, SidePicker, replacesOldest } from "./sidePicker.tsx";
+import type { SavedGameNote } from "./sidePicker.tsx";
 
 /** How a saved game is opened from here: App knows which of its screens each belongs to. */
 export type Continuing = Readonly<{
   canOpen: (saved: SavedAiGame) => boolean;
-  open: (saved: SavedAiGame) => void;
+  open: (saved: KeptAiGame) => void;
 }>;
 
-/** Whether the player has made a move in `saved`, so that replacing it loses something. */
-const playedIn = (saved: SavedAiGame): boolean => saved.moves.some((move) => move.side === saved.human);
+const NONE_OPEN = (): boolean => false;
 
-/** The saved game to continue: undefined while it is read, null when there is none. A failed read is no save. */
-function useSaved(
-  store: KeyValueStore | undefined,
-  rules: RulesetId | undefined,
-  continuing: Continuing | undefined,
-): SavedAiGame | null | undefined {
-  const waits = store !== undefined && rules !== undefined && continuing !== undefined;
-  const [saved, setSaved] = useState<SavedAiGame | null | undefined>(waits ? undefined : null);
-  useEffect(() => {
-    if (store === undefined || rules === undefined) return;
-    let live = true;
-    const read = async (): Promise<void> => {
-      let found: SavedAiGame | null = null;
-      try {
-        const kept = await readAiGame(store, rules);
-        if (kept !== OTHER_RULES) found = kept;
-      } catch {
-        // A store that can't be read has nothing to continue.
-      }
-      if (live) setSaved(found);
-    };
-    void read();
-    return () => {
-      live = false;
-    };
-  }, [store, rules]);
-  if (continuing === undefined) return null;
-  return saved && !continuing.canOpen(saved) ? null : saved;
+/** The saves on the device. A failed read is no save. */
+async function readSaves(store: KeyValueStore, rules: RulesetId): Promise<KeptSave[]> {
+  try {
+    return await readAiGames(store, rules);
+  } catch {
+    // A store that can't be read has nothing to continue.
+    return [];
+  }
 }
 
 export function SidePage({
@@ -57,34 +40,66 @@ export function SidePage({
   store,
   rules,
   continuing,
+  keeps = FREE_SAVED_GAMES,
 }: Readonly<{
-  onPick: (side: Side) => void;
+  /** Starts a new game as `side`, saved in `slot`. */
+  onPick: (side: Side, slot: number) => void;
   note?: string | undefined;
   notice?: ReactNode;
   onBack?: (() => void) | undefined;
-  /** Where the saved game is kept; left out for a game that is never saved, which replaces none. */
+  /** Where the saved games are kept; left out for a game that is never saved, which replaces none. */
   store?: KeyValueStore | undefined;
   rules?: RulesetId | undefined;
   continuing?: Continuing | undefined;
+  /** How many unfinished games this player may keep; a free player's when left out. */
+  keeps?: number | undefined;
 }>) {
-  const saved = useSaved(store, rules, continuing);
+  const [shown, setShown] = useState<readonly KeptSave[]>([]);
+  // A picked side, and the saves as they were read after it was picked: another tab may have saved a game since the page
+  // opened, and a new game must not land on it.
   const [wanted, setWanted] = useState<Side | null>(null);
-  const asks = saved != null && playedIn(saved);
-  // A side picked while the save is still being read starts once it is known that nothing is lost.
-  const starts = wanted !== null && saved !== undefined && !asks;
+  const [current, setCurrent] = useState<readonly KeptSave[] | null>(null);
   useEffect(() => {
-    if (starts) onPick(wanted);
+    if (store === undefined || rules === undefined) return;
+    let live = true;
+    void (async () => {
+      const saves = await readSaves(store, rules);
+      if (live) setShown(saves);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [store, rules]);
+  const canOpen = continuing?.canOpen ?? NONE_OPEN;
+  const place: Place | null = wanted !== null && current ? placeOfNewGame(current, keeps, canOpen) : null;
+  const starts = place !== null && place.loses === null;
+  // An effect, so an owner whose purchase is still being checked goes on by themselves once `keeps` says there is room.
+  useEffect(() => {
+    if (starts && wanted !== null) onPick(wanted, place.slot);
   }, [starts]);
-  const pick = (side: Side): void => {
-    if (saved !== undefined && !asks) onPick(side);
-    else setWanted(side);
+  const pick = async (side: Side): Promise<void> => {
+    if (store === undefined || rules === undefined) {
+      onPick(side, 0);
+      return;
+    }
+    setWanted(side);
+    setCurrent(null);
+    setCurrent(await readSaves(store, rules));
   };
-  const shown = saved
-    ? {
-        text: savedGameLine(saved),
-        onContinue: () => continuing?.open(saved),
-        asking: asks && wanted !== null ? { onReplace: () => onPick(wanted), onKeep: () => setWanted(null) } : null,
-      }
+  const games = openable(current ?? shown, canOpen);
+  const last = games[0];
+  const loses = place?.loses;
+  const asking: SavedGameNote["asking"] =
+    place && loses && wanted !== null
+      ? {
+          warning: games.length === 1 ? REPLACES_SAVED : replacesOldest(games.length),
+          game: savedGameText(loses),
+          onReplace: () => onPick(wanted, place.slot),
+          onKeep: () => setWanted(null),
+        }
+      : null;
+  const saved = last
+    ? { text: savedGameLine(last, games.length), onContinue: () => continuing?.open(last), asking }
     : null;
-  return <SidePicker onPick={pick} note={note} notice={notice} onBack={onBack} saved={shown} />;
+  return <SidePicker onPick={(side) => void pick(side)} note={note} notice={notice} onBack={onBack} saved={saved} />;
 }

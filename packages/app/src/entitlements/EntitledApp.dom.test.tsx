@@ -17,7 +17,8 @@ import type { VsAiSession } from "../vsAi/session.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
 import { OFFER_TEXT } from "../home/FullGameOffer.tsx";
 import { saveAiGame } from "../vsAi/savedGame.ts";
-import { readSavedGame } from "../vsAi/test/readSavedGame.ts";
+import { START_NEW } from "../vsAi/sidePicker.tsx";
+import { readSavedGame, readSavedGames } from "../vsAi/test/readSavedGame.ts";
 import type { SavedAiGame } from "../vsAi/savedGame.ts";
 import { EntitledApp } from "./EntitledApp.tsx";
 import { CHECKING, CHECK_FAILED, RETRY } from "./EntitlementNotice.tsx";
@@ -203,7 +204,7 @@ describe("a saved game against the AI, whatever the check of ownership says (W2)
     const fake = fakeEntitlements();
     prepare(fake);
     const store = memoryStore();
-    await saveAiGame(store, SAVED);
+    await saveAiGame(store, 0, SAVED);
     await mount(signedIn, fake, store);
     await press("Continue game");
     await settle();
@@ -211,6 +212,38 @@ describe("a saved game against the AI, whatever the check of ownership says (W2)
     await press("Continue");
     expect(made).toHaveLength(1);
     expect(screen.textContent).toContain("You play SAE");
+  });
+});
+
+describe("how many unfinished games against the AI are kept", () => {
+  const startTwo = async (owner: boolean): Promise<(string | undefined)[]> => {
+    const fake = fakeEntitlements();
+    fake.answerNext({ status: 200, body: owner ? [WEB_ROW] : [] });
+    const store = memoryStore();
+    const moves = [{ side: "sae", decisionId: "d1", expectedSeq: 0, value: { kind: "yesNo", yes: true } }] as const;
+    await saveAiGame(store, 0, {
+      v: 1,
+      ruleset: firstDeckRuleset.id,
+      game: "futureGame",
+      human: "sae",
+      tier: "hard",
+      gameSeed: "s",
+      aiSeed: 1,
+      moves,
+    });
+    await mount(true, fake, store);
+    await press("Play against the AI");
+    await press("Play as LIO");
+    if (!owner) await press(START_NEW);
+    return (await readSavedGames(store)).map(({ game }) => game);
+  };
+
+  it("an owner's new game is kept beside the last one, unasked", async () => {
+    expect(await startTwo(true)).toEqual(["futureGame", "mapGame"]);
+  });
+
+  it("a free player is asked, and the new game takes its place", async () => {
+    expect(await startTwo(false)).toEqual(["mapGame"]);
   });
 });
 

@@ -240,7 +240,7 @@ describe("the game seed's value past the AI session", () => {
           makeAi: secondAi.makeAi,
           game: { ...game, makeMatch: second.makeMatch },
         },
-        saved!,
+        { ...saved!, slot: 0 },
       );
       const resaves: string[] = [];
       const texts = await playWatched(

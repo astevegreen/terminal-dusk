@@ -12,7 +12,7 @@ import { memoryStore } from "../platform/storage.ts";
 import type { KeyValueStore } from "../platform/storage.ts";
 import { settle, testScreen } from "../test/screen.ts";
 import { TIER_KEY } from "../vsAi/difficulty.tsx";
-import { SAVED_AI_GAME_KEY } from "../vsAi/savedGame.ts";
+import { savedAiGameKey } from "../vsAi/savedGame.ts";
 import type { VsAiGame } from "../vsAi/VsAiScreen.tsx";
 import type { VsAiOptions } from "../vsAi/session.ts";
 import { standInAi } from "../vsAi/test/standInAi.ts";
@@ -153,7 +153,7 @@ describe("Test mode's hands-of-6 button (#1106)", () => {
       aiSeed: 1,
       moves: [],
     });
-    await store.set(SAVED_AI_GAME_KEY, saved);
+    await store.set(savedAiGameKey(0), saved);
     await mount({ testMode: true, store });
     await press("Test mode");
     await press(HANDS_BUTTON);
@@ -161,7 +161,7 @@ describe("Test mode's hands-of-6 button (#1106)", () => {
     await settle();
     expect(appGames.testHandsGame.saveKey).toBeUndefined();
     expect(made[0]!.onSave).toBeUndefined();
-    expect(await store.get(SAVED_AI_GAME_KEY)).toBe(saved);
+    expect(await store.get(savedAiGameKey(0))).toBe(saved);
   });
   it("goes back to Test mode, where the 3-plays button still works", async () => {
     await mount({ testMode: true });

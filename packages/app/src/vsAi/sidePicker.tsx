@@ -9,18 +9,21 @@ import { SCREEN_THEME } from "../game/themes/eraTheme.ts";
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 export const PRACTICE_NOTE = "Practice game with developer test cards";
 
-/** The game waiting under Continue game, as the side picker names it. */
+/** The games waiting under Continue game, as the side picker names them; `onContinue` opens the last played. */
 export type SavedGameNote = {
   text: string;
   onContinue: () => void;
   /** Set once a side was picked that would replace it: the picker then asks first. */
-  asking: { onReplace: () => void; onKeep: () => void } | null;
+  asking: { warning: string; game: string; onReplace: () => void; onKeep: () => void } | null;
 };
 
 export const CONTINUE_SAVED = "Continue the saved game";
 export const START_NEW = "Start a new game";
 export const KEEP_SAVED = "Keep the saved game";
 export const REPLACES_SAVED = "A new game takes the place of your saved game, which can't be brought back.";
+/** The same for a player with several saved games and no room for more. */
+export const replacesOldest = (count: number): string =>
+  `You have ${count} saved games. A new game takes the place of the one you played longest ago, which can't be brought back.`;
 
 /** The side picker opens with the keyboard on its first side, not on the page the home menu's button left behind
  *  (#1041). A ref, not a hook: the side picker's tests call it as a plain function. Called once, when the button is
@@ -40,15 +43,15 @@ export function SidePicker({
   notice?: ReactNode;
   /** Back to the home panel, where the difficulty is chosen (#769); left out, there is no Back button. */
   onBack?: (() => void) | undefined;
-  /** The saved game a new one would replace (playtest, 27 Dec 2026); null when there is none. */
+  /** The saved games (playtest, 27 Dec 2026); null when there is none. */
   saved?: SavedGameNote | null;
 }>) {
   if (saved?.asking) {
     return (
       <main className="screen" data-theme={SCREEN_THEME}>
         <h1>Start a new game?</h1>
-        <p role="alert">{REPLACES_SAVED}</p>
-        <p>{saved.text}</p>
+        <p role="alert">{saved.asking.warning}</p>
+        <p>{saved.asking.game}</p>
         {/* The keyboard starts on the choice that loses nothing. */}
         <button key="keep" type="button" style={TAP} ref={focusFirst} onClick={saved.asking.onKeep}>
           {KEEP_SAVED}

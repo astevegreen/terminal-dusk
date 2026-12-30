@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 import { appGames } from "../appGames.ts";
 import { memoryStore } from "../platform/storage.ts";
 import type { LocalMove } from "../transport/localMatch.ts";
-import type { SavedAiGame } from "./savedGame.ts";
+import type { KeptAiGame } from "./savedGame.ts";
+import { savedAiGameKey } from "./savedGame.ts";
 import { vsAiOptions } from "./sessionOptions.ts";
-import { readSavedGame } from "./test/readSavedGame.ts";
+import { readSavedGame, readSavedGames } from "./test/readSavedGame.ts";
 import { standInAi } from "./test/standInAi.ts";
 
 const setup = {
@@ -32,6 +33,7 @@ describe("saving a game against the AI", () => {
       gameSeed: "fresh-seed",
       aiSeed: 9,
       moves: MOVES,
+      savedAt: 1_700_000_000_000,
     });
   });
 
@@ -49,6 +51,21 @@ describe("saving a game against the AI", () => {
     options.onSave?.(MOVES);
     options.onSave?.(null);
     expect(await readSavedGame(store)).toBeNull();
+  });
+
+  it("writes and clears its own save only, beside the player's other games", async () => {
+    const store = memoryStore();
+    const first = vsAiOptions("lio", { ...setup, game: appGames.mapGame, store, slot: 0 });
+    const second = vsAiOptions("sae", { ...setup, game: appGames.futureGame, store, slot: 1 });
+    await first.onSave?.(MOVES);
+    await second.onSave?.(MOVES);
+    await first.onSave?.([...MOVES, ...MOVES]);
+    expect((await readSavedGames(store)).map(({ game, moves }) => [game, moves.length])).toEqual([
+      ["mapGame", 2],
+      ["futureGame", 1],
+    ]);
+    await first.onSave?.(null);
+    expect((await readSavedGame(store))?.game).toBe("futureGame");
   });
 
   it.each([
@@ -74,9 +91,10 @@ describe("saving a game against the AI", () => {
 });
 
 describe("resuming a saved game against the AI", () => {
-  it("starts from the saved seeds and moves, not fresh ones, and saves under the same seeds", async () => {
+  it("starts from the saved seeds and moves, not fresh ones, and saves in the same place under the same seeds", async () => {
     const store = memoryStore();
-    const saved: SavedAiGame = {
+    const saved: KeptAiGame = {
+      slot: 3,
       v: 1,
       ruleset: firstDeckRuleset.id,
       game: "mapGame",
@@ -85,12 +103,18 @@ describe("resuming a saved game against the AI", () => {
       gameSeed: "saved-seed",
       aiSeed: 77,
       moves: MOVES,
+      savedAt: 5,
     };
     const options = vsAiOptions("lio", { ...setup, game: appGames.mapGame, tier: "easy", store }, saved);
     expect(options.gameSeed).toBe("saved-seed");
     expect(options.aiSeed).toBe(77);
     expect(options.resume).toEqual(MOVES);
-    options.onSave?.(MOVES);
+    await options.onSave?.(MOVES);
     expect((await readSavedGame(store))?.gameSeed).toBe("saved-seed");
+    expect(await store.get(savedAiGameKey(3))).not.toBeNull();
+    // Only opened, so not played now; a move is.
+    expect((await readSavedGame(store))?.savedAt).toBe(5);
+    await options.onSave?.([...MOVES, ...MOVES]);
+    expect((await readSavedGame(store))?.savedAt).toBe(1_700_000_000_000);
   });
 });
