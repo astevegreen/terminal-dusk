@@ -8,7 +8,7 @@ preview of the app, and that preview has no server to talk to.
 **The plan.** Fix what would stop the server working on a new hosted project, try it on a free private test server,
 then set up a paid one for the public, then turn on real sales. Each stage ends at a point where you can stop.
 
-**So far** only part of stage 1 is built: its items 1 to 5 and 7. No account, purchase or deployment has been made. Each one waits for your yes at that stage.
+**So far** stage 1 is built. No account, purchase or deployment has been made. Each one waits for your yes at that stage.
 
 The services were chosen earlier (`docs/architecture.md`, Decision 5): Supabase for the server, Cloudflare for the web
 app, Resend for email, Paddle for payment. Settled on 30 Dec 2026, by your yes to both recommendations:
@@ -161,9 +161,9 @@ So about **$26 a month** at first, and about **$46** once email passes the free 
 ## Technical decisions (for Claude)
 
 Decided by the architect on 30 Dec 2026, against `ccb63e6e`. None changes what a numbered Decision
-in `docs/architecture.md` decides. Items 1 to 4, the signed-out replay in item 5 and the job history
-clean-up are built. The rest of stage 1 is the owner tools (item 5), the deploy script (item 7), the preview (item 8)
-and the key names in `docs/workflow.md`.
+in `docs/architecture.md` decides. All of stage 1 is built: items 1 to 5, the job history clean-up, the
+deploy script (item 7, `tools/deploy-server.mjs`) and the preview (item 8). The deploy script has not met a real
+project yet.
 
 1. **Function keys:** one tested helper in `packages/server/src`. It reads `SUPABASE_SECRET_KEYS` (JSON, `default`), then
    `SUPABASE_SERVICE_ROLE_KEY`. If the first is set but malformed, it stops with an error that never shows the value.
@@ -179,13 +179,14 @@ and the key names in `docs/workflow.md`.
    public key each get 401 with no store call.
 5. **Owner tools:** `SUPABASE_URL` with `SUPABASE_SECRET_KEY`, else `SUPABASE_SERVICE_ROLE_KEY`; or the local set
    `API_URL` with `SERVICE_ROLE_KEY`, else `SECRET_KEY`. Refuse a mix. Send an `sb_` key as `apikey` only, never as
-   Bearer; `tools/balance/export-games.mjs` still sends the public key as Bearer.
+   Bearer. The rule is in `packages/server/scripts/owner-target.mjs`.
 6. **Settings by hand**, never `supabase config push`: `config.toml` holds the local email hook's address. `APP_URL` is
    required, or `sweep-turn-alerts` does not start. Never set `LOCAL_MAIL_URL` on a hosted project: it overrides
    Resend. Leave CAPTCHA off: the app sends no CAPTCHA token.
-7. **Deploys by hand** from a clean checkout, with an explicit project ref, always running
-   `pnpm --filter @terminal-dusk/server bundle` first (`bundle.js` is git-ignored). A GitHub workflow would keep the database's
-   keys beside a public repository, and could not wait for the yes that ending matches needs. Look again after v1.
+7. **Deploys by hand** from a clean checkout, with an explicit project ref, always bundling the functions first
+   (`bundle.js` is git-ignored). It uses `--remote=<ref>`, never a linked project, and `--skip-vault`.
+   A GitHub workflow would keep the database's keys beside a public repository, and could not wait for the yes that
+   ending matches needs. Look again after v1.
 8. **Preview:** repository variables `PREVIEW_SUPABASE_URL` and `PREVIEW_SUPABASE_PUBLISHABLE_KEY`, mapped to
    `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `preview.yml`. The public app gets its own Worker, its own
    variables in a protected GitHub environment, and a run started by hand.

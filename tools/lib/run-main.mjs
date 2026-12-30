@@ -4,7 +4,7 @@ export const KEY = "service-role-key-that-must-not-leak";
 export const URL = "http://127.0.0.1:44321";
 export const ENV = { SUPABASE_URL: URL, SUPABASE_SERVICE_ROLE_KEY: KEY };
 
-/** Runs a tool's `main` against a fake store and keeps what it printed. */
+/** Runs a tool's `main` against a fake store and keeps what it printed; `project` is its first line, naming the server. */
 export async function runMain(main, argv, { env = ENV, store, now = () => 1_700_000_000_000 }) {
   const out = [];
   const err = [];
@@ -15,5 +15,6 @@ export async function runMain(main, argv, { env = ENV, store, now = () => 1_700_
     out: (line) => out.push(line),
     err: (line) => err.push(line),
   });
-  return { exit, out, err, store };
+  const project = out[0]?.startsWith("Project: ") ? out.shift() : null;
+  return { exit, project, out, err, store };
 }

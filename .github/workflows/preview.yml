@@ -61,11 +61,16 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build the app
         if: steps.current.outputs.deploy == 'true'
-        # The pay page's build settings. The token is Paddle's public client-side one (a repository variable, not a
+        # VITE_PADDLE_*: the pay page's build settings. The token is Paddle's public client-side one (a repository variable, not a
         # secret). Unset, it is empty: the build still works and the pay page says it can't take payment.
         env:
           VITE_PADDLE_CLIENT_TOKEN: ${{ vars.VITE_PADDLE_CLIENT_TOKEN }}
           VITE_PADDLE_ENV: sandbox
+          # The test server's address and its publishable key: both are public, and both are repository variables. Unset,
+          # they are empty and the preview has no online play. The build fails on a secret key or on only one of the two
+          # (packages/app/onlineSettings.ts).
+          VITE_SUPABASE_URL: ${{ vars.PREVIEW_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.PREVIEW_SUPABASE_PUBLISHABLE_KEY }}
         run: pnpm --filter @terminal-dusk/app run build
       - name: Deploy to Cloudflare
         if: steps.current.outputs.deploy == 'true'

@@ -170,12 +170,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   replay past 5 days the server then says it has expired. [24 Dec 2026, #1283; 30 Dec 2026, kept replays]
 - The phone shells need their own `files` part of `Platform` (`packages/app/src/platform/files.ts`): a web view can't
   download, so Save replay should go through the share sheet there. [30 Dec 2026, kept replays]
-- "Releasing a rules change" in `docs/workflow.md` has no written commands for deploying the migrations and the
-  functions, as there is no hosted project yet. Write them when there is one, and check then that a new match gets the
-  new ruleset id. [24 Dec 2026, reviewer on #1283]
-- `packages/server/scripts/end-old-matches.mjs` reads the address and the key separately, each with a fallback name, so
-  it can pair one project's address with another's key when only one `SUPABASE_*` variable is set. It prints the project
-  first; refuse a mixed pair. [24 Dec 2026, audit of #1283]
+- `tools/deploy-server.mjs` has never run against a real project, as there is none yet. On its first use, check that the
+  CLI reaches the database once signed in (signed out, on this PC, it stops at "IPv6 is not supported"), that the
+  migrations and all functions arrive and that a new match gets the new ruleset id. [24 Dec 2026, reviewer on #1283;
+  30 Dec 2026, deploy script]
 - When an era starts with an event, `beforeEvent` (`packages/app/src/game/scoringWalk.ts:78`) holds back only influence,
   Escalation and the score until the event shows; anything else the event changes shows as the scoring walk opens. The one
   event planned so far may need more held back: check it when its card data lands. [24 Dec 2026, #1292]

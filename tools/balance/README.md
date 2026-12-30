@@ -266,7 +266,7 @@ says that no threshold is set. The report gives no verdict of its own.
 To get the file from the database (local stack or live), export it, then report on it:
 
 ```
-node tools/balance/export-games.mjs games.json    # needs SUPABASE_URL and SUPABASE_ANON_KEY (or API_URL, ANON_KEY)
+node tools/balance/export-games.mjs games.json    # needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (or API_URL, ANON_KEY)
 node tools/balance/side-balance.mjs games.json
 ```
 

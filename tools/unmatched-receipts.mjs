@@ -7,13 +7,14 @@
 //   node tools/unmatched-receipts.mjs list
 //   node tools/unmatched-receipts.mjs grant --receipt <id> --player <uuid>
 //
-// It reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment (or API_URL and SERVICE_ROLE_KEY, the
-// names `supabase status -o env` prints) and never prints the key. A grant is one call to the grant_unmatched_receipt
+// It reads SUPABASE_URL and SUPABASE_SECRET_KEY from the environment (packages/server/scripts/owner-target.mjs lists the
+// other names it takes), prints which project that is, and never prints the key. A grant is one call to the grant_unmatched_receipt
 // SQL function, which runs in one transaction: it grants fully or changes nothing.
 // The table holds the receipt, why it waits, when, and (since #801) the amount in the currency's smallest
 // unit, the currency and Paddle's customer id; never an email or name. Older rows show those as not recorded.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { keyHeaders, ownerTarget } from "../packages/server/scripts/owner-target.mjs";
 
 const USAGE = "Usage: node tools/unmatched-receipts.mjs list | grant --receipt <id> --player <uuid>";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -59,14 +60,14 @@ export async function main(argv, { env, fetch, now, out, err }) {
     err(error.message);
     return 1;
   }
-  const url = env.SUPABASE_URL ?? env.API_URL;
-  const key = env.SUPABASE_SERVICE_ROLE_KEY ?? env.SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    err("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (the service role key, never a client key).");
+  const target = ownerTarget(env, "secret");
+  if ("refusal" in target) {
+    err(target.refusal);
     return 1;
   }
-  const base = withoutTrailingSlashes(url);
-  const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+  out(`Project: ${target.host}`);
+  const base = target.url;
+  const headers = { ...keyHeaders(target.key), "Content-Type": "application/json" };
   return options.command === "list"
     ? list(fetch, base, headers, out, err)
     : grant(fetch, base, headers, options, now(), out, err);
@@ -120,13 +121,6 @@ async function grant(fetch, base, headers, options, at, out, err) {
   }
   err(REFUSALS[reply.body] ?? "The database gave an answer this tool does not know. Nothing was changed.");
   return 1;
-}
-
-/** The URL without any slashes at its end, so a path can follow it. */
-function withoutTrailingSlashes(url) {
-  let end = url.length;
-  while (end > 0 && url[end - 1] === "/") end--;
-  return url.slice(0, end);
 }
 
 /** One request: { body } when it worked, else { failed } with the status and plain error code, nothing more. */

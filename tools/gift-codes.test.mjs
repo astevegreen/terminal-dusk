@@ -88,7 +88,7 @@ test("without the URL or the service role key it stops before making codes", asy
     assert.equal(exit, 1);
     assert.deepEqual(out, []);
     assert.equal(store.requests.length, 0);
-    assert.match(err[0], /SUPABASE_(URL|SERVICE_ROLE_KEY)/);
+    assert.match(err[0], /SUPABASE_(URL|SECRET_KEY)/);
     assert.ok(!err.join("\n").includes(KEY));
   }
 });
@@ -138,4 +138,26 @@ test("a project URL ending in slashes still posts to its gift_code table", async
   });
   assert.equal(exit, 0);
   assert.equal(store.requests[0].url, `${URL}/rest/v1/gift_code`);
+});
+
+test("names the project it reaches first, and refuses one server's address with another's key", async () => {
+  const good = await run(["--platform", "web", "--count", "1"]);
+  assert.equal(good.project, "Project: 127.0.0.1:44321");
+  const store = fakeStore();
+  const mixed = await run(["--platform", "web", "--count", "1"], {
+    env: { SUPABASE_URL: URL, SERVICE_ROLE_KEY: KEY },
+    store,
+  });
+  assert.equal(mixed.exit, 1);
+  assert.equal(store.requests.length, 0);
+  assert.match(mixed.err[0], /mix two sets of names/);
+});
+
+test("sends a new secret key as the apikey only", async () => {
+  const { store } = await run(["--platform", "web", "--count", "1"], {
+    env: { SUPABASE_URL: URL, SUPABASE_SECRET_KEY: "sb_secret_x" },
+  });
+  const { headers } = store.requests[0].init;
+  assert.equal(headers.apikey, "sb_secret_x");
+  assert.equal(headers.Authorization, undefined);
 });

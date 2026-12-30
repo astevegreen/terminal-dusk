@@ -13,7 +13,9 @@ const TIMEOUT = 60_000;
 /** Runs the script with only these Supabase settings, and gives its exit code and all it printed. */
 function run(settings, argv = []) {
   // PATH and the like stay; whatever Supabase settings this machine has are left out.
-  const others = Object.entries(process.env).filter(([name]) => !/^(SUPABASE_|API_URL$|SERVICE_ROLE_KEY$)/i.test(name));
+  const others = Object.entries(process.env).filter(
+    ([name]) => !/^(SUPABASE_|API_URL$|SERVICE_ROLE_KEY$|SECRET_KEY$)/i.test(name),
+  );
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [SCRIPT, ...argv], { env: { ...Object.fromEntries(others), ...settings } });
     let text = "";
@@ -29,8 +31,10 @@ describe("end-old-matches.mjs", () => {
     "counts what the project lists, with reads only, and never prints the key",
     async () => {
       const asked = [];
+      const sent = [];
       const project = createServer((request, response) => {
         asked.push(`${request.method}`);
+        sent.push([request.headers.apikey, request.headers.authorization]);
         const more = request.url.includes("match_id=gt.");
         response.setHeader("Content-Type", "application/json");
         response.end(JSON.stringify(more ? [] : [{ match_id: "m-1", ruleset: "rules-before" }]));
@@ -47,6 +51,13 @@ describe("end-old-matches.mjs", () => {
         expect(text).not.toContain(KEY);
         expect(code).toBe(0);
         expect(asked).toEqual(["GET", "GET"]);
+        expect(sent[0]).toEqual([KEY, `Bearer ${KEY}`]);
+
+        const newKey = "sb_secret_that_must_not_show";
+        const again = await run({ SUPABASE_URL: env.SUPABASE_URL, SUPABASE_SECRET_KEY: newKey });
+        expect(again.code).toBe(0);
+        expect(again.text).not.toContain(newKey);
+        expect(sent[2]).toEqual([newKey, undefined]);
       } finally {
         project.close();
       }
@@ -59,7 +70,7 @@ describe("end-old-matches.mjs", () => {
     async () => {
       const { code, text } = await run({ SUPABASE_SERVICE_ROLE_KEY: KEY });
       expect(code).toBe(1);
-      expect(text).toContain("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
+      expect(text).toContain("Set SUPABASE_URL and SUPABASE_SECRET_KEY");
       expect(text).not.toContain(KEY);
     },
     TIMEOUT,

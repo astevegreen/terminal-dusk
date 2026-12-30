@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import type { Plugin } from "vite";
 import manifest from "./public/sounds/manifest.json" with { type: "json" };
+import { checkOnlineSettings } from "./onlineSettings.ts";
 import { headerRules, headersFile, headersFor, supabaseOrigin } from "./securityHeaders.ts";
 import type { HeaderRule } from "./securityHeaders.ts";
 
@@ -25,6 +26,16 @@ const soundManifest: Plugin = {
 const rulesFor = (mode: string): HeaderRule[] =>
   headerRules(supabaseOrigin(loadEnv(mode, import.meta.dirname).VITE_SUPABASE_URL));
 
+/** Stops a build that was given a secret key or only one of the two online settings (onlineSettings.ts). */
+const onlineSettings: Plugin = {
+  name: "online-settings",
+  apply: "build",
+  configResolved(config) {
+    const env = loadEnv(config.mode, import.meta.dirname);
+    checkOnlineSettings(env["VITE_SUPABASE_URL"], env["VITE_SUPABASE_ANON_KEY"]);
+  },
+};
+
 let buildMode = "production";
 const securityHeaders: Plugin = {
   name: "security-headers",
@@ -45,7 +56,7 @@ const securityHeaders: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), soundManifest, securityHeaders],
+  plugins: [react(), soundManifest, onlineSettings, securityHeaders],
   // Two pages: the app, and the web checkout's pay page (#685), which the server's checkout address points at.
   build: {
     rolldownOptions: {
