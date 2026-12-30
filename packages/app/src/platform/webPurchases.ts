@@ -86,8 +86,8 @@ export function createWebPurchases(setup: WebPurchasesSetup): Required<Purchases
       if (state === "signedOut") throw new PurchaseError("notSignedIn");
       if (state === "failed") throw new PurchaseError("network");
     },
-    async redeemCode(code) {
-      const typed = code.trim();
+    async redeemCode(words) {
+      const typed = words.trim();
       if (typed === "") throw new PurchaseError("badCode");
       const bearer = await token();
       if (bearer === null) throw new PurchaseError("notSignedIn");
@@ -96,7 +96,10 @@ export function createWebPurchases(setup: WebPurchasesSetup): Required<Purchases
       if (status !== "redeemed" && status !== "alreadyYours") {
         // The function answers `illegalAnswer` to words that are no gift code at all.
         if (serverCode(reply?.body) === "illegalAnswer") throw new PurchaseError("badCode");
-        throw new PurchaseError(refusalOf(reply, REDEEM_CODES));
+        const code = refusalOf(reply, REDEEM_CODES);
+        // The app is behind the server, as at checkout.
+        if (code === "alreadyOwned") await entitlements.reload();
+        throw new PurchaseError(code);
       }
       await entitlements.reload();
     },

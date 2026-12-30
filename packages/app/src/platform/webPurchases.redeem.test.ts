@@ -60,6 +60,15 @@ describe("redeemCode (#685)", () => {
     expect(await refusedAs(purchases.redeemCode(CODE))).toBe(expected);
   });
 
+  it("reads the rows again when the game is already owned, so the app stops offering it", async () => {
+    const { fake, entitlements, purchases } = await purchaseRig(STORED);
+    await settle();
+    fake.answerCall(refusal(409, "alreadyOwned"));
+    fake.answerNext(OWNS);
+    expect(await refusedAs(purchases.redeemCode(CODE))).toBe("alreadyOwned");
+    expect(entitlements.getSnapshot().owned).toEqual([WEB_ROW]);
+  });
+
   it("refuses with network when the server can't be reached or its success reply is unreadable", async () => {
     const { fake, purchases } = await purchaseRig(STORED);
     await settle();

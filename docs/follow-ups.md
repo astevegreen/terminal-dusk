@@ -154,8 +154,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
 - After a payment the home screen says only "Looking for your new purchase…" while the Full Game is still
   for sale: say that the payment went through and nothing need be paid again (`packages/app/src/purchases/purchaseText.ts`,
   `ARRIVAL`). [23 Dec 2026, playtest round 5]
-- A gift code refused with `alreadyOwned` leaves the menu offering the Full Game: `redeemCode` (`packages/app/src/platform/webPurchases.ts`)
-  throws before it reads again what the player owns, where the checkout reads it. [23 Dec 2026, playtest round 5]
 - While Era 1's scoring walks, the top bar already says "Era 2: The Shock" when the scoring came with a move still playing
   (seen at turn 3 of 10; `ScoringWalk.tsx`, `ScoringHold`: the `era` prop is probably not held back as the frame is).
   [23 Dec 2026, playtest round 5]
