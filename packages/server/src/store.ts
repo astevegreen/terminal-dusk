@@ -1,10 +1,12 @@
 // The storage port behind `submit` (docs/architecture.md, Decision 5), and an in-memory store for tests.
 // The secret is passed through unopened: server code never looks inside the game state.
 import type { Viewer } from "@terminal-dusk/engine";
+import { isVoided, OWNER_KEPT_REPLAYS } from "@terminal-dusk/host";
 import type { Frame, MatchRecord, MatchSecret, PlayerId } from "@terminal-dusk/host";
 import type { ActiveMatch, ActiveMatchStore } from "./activeMatchStore.ts";
 import type { DeadlineStore } from "./deadlineStore.ts";
 import { dueIds } from "./deadlineStore.ts";
+import { MemoryEntitlementStore } from "./entitlementStore.ts";
 import { later } from "./later.ts";
 import { matchRowFor } from "./matchRow.ts";
 import type { RatingChange, RatingRow, RatingWrite } from "./ratings.ts";
@@ -65,6 +67,12 @@ export class MemoryStore implements MatchStore, ReadStore, DeadlineStore, Replay
   readonly #ratings = new Map<PlayerId, RatingRow>();
   readonly #changes = new Map<string, RatingChange>();
   readonly #waiting: ((player: PlayerId, now: number) => number)[] = [];
+  /** Who owns the Full Game, for `keptForOwners`. */
+  readonly entitlements: MemoryEntitlementStore;
+
+  constructor(entitlements = new MemoryEntitlementStore()) {
+    this.entitlements = entitlements;
+  }
 
   /** Puts in a match just made by `hostCreate` (seq 0), with its seq 0 rows. Creating through the port is a later task. */
   insert(matchId: string, write: MatchWrite): void {
@@ -179,6 +187,20 @@ export class MemoryStore implements MatchStore, ReadStore, DeadlineStore, Replay
         return [{ matchId, over: found.record.status.kind === "over", updatedAt: found.record.updatedAt }];
       }),
     );
+  }
+
+  async keptForOwners(matchIds: readonly string[]): Promise<string[]> {
+    const finished = [...this.#matches.values()]
+      .map(({ record }) => record)
+      .filter(({ status }) => status.kind === "over" && !isVoided(status))
+      .toSorted((a, b) => b.updatedAt - a.updatedAt || compareIds(b.matchId, a.matchId));
+    const kept = new Set<string>();
+    for (const player of new Set(finished.flatMap(({ players }) => [players.lio, players.sae]))) {
+      if ((await this.entitlements.forPlayer(player)).length === 0) continue; // NOSONAR: await in a loop, in memory
+      const theirs = finished.filter(({ players }) => players.lio === player || players.sae === player);
+      for (const { matchId } of theirs.slice(0, OWNER_KEPT_REPLAYS)) kept.add(matchId);
+    }
+    return matchIds.filter((id) => kept.has(id));
   }
 
   active(after: string | null, limit: number): Promise<ActiveMatch[]> {

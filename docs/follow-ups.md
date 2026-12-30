@@ -194,7 +194,10 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (`packages/host/src/cardDetails.ts`). No such card exists today. [24 Dec 2026, #1269]
 - The "update required" check that `docs/architecture.md` describes (each build asks the server on start whether its
   ruleset is still supported) isn't built. [24 Dec 2026, #1283]
-- A finished match with no stored replay can't have one rebuilt once the ruleset id has changed. [24 Dec 2026, #1283]
+- A finished match with no stored replay can't have one rebuilt once the ruleset id has changed. For a buyer's kept
+  replay past 5 days the server then says it has expired. [24 Dec 2026, #1283; 30 Dec 2026, kept replays]
+- The phone shells need their own `files` part of `Platform` (`packages/app/src/platform/files.ts`): a web view can't
+  download, so Save replay should go through the share sheet there. [30 Dec 2026, kept replays]
 - "Releasing a rules change" in `docs/workflow.md` has no written commands for deploying the migrations and the
   functions, as there is no hosted project yet. Write them when there is one, and check then that a new match gets the
   new ruleset id. [24 Dec 2026, reviewer on #1283]

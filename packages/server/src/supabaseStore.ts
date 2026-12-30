@@ -2,6 +2,7 @@
 // with the service role key: clients can neither read `match_secret` nor run `commit_match`.
 // The secret is passed through unopened, and no error it throws carries a row, the secret, a seed or a key.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { OWNER_KEPT_REPLAYS } from "@terminal-dusk/host";
 import type { MatchRecord, MatchSecret, PlayerId } from "@terminal-dusk/host";
 import type { ActiveMatch, ActiveMatchStore } from "./activeMatchStore.ts";
 import type { DeadlineStore } from "./deadlineStore.ts";
@@ -33,9 +34,9 @@ type LoadedRow = MatchRow & { match_secret: SecretRow | SecretRow[] | null };
  * can be logged: never the database's own message or details, which may quote a row.
  */
 export class StorageError extends Error {
-  /** `matchId` is null for a step about no one match (`due`, `ratings`, `ended`, `active`). */
+  /** `matchId` is null for a step about no one match (`due`, `ratings`, `ended`, `kept`, `active`). */
   constructor(
-    step: "load" | "commit" | "ratings" | "due" | "saveClock" | "ended" | "active",
+    step: "load" | "commit" | "ratings" | "due" | "saveClock" | "ended" | "kept" | "active",
     matchId: string | null,
     reason: string,
   ) {
@@ -155,6 +156,21 @@ export class SupabaseStore implements MatchStore, DeadlineStore, ReplayEndStore,
       }
     }
     return ends;
+  }
+
+  /** The finished matches an owner keeps past the 5 days, from the `kept_replays` function: match ids alone. */
+  async keptForOwners(matchIds: readonly string[]): Promise<string[]> {
+    if (matchIds.length === 0) return [];
+    let answer;
+    try {
+      answer = await this.#db.rpc("kept_replays", { p_match_ids: [...matchIds], p_keep: OWNER_KEPT_REPLAYS });
+    } catch {
+      throw new StorageError("kept", null, "the database did not answer");
+    }
+    const { data, error } = answer;
+    if (error) throw new StorageError("kept", null, reasonOf(error));
+    if (!Array.isArray(data)) throw new StorageError("kept", null, "the database gave an unexpected answer");
+    return data as string[];
   }
 
   /** Active matches after the id `after`, by match id: only `match_id` and `ruleset`, never the secret or seed. */

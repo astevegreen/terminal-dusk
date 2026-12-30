@@ -46,7 +46,8 @@ describe("expire-replays: what the clean-up does when allowed", () => {
 
   it("a failing match lookup is 500 with a fixed message, logs nothing and deletes nothing", async () => {
     const w = await expireReplaysWorld();
-    const deps = { ...w.deps, ends: { ended: () => Promise.reject(new Error(`db down ${SERVICE_KEY}`)) } };
+    const down = () => Promise.reject(new Error(`db down ${SERVICE_KEY}`));
+    const deps = { ...w.deps, ends: { ended: down, keptForOwners: down } };
     const reply = await handleExpireReplays(deps, sweepRequest("POST"));
     expect(reply.status).toBe(500);
     expect(JSON.parse(reply.body)).toEqual({

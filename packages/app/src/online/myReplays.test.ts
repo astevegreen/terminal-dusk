@@ -1,6 +1,6 @@
 // The home menu's Replays list read (docs/design/screen-layout.md, "Home menu screens"): the signed-in player's
 // finished games whose replays are still kept, newest first, over the same seed-free `match` read as My games.
-import { REPLAY_KEEP_MS, VOID_REASON } from "@terminal-dusk/host";
+import { OWNER_KEPT_REPLAYS, REPLAY_KEEP_MS, VOID_REASON } from "@terminal-dusk/host";
 import { describe, expect, it } from "vitest";
 import { MY_GAMES_COLUMNS } from "./myGames.ts";
 import { myReplays } from "./myReplays.ts";
@@ -29,7 +29,7 @@ describe("myReplays", () => {
         url:
           `${LOBBY_URL}/rest/v1/match?select=${MY_GAMES_COLUMNS}` +
           `&or=(lio_player.eq.${PLAYER},sae_player.eq.${PLAYER})` +
-          `&status->>kind=eq.over&updated_at=gte.${NOW - REPLAY_KEEP_MS}&order=updated_at.desc`,
+          `&status->>kind=eq.over&updated_at=gte.${NOW - REPLAY_KEEP_MS}&order=updated_at.desc,match_id.desc`,
         method: "GET",
         headers: { apikey: LOBBY_ANON_KEY, Accept: "application/json", Authorization: `Bearer ${TOKEN}` },
         body: undefined,
@@ -76,6 +76,49 @@ describe("myReplays", () => {
     });
     const result = await myReplays(fake.endpoint, TOKEN, PLAYER, NOW);
     expect(result.ok && result.value.map((g) => g.matchId)).toEqual(["last-day"]);
+  });
+
+  it("asks for all an owner's finished games, and gives the last 5 however old, voided ones not counted", async () => {
+    const fake = createFakeLobby();
+    const old = NOW - 10 * REPLAY_KEEP_MS;
+    const voided = { kind: "over", winner: null, reason: VOID_REASON };
+    fake.answerNext({
+      status: 200,
+      body: [
+        ...[1, 2, 3, 4, 5, 6, 7].map((n) => row({ match_id: `old-${n}`, updated_at: old - n })),
+        row({ match_id: "voided", status: voided }),
+      ],
+    });
+    const result = await myReplays(fake.endpoint, TOKEN, PLAYER, NOW, true);
+    expect(OWNER_KEPT_REPLAYS).toBe(5);
+    expect(result.ok && result.value.map((g) => g.matchId)).toEqual(["old-1", "old-2", "old-3", "old-4", "old-5"]);
+    expect(fake.requests[0]?.url).toBe(
+      `${LOBBY_URL}/rest/v1/match?select=${MY_GAMES_COLUMNS}` +
+        `&or=(lio_player.eq.${PLAYER},sae_player.eq.${PLAYER})&status->>kind=eq.over&order=updated_at.desc,match_id.desc`,
+    );
+  });
+
+  it("keeps the same 5 as the server when games ended at the same moment: the highest ids", async () => {
+    const fake = createFakeLobby();
+    const old = NOW - 10 * REPLAY_KEEP_MS;
+    const ids = ["c", "a", "f", "b", "e", "d"];
+    fake.answerNext({ status: 200, body: ids.map((id) => row({ match_id: id, updated_at: old })) });
+    const result = await myReplays(fake.endpoint, TOKEN, PLAYER, NOW, true);
+    expect(result.ok && result.value.map((g) => g.matchId)).toEqual(["f", "e", "d", "c", "b"]);
+  });
+
+  it("gives an owner every game of the last 5 days, more than 5 of them too, and then no older one", async () => {
+    const fake = createFakeLobby();
+    fake.answerNext({
+      status: 200,
+      body: [
+        ...[1, 2, 3, 4, 5, 6].map((n) => row({ match_id: `new-${n}`, updated_at: NOW - n })),
+        row({ match_id: "old", updated_at: NOW - REPLAY_KEEP_MS - 1 }),
+      ],
+    });
+    const result = await myReplays(fake.endpoint, TOKEN, PLAYER, NOW, true);
+    expect(result.ok && result.value).toHaveLength(6);
+    expect(result.ok && result.value.some((g) => g.matchId === "old")).toBe(false);
   });
 
   it("is notSignedIn with no request when there is no token or the player id is not a UUID", async () => {

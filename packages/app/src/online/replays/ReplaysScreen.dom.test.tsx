@@ -1,16 +1,21 @@
 // @vitest-environment happy-dom
 // The home menu's Replays screen (docs/design/screen-layout.md, "Home menu screens"): a signed-in player's finished
 // online games with live replays, newest first, each opening the replay viewer; signed out, the sign-in steps; with
-// none, a plain line. Each test fails if that wiring is reverted.
+// none, a plain line. An owner of the Full Game sees their last 5 however old, and everyone, signed in or not, can
+// open a replay file. Each test fails if that wiring is reverted.
 import { REPLAY_KEEP_MS } from "@terminal-dusk/host";
-import { describe, expect, it } from "vitest";
-import { settle, testScreen } from "../../test/screen.ts";
+import { describe, expect, it, vi } from "vitest";
+import type { ReplayRecording } from "../../replay/recording.ts";
+import { packReplay } from "../../replay/replayFile.ts";
+import { acted, settle, testScreen } from "../../test/screen.ts";
 import { memoryStore } from "../../platform/storage.ts";
 import type { OnlineSetup } from "../OnlineScreen.tsx";
 import type { SignIn, SignInSnapshot } from "../signIn.ts";
 import { OTHER, PLAYER, TOKEN, createFakeLobby } from "../test/fakeLobby.ts";
 import type { FakeLobby } from "../test/fakeLobby.ts";
+import { OPEN_FAILED, OPEN_FILE } from "./OpenReplayFile.tsx";
 import { ReplaysScreen } from "./ReplaysScreen.tsx";
+import type { ReplaysScreenProps } from "./ReplaysScreen.tsx";
 
 const { screen, render, button, press } = testScreen();
 
@@ -48,11 +53,16 @@ const row = (matchId: string, updatedAt: number, winner: "lio" | "sae") => ({
   ranked: false,
 });
 
-async function open(snapshot: SignInSnapshot, answer?: (fake: FakeLobby) => void) {
+async function open(
+  snapshot: SignInSnapshot,
+  answer?: (fake: FakeLobby) => void,
+  props: Partial<ReplaysScreenProps> = {},
+) {
   const fake = createFakeLobby();
   answer?.(fake);
   const online: OnlineSetup = { auth: fake.endpoint, store: memoryStore(), platform: "web", copy: () => {} };
   const opened: string[] = [];
+  const files: ReplayRecording[] = [];
   let back = 0;
   const signIn = signInAs(snapshot);
   await render(
@@ -61,11 +71,13 @@ async function open(snapshot: SignInSnapshot, answer?: (fake: FakeLobby) => void
       signIn={signIn}
       clock={() => NOW}
       onOpen={(id) => opened.push(id)}
+      onOpenFile={(recording) => files.push(recording)}
       onBack={() => (back += 1)}
+      {...props}
     />,
   );
   await settle();
-  return { fake, opened, signIn, back: () => back };
+  return { fake, opened, files, signIn, back: () => back };
 }
 
 const rows = () => [...screen.querySelectorAll("li")].map((li) => li.textContent);
@@ -116,6 +128,88 @@ describe("signed in", () => {
     const { back } = await open(SIGNED_IN, (f) => f.answerNext({ status: 200, body: [] }));
     await press("Back");
     expect(back()).toBe(1);
+  });
+});
+
+describe("an owner of the Full Game", () => {
+  const OLD = NOW - 3 * REPLAY_KEEP_MS;
+
+  it("sees their last 5 however old, and that they are kept", async () => {
+    await open(
+      SIGNED_IN,
+      (f) => f.answerNext({ status: 200, body: [1, 2, 3, 4, 5, 6].map((n) => row(`old-${n}`, OLD - n, "lio")) }),
+      { owns: true },
+    );
+    expect(rows()).toHaveLength(5);
+    expect(screen.textContent).toContain("Your last 5 online replays are kept for as long as you own the game.");
+  });
+
+  it("with no finished games, is not told about 5 days", async () => {
+    await open(SIGNED_IN, (f) => f.answerNext({ status: 200, body: [] }), { owns: true });
+    expect(screen.textContent).toContain("No finished online games yet.");
+    expect(screen.textContent).not.toContain("5 days");
+  });
+
+  it("while it is not known yet what they own, the list waits, so an owner never sees a short one", async () => {
+    const { fake } = await open(SIGNED_IN, undefined, { checking: true });
+    expect(fake.requests).toEqual([]);
+    expect(screen.textContent).toContain("Loading your replays…");
+  });
+});
+
+describe("a player without the Full Game", () => {
+  it("is told under the list how long replays are kept, and what the Full Game keeps", async () => {
+    await open(SIGNED_IN, (f) => f.answerNext({ status: 200, body: [row("newer", NOW - HOUR, "lio")] }));
+    expect(screen.textContent).toContain("Replays are kept for 5 days after a game ends.");
+    expect(screen.textContent).toContain("With the Full Game, your last 5 are kept for as long as you own it.");
+  });
+});
+
+describe("Open a replay file", () => {
+  // The one frame a file must have; the viewer has its own tests.
+  const view = {
+    public: { status: { kind: "active" } },
+    sides: { lio: { hand: [], picks: [], knowledge: [] }, sae: { hand: [], picks: [], knowledge: [] } },
+    counts: {},
+    meta: { ruleset: "r", seedHash: "h", seq: 0 },
+  };
+  const recording = {
+    matchId: "m-9",
+    seedHash: "h",
+    status: { kind: "over", winner: "lio", reason: "victoryPoints" },
+    frames: [{ seq: 0, view, events: [] }],
+  } as unknown as ReplayRecording;
+
+  const choose = async (file: Blob): Promise<void> => {
+    const input = screen.querySelector<HTMLInputElement>('input[type="file"]')!;
+    Object.defineProperty(input, "files", { value: [file], configurable: true });
+    await acted(() => input.dispatchEvent(new Event("change", { bubbles: true })));
+  };
+
+  it.each([
+    ["signed out", SIGNED_OUT, {}],
+    ["signed in", SIGNED_IN, {}],
+    ["in a build with no online play", SIGNED_OUT, { online: undefined }],
+  ])("%s, hands on the replay in the file", async (_, snapshot, props) => {
+    const { files } = await open(snapshot, (f) => f.answerNext({ status: 200, body: [] }), props);
+    expect(button(OPEN_FILE)).toBeDefined();
+    await choose(await packReplay(recording));
+    await vi.waitFor(() => expect(files).toEqual([recording]));
+  });
+
+  it("its button opens the device's file picker", async () => {
+    await open(SIGNED_OUT);
+    const picker = vi.fn();
+    screen.querySelector<HTMLInputElement>('input[type="file"]')!.click = picker;
+    await press(OPEN_FILE);
+    expect(picker).toHaveBeenCalledOnce();
+  });
+
+  it("says in plain words when the file is not a replay, and opens nothing", async () => {
+    const { files } = await open(SIGNED_OUT);
+    await choose(new Blob(["not a replay"]));
+    await vi.waitFor(() => expect(screen.querySelector('[role="alert"]')?.textContent).toBe(OPEN_FAILED.notReplay));
+    expect(files).toEqual([]);
   });
 });
 

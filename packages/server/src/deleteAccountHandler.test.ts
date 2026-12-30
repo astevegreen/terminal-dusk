@@ -27,6 +27,7 @@ function world() {
   const deps: DeleteAccountDeps = {
     store,
     archives,
+    ends: store,
     notify: undefined,
     ruleset: (id) => rulesetFor(id) ?? undefined,
     accounts: fake.accounts,

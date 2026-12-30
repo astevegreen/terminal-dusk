@@ -1,5 +1,5 @@
 // The `replay` Edge Function (docs/architecture.md, Decision 5; #811): a finished game's replay, both hands at every
-// step, for its players and anyone with its watch link, signed in or not, for 5 days after it ends. Only wiring
+// step, for its players and anyone with its watch link, signed in or not, for 5 days after it ends (a Full Game owner's last 5 for longer). Only wiring
 // lives here; every decision is in src/replayHandler.ts, src/replayEdge.ts and src/functionDeps.ts, which are tested.
 // The Supabase runtime provides SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; none are in the repository.
 // It logs match ids and codes only (.claude/rules/server.md).

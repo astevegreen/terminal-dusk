@@ -1,6 +1,6 @@
 // The test page behind replays.e2e.ts: the real Replays screen over a fake server and a fake sign-in, so it can be
 // measured in a browser at phone and desktop sizes. `?state=` picks `list` (the default: six finished games, one a
-// draw with a deleted opponent), `empty`, `failed` or `signedOut`. Watch replay writes the match id it opens into the page.
+// draw with a deleted opponent), `empty`, `failed`, `signedOut` or `owner` (the same games, for a player who owns the Full Game). Watch replay writes the match id it opens into the page.
 import { createRoot } from "react-dom/client";
 import { ReplaysScreen } from "../../src/online/replays/ReplaysScreen.tsx";
 import { OTHER, PLAYER, fakeOnline, fakeSignIn, opened, pageState } from "../fakeOnline.ts";
@@ -29,5 +29,13 @@ const online = fakeOnline(state, body);
 const signIn = fakeSignIn(state);
 
 createRoot(document.getElementById("root")!).render(
-  <ReplaysScreen online={online} signIn={signIn} clock={() => NOW} onOpen={opened} onBack={() => undefined} />,
+  <ReplaysScreen
+    online={online}
+    signIn={signIn}
+    clock={() => NOW}
+    onOpen={opened}
+    onOpenFile={(r) => opened(r.matchId)}
+    owns={state === "owner"}
+    onBack={() => undefined}
+  />,
 );

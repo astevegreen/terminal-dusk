@@ -429,10 +429,13 @@ watch link, as today.
   games are saved on the device. A free player keeps one, an owner of the Full Game up to 20. The side picker offers to
   continue the last one played. With no room for another, it asks before a new game replaces the one played longest ago;
   a game you have not moved in yet is replaced without asking. A finished game stays saved until its Game over panel has shown, so a page loaded again during the last
-  scoring still comes to the result. That panel says the replay is gone once you leave it. A game saved before a rules change cannot be continued: the screen says so, and it stays on the device until
+  scoring still comes to the result. That panel says the replay is gone once you leave it, and tells an owner how to save it. A game saved before a rules change cannot be continued: the screen says so, and it stays on the device until
   you remove it or a new game needs its place (#1106).
 - **Replays** lists your finished online games, newest first. Replays past their 5 days (Decision in
-  `docs/architecture.md`) are left out. Choosing one opens the replay viewer, as a watch link does today.
+  `docs/architecture.md`) are left out, except an owner's last 5, which stay however old. A line under the list says
+  how long replays are kept. Choosing one opens the replay viewer, as a watch link does today. **Open a replay file** is
+  there for everyone, signed in or not, and opens the same viewer. In every replay, an owner of the Full Game has
+  **Save replay** in the menu, under Close, which puts the replay in the device's downloads as a file.
 - **Codex** (#1106) shows every card to read, by era and side, with the future cards under their own heading. Everybody
   reads every era, with no "Full Game" note since every era is free to play (owner, 27 Dec 2026). It plays no card and
   starts no game.

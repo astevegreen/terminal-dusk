@@ -6,14 +6,18 @@
 // The sign-in goes last: until then a failure leaves the player able to try again, and every step is safe to repeat.
 import type { PlayerId } from "@terminal-dusk/host";
 import type { AccountStore } from "./accountStore.ts";
+import type { ArchiveStore } from "./archiveStore.ts";
 import { jsonObject, preflight, refusal as refusalReply, reply, signedIn } from "./http.ts";
 import type { Authenticate, HttpReply, HttpRequest } from "./http.ts";
+import { DELETED_PLAYER } from "./matchRow.ts";
+import type { KeptReplayStore } from "./replayEndStore.ts";
 import { submit, voidMatch } from "./submit.ts";
 import type { SubmitDeps, SubmitError } from "./submit.ts";
 
-/** What the handler needs: `submit`'s deps, the account store, sign-in, the clock and a logger (never given an id). */
+/** What the handler needs: `submit`'s deps, the account store, which old replays an owner keeps, sign-in, the clock and a logger (never given an id). */
 export type DeleteAccountDeps = SubmitDeps & {
   accounts: AccountStore;
+  ends: KeptReplayStore;
   authenticate: Authenticate;
   now: () => number;
   log?: (line: string) => void;
@@ -76,7 +80,7 @@ async function clear(deps: DeleteAccountDeps, player: PlayerId): Promise<boolean
     }
     const finished = await deps.accounts.erase(player);
     if (finished === null) continue;
-    await dropReplays(deps, finished);
+    await dropReplays(deps, player, finished);
     return true;
   }
   return false;
@@ -113,16 +117,55 @@ async function endMatch(deps: DeleteAccountDeps, player: PlayerId, matchId: stri
 }
 
 /**
- * Deletes the matches' stored replays, which name both players; the `replay` function rebuilds one on request, now
- * without the id. A failure is only logged: the rows are already erased, and the daily clean-up deletes the files
- * within 5 days.
+ * Takes the player's id out of the matches' stored replays, which name both players. One the opponent keeps (they own
+ * the Full Game) is stored again without it, since after a rules change it could not be rebuilt; every other is deleted,
+ * and the `replay` function rebuilds it on request, now without the id. A failure is only logged: the rows are already
+ * erased, clients never get a replay's player ids, and the daily clean-up deletes the file once nobody keeps it.
+ * The lookup and each rewrite are tried twice; after that the file goes, as the deleted player's id must not stay.
  */
-async function dropReplays(deps: DeleteAccountDeps, matchIds: string[]): Promise<void> {
-  if (deps.archives === undefined || matchIds.length === 0) return;
+async function dropReplays(deps: DeleteAccountDeps, player: PlayerId, matchIds: string[]): Promise<void> {
+  const { archives } = deps;
+  if (archives === undefined || matchIds.length === 0) return;
+  const rewritten = new Set<string>();
   try {
-    await deps.archives.remove(matchIds);
+    for (const matchId of await twice(() => deps.ends.keptForOwners(matchIds))) {
+      if (await withoutPlayer(archives, player, matchId)) rewritten.add(matchId); // NOSONAR: await in a loop, one file at a time
+    }
+  } catch {
+    log(deps, "delete-account keptReplays=failed");
+  }
+  const rest = matchIds.filter((id) => !rewritten.has(id));
+  if (rest.length === 0) return;
+  try {
+    await archives.remove(rest);
   } catch {
     log(deps, "delete-account replays=failed");
+  }
+}
+
+/** Runs `call`, and once more when it fails. */
+async function twice<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch {
+    return call();
+  }
+}
+
+/** Stores one replay again without the player's id: false when there is none, or it could not be read or stored. */
+async function withoutPlayer(archives: ArchiveStore, player: PlayerId, matchId: string): Promise<boolean> {
+  const rewrite = async (): Promise<boolean> => {
+    const archive = await archives.get(matchId);
+    if (archive === null) return false;
+    const { lio, sae } = archive.players;
+    const players = { lio: lio === player ? DELETED_PLAYER : lio, sae: sae === player ? DELETED_PLAYER : sae };
+    await archives.put(matchId, { ...archive, players });
+    return true;
+  };
+  try {
+    return await twice(rewrite);
+  } catch {
+    return false;
   }
 }
 

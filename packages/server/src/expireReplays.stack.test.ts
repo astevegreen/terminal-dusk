@@ -1,6 +1,6 @@
 // The replay clean-up on the local Supabase stack (#811 criterion 18, #862): with the real `replays` bucket and
 // `match` table, a replay whose game ended 6 days ago is deleted and one that ended 4 days ago is kept, the match rows
-// stay, and a second run deletes nothing more. Without a running local stack, one test says so and how to start it.
+// stay, and a second run deletes nothing more. An old one a Full Game owner keeps stays until the game is taken back. Without a running local stack, one test says so and how to start it.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { archiveFileName } from "./archiveStore.ts";
@@ -31,10 +31,10 @@ await onLocalStack("the replay clean-up on the local Supabase stack", (keys) => 
   }, TIMEOUT);
 
   /** A finished match row that ended at `endedAt`, between two fresh players, with its replay file stored. */
-  async function finishedWithReplay(endedAt: number): Promise<string> {
+  async function finishedWithReplay(endedAt: number, lio = freshId()): Promise<string> {
     const matchId = freshMatchId();
     matchIds.push(matchId);
-    await putIn(service, overAt(created(matchId, { lio: freshId(), sae: freshId() }), endedAt));
+    await putIn(service, overAt(created(matchId, { lio, sae: freshId() }), endedAt));
     await new SupabaseArchiveStore(service).put(matchId, stubArchive(matchId));
     return matchId;
   }
@@ -64,6 +64,30 @@ await onLocalStack("the replay clean-up on the local Supabase stack", (keys) => 
       expect(again.find((r) => r.matchId === old)).toBeUndefined();
       expect(again).toContainEqual({ matchId: young, status: "kept" });
       expect(await archives.get(young)).toEqual(stubArchive(young));
+    },
+    TIMEOUT,
+  );
+
+  it(
+    "an old replay file of a player who owns the Full Game is kept, and deleted once they no longer do",
+    async () => {
+      const now = Date.now();
+      const owner = freshId();
+      const old = await finishedWithReplay(now - 60 * DAY, owner);
+      const archives = new SupabaseArchiveStore(service);
+      const ends = new SupabaseStore(service);
+      const given = await service
+        .from("entitlement")
+        .insert({ player: owner, platform: "steam", source: "test", created_at: 0 });
+      expect(given.error).toBeNull();
+      try {
+        expect(await expireReplays(archives, ends, now)).toContainEqual({ matchId: old, status: "kept" });
+        expect(await archives.get(old)).toEqual(stubArchive(old));
+      } finally {
+        await service.from("entitlement").delete().eq("player", owner);
+      }
+      expect(await expireReplays(archives, ends, now)).toContainEqual({ matchId: old, status: "deleted" });
+      expect(await archives.get(old)).toBeNull();
     },
     TIMEOUT,
   );

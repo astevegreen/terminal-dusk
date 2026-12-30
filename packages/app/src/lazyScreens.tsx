@@ -3,6 +3,7 @@
 import { lazyScreen } from "./lazyScreen.tsx";
 
 export const CodexScreen = lazyScreen(() => import("./codex/CodexScreen.tsx").then((m) => m.CodexScreen));
+export const FileReplayRoute = lazyScreen(() => import("./replay/FileReplayRoute.tsx").then((m) => m.FileReplayRoute));
 export const OnlineScreen = lazyScreen(() => import("./online/OnlineScreen.tsx").then((m) => m.OnlineScreen));
 export const ReplaysScreen = lazyScreen(() =>
   import("./online/replays/ReplaysScreen.tsx").then((m) => m.ReplaysScreen),

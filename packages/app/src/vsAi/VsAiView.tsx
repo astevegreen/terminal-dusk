@@ -2,13 +2,14 @@
 // did not start. The tutorial draws its game with it too (split from VsAiScreen.tsx).
 import type { CardId, Ruleset } from "@terminal-dusk/engine";
 import type { Unavailable } from "@terminal-dusk/host";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { FocusingGameScreen } from "../game/decisionFocus.tsx";
 import { HomeItem } from "../game/homeItem.tsx";
 import { GamePage } from "../game/GamePage.tsx";
 import { ReplayScreen } from "../replay/ReplayScreen.tsx";
 import type { ReplayRecording } from "../replay/recording.ts";
+import { SaveReplayContext } from "../replay/saveContext.ts";
 import type { CardAffiliation, CardQuestion } from "../decisionPrompts.tsx";
 import { pointsOf } from "../displayText.ts";
 import type { CardPoints, CardRules } from "../displayText.ts";
@@ -24,6 +25,9 @@ import { PRACTICE_NOTE } from "./sidePicker.tsx";
 const TAP = { minHeight: 44, minWidth: 44 } as const;
 /** The game over panel's word on the replay, which only this screen holds. */
 export const REPLAY_NOT_KEPT = "The replay is not kept: it is gone once you leave with New game or Home.";
+/** The same for a player who can save it to a file. */
+export const REPLAY_SAVE_IT =
+  "The replay is gone once you leave with New game or Home. To keep it, open it and choose Save replay in its menu.";
 const fixturePoints = pointsOf(fixtureRuleset);
 
 /** A game to play against the AI: its rules, how it starts, how its cards are named and the note shown above it. */
@@ -81,6 +85,7 @@ export function VsAiView({
   /** The tutorial's coaching, drawn over the game (#642); left out in every other game. */
   coach?: ReactNode;
 }>) {
+  const canSave = useContext(SaveReplayContext) !== null;
   const [watching, setWatching] = useState<ReplayRecording | null>(null);
   const { frame } = snapshot;
   if (watching)
@@ -155,7 +160,7 @@ export function VsAiView({
             onNewGame,
             onHome,
             onResultShown: () => session.resultShown(),
-            replayNote: REPLAY_NOT_KEPT,
+            replayNote: canSave ? REPLAY_SAVE_IT : REPLAY_NOT_KEPT,
             withoutOpeningPanel: coach !== undefined,
           }}
         />
