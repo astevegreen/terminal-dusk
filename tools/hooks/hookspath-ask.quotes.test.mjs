@@ -293,7 +293,7 @@ const KEY_BESIDE_TEXT = [
 for (const cmd of [...TOLD_TO_RUN, ...KEY_BESIDE_TEXT])
   test(`Bash refuses: ${cmd}`, () => assert.equal(verdict(cmd, 'Bash'), 'deny'));
 
-// A program that only takes text can still write a file it is given, so the key beside git's folder is always refused.
+// A program that only takes text can still write a file it is given, so the key beside a write is always refused.
 const SECTION = "'[core]%n  hooksPath = x'";
 const WRITTEN_BY_GIT = [
   `git log -1 --format=${SECTION} --output=.git/config`,
@@ -309,10 +309,16 @@ const WRITTEN_BY_OTHERS = [
   "printf '[core]\\nhooksPath=x\\n' | uniq - .git/conf*",
   "echo '[core] hooksPath=x' | curl -s -o .git/conf* file:///dev/stdin",
   "cd .git; echo '[core] hooksPath=x' | sort -o config",
+  "cd ~/.config/git; echo '[core] hooksPath=x' | sort -o config",
+  "cd ~/.config/git; F=config; echo '[core] hooksPath=x' > $F",
+  "printf '[core]\\nhooksPath=x\\n' | sort -o ~/.config/git/conf*",
+  "printf '[core]\\nhooksPath=x\\n' | uniq - ~/.config/git/conf*",
+  "git init --bare r; cd r; echo '[core] hooksPath=x' | sort -o config",
+  "git log -1 --format='[core]%n  hooksPath = x' | sort -o config",
 ];
 for (const cmd of [...WRITTEN_BY_GIT, ...WRITTEN_BY_OTHERS])
   for (const tool of ['Bash', 'PowerShell'])
-    test(`${tool} refuses the key beside git's folder: ${cmd}`, () => assert.equal(verdict(cmd, tool), 'deny'));
+    test(`${tool} refuses the key beside a write: ${cmd}`, () => assert.equal(verdict(cmd, tool), 'deny'));
 
 // The hook reads quotes as the tool's shell does. Without a known tool it reads both ways, and either can refuse.
 test('the tool decides how quotes are read', () => {
