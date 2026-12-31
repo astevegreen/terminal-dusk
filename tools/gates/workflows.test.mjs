@@ -83,13 +83,15 @@ test("a stale preview run can't cancel the newest one's deploy: only a run for m
   assert.doesNotMatch(yaml, /^concurrency:/m, "a group on the whole workflow is joined before the check runs");
   const { current, deploy } = Object.fromEntries(jobs(yaml));
   assert.doesNotMatch(current, /concurrency:|secrets\./);
-  // Only a green push run on this repository's own main, or a run by hand, gets as far as the deploy.
-  assert.match(
-    current.replace(/\s+/g, " "),
-    / if: >- github\.event_name == 'workflow_dispatch' \|\| \(github\.event\.workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.event == 'push' && github\.event\.workflow_run\.head_repository\.full_name == github\.repository\) runs-on:/,
-  );
+  // Only a green push run on this repository's own main, or a run by hand, gets as far as the deploy. Both jobs say so.
+  const trusted =
+    "github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && " +
+    "github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)";
+  const condition = (job) => /^ {4}if: >-\n((?: {6}.*\n)+)/m.exec(job)?.[1].trim().replace(/\s+/g, " ");
+  assert.equal(condition(current), trusted);
+  assert.equal(condition(deploy), `needs.current.outputs.deploy == 'true' && (${trusted})`);
   assert.match(current, /^ {6}deploy: \$\{\{ steps\.current\.outputs\.deploy \}\}\n/m);
-  assert.match(deploy, /^ {4}needs: current\n {4}if: needs\.current\.outputs\.deploy == 'true'\n/m);
+  assert.match(deploy, /^ {4}needs: current\n/m);
   assert.match(deploy, /^ {6}group: preview-\$\{\{ needs\.current\.outputs\.deploy == 'true' && 'main' \|\| github\.run_id \}\}\n/m);
   assert.match(deploy, /^ {6}cancel-in-progress: true\n/m);
   // Main can move between the two jobs, so both check the commit they checked out, deploy before its install.

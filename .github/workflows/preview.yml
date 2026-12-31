@@ -50,8 +50,13 @@ jobs:
 
   deploy:
     needs: current
-    if: needs.current.outputs.deploy == 'true'
-    # A newer deploy cancels an older one. The run id keeps a run with nothing to deploy out of the shared group.
+    # The same condition as above, said again on the job that holds the Cloudflare secrets.
+    if: >-
+      needs.current.outputs.deploy == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository))
+    # A newer deploy cancels an older one. The run id is a spare guard: a run with nothing to deploy never shares the group.
     concurrency:
       group: preview-${{ needs.current.outputs.deploy == 'true' && 'main' || github.run_id }}
       cancel-in-progress: true
