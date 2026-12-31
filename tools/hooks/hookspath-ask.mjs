@@ -22,8 +22,8 @@
 // does. On any other line everything counts as written, quoted or not. sed, awk, python and node can run what their
 // quotes hold, so there the copies, git calls and key inside the quotes still count, and a redirect in them does when
 // the code starts a shell. After a write or a copy command, in quotes or not, .git and the globs that usually spell
-// it (SPELLS_GIT, DOT_GLOB) count in quotes too. To allow another program, add it to a list only if it can never run
-// its arguments or input.
+// it (SPELLS_GIT, DOT_GLOB) count in quotes too, and so does a `git config` or `git clone` call the hook can't vouch
+// for. To allow another program, add it to a list only if it can never run its arguments or input.
 // A heredoc with a quoted delimiter (`<<'EOF'`, so the shell expands nothing in it) fed to cat, tee, python or node
 // is file content or another language, not shell: its body is left out, so a test file's `=> r?.unmount()` is not
 // taken for a redirect into a glob. The body is still checked when it names the key, a git config place or an
