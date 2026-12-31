@@ -646,11 +646,13 @@ function namesKeyUnread(plain, parts, kind) {
 
 // Whether a line names the key and could also write it to a file: it has a redirect, a known program that can write a
 // file it is given (`sort -o`, `uniq a b`, `curl -o`, git's --output), or a place where git keeps its config. Such a
-// line is read as written, wherever the file is.
-const KEY_WRITERS = [/>|\b(?:sort|uniq|curl)\b|--output/i, GIT_PLACE, SPELLS_GIT, DOT_GLOB, CONFIG_FILE];
+// line is read as written, wherever the file is. So is one with a `{`, which may spell such an option. Only the
+// redirects that write nothing in both shells are left out: in Bash `$null` is a variable like any other.
+const NO_FILE = />>?\s*(?:&\d+|\/dev\/null)(?![\w./\\-])/g;
+const KEY_WRITERS = [/[>{]|\b(?:sort|uniq|curl|foreach-object)\b|--output/i, GIT_PLACE, SPELLS_GIT, DOT_GLOB, CONFIG_FILE];
 const mayWriteKey = (line, flat) =>
   KEY.test(flat) &&
-  [line, flat].some((s) => KEY_WRITERS.some((writer) => writer.test(s.replace(NULL_REDIRECT, ''))));
+  [line, flat].some((s) => KEY_WRITERS.some((writer) => writer.test(s.replace(NO_FILE, ''))));
 
 // True to refuse, false to leave the command to the permission rules.
 function inspect(line, powershell, kept) {
