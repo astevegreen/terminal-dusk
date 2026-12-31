@@ -71,6 +71,25 @@ test("on a docs-only pull request the heavy jobs skip, and every other change ru
 const steps = (job) => job.split(/^(?= {6}- )/m).slice(1);
 const name = (step) => /name: (.*)/.exec(step)?.[1].trim() ?? step.split("\n")[0].trim();
 
+test("main's CI runs never cancel each other; a pull request's newer push cancels its older run", () => {
+  const top = read("ci.yml").replaceAll("\r", "").split("\njobs:")[0];
+  // In a group main's pushes share, GitHub also cancels a waiting run: each push needs a group of its own.
+  assert.match(top, /\n {2}group: ci-\$\{\{ github\.event_name == 'pull_request' && github\.ref \|\| github\.run_id \}\}\n/);
+  assert.match(top, /\n {2}cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}(\n|$)/);
+});
+
+test("a stale preview run can't cancel the newest one's deploy: only a run for main's current commit joins its group", () => {
+  const yaml = read("preview.yml").replaceAll("\r", "");
+  assert.doesNotMatch(yaml, /^concurrency:/m, "a group on the whole workflow is joined before the check runs");
+  const { current, deploy } = Object.fromEntries(jobs(yaml));
+  assert.doesNotMatch(current, /concurrency:|secrets\./);
+  assert.match(deploy, /^ {4}needs: current\n {4}if: needs\.current\.outputs\.deploy == 'true'\n/m);
+  assert.match(deploy, /^ {6}group: preview-\$\{\{ needs\.current\.outputs\.deploy == 'true' && 'main' \|\| github\.run_id \}\}\n/m);
+  // Main can move between the two jobs, so deploy checks the commit it checked out again, before the install.
+  assert.ok(deploy.indexOf('"$(git rev-parse HEAD)" != "$CI_SHA"') > 0);
+  assert.ok(deploy.indexOf('"$(git rev-parse HEAD)" != "$CI_SHA"') < deploy.indexOf("pnpm install"));
+});
+
 test("the gate, the test count and the full fuzz run in parallel, each its own job", () => {
   const ci = jobs(read("ci.yml"));
   const where = (pattern) => [...ci].filter(([, text]) => pattern.test(text)).map(([id]) => id);
