@@ -22,8 +22,10 @@ Your prompt gives the issue number and the branch.
    `git diff origin/main...<branch>`. When the prompt names a Base, diff against it instead: `origin/<base>`
    for a branch, the commit itself for a commit.
    Bash runs only: git diff, log, show, status, fetch and grep; gh issue view, gh pr view, diff, list and
-   checks; and head, tail, grep (not recursive), wc and cat. No output redirects, and nothing before the
-   command except `MSYS_NO_PATHCONV=1`. Search and read files with the Grep and Read tools.
+   checks; and head, tail, grep (not recursive), wc, cat, cut and `sed -n '<from>,<to>p'`. For another worktree of
+   this repo use `git -C <folder>` or `cd <folder>`, with the path written out. No output redirects or loops, and
+   nothing before the command except `MSYS_NO_PATHCONV=1`. Search with the Grep tool, not `grep -r`; list files with
+   Glob, not `ls` or `git ls-files`; read them with Read.
    This folder holds `main`, not the branch you review, so Read shows main's copy. Read the branch's copy with
    `MSYS_NO_PATHCONV=1 git show task/<n>:<path>`: without the prefix, Git Bash on Windows rewrites a path
    such as `task/142:.claude/x`. The implementer's worktree shares this repository's branches, so the branch

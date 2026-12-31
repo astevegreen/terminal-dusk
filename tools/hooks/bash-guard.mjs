@@ -8,6 +8,7 @@
 // leaves every other gh api call to the permission rules and auto mode (the owner's change, 28 Nov 2026). It also
 // asks before git's hooks are skipped in any spelling the `ask` rules' prefixes miss (git commit -anm, --no-verif);
 // reading core.hooksPath changes nothing, so it runs.
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { readInput, lockedEntry, deny, decide, git, repoRootFor, canonical } from "./shared.mjs";
 import { segments } from "./shell-words.mjs";
@@ -34,9 +35,43 @@ const COPIERS = new Set(["cp", "mv", "copy-item", "move-item", "copy", "move", "
 const READ_ONLY_ALLOWED = [
   ["git", "diff"], ["git", "log"], ["git", "show"], ["git", "status"], ["git", "fetch"], ["git", "grep"],
   ["gh", "issue", "view"], ["gh", "pr", "view"], ["gh", "pr", "diff"], ["gh", "pr", "list"], ["gh", "pr", "checks"],
-  ["head"], ["tail"], ["grep"], ["wc"], ["cat"],
+  ["head"], ["tail"], ["grep"], ["wc"], ["cat"], ["cut"],
 ];
-const READ_ONLY_LIST = "git diff/log/show/status/fetch/grep, gh issue view, gh pr view/diff/list/checks, head, tail, grep, wc or cat";
+const READ_ONLY_LIST = "git diff/log/show/status/fetch/grep (also as git -C <folder of this repo>), gh issue view, gh pr view/diff/list/checks, "
+  + "head, tail, grep, wc, cat, cut, sed -n '<from>,<to>p' or cd <folder of this repo>";
+
+// sed prints line ranges only: `sed -n 5p`, `sed -n '10,40p;60,99p' file`. Any other script could write a file (w),
+// run a command (e) or edit in place (-i), and a word that bash expands could turn into an option or a script. So no
+// `$` for the last line: the quotes around a word are gone here, and `$p` without them is a variable.
+const SED_RANGE = /^\d+(,\+?\d+)?p$/;
+const sedPrints = (args) =>
+  args[0] === "-n" && (args[1] ?? "").split(";").every((s) => SED_RANGE.test(s)) && args.slice(2).every((a) => /^[^-]/.test(a) && !/["'`$*?[{\\]/.test(a));
+
+// The .git folder that `dir` and its worktrees share, or null outside a repository.
+const sharedGitDir = (dir) => {
+  const found = git(["rev-parse", "--path-format=absolute", "--git-common-dir"], dir);
+  return found && canonical(found);
+};
+// A folder of this repository or of one of its worktrees, written out in full: any other repository's config could name
+// programs that a plain `git diff` or `git status` runs. A relative path counts only before any cd.
+function ownFolder(word) {
+  if (!word || /(^[-~])|["'`$*?[{]/.test(word)) return false;
+  const dir = process.platform === "win32" ? word.replace(/^\/([a-z])(?=\/|$)/i, "$1:/") : word;
+  if (moved && !path.isAbsolute(dir)) return false;
+  const abs = path.resolve(cwd, dir);
+  if (!existsSync(abs) || canonical(abs).split(/[\\/]/).some((part) => part.toLowerCase() === ".git")) return false;
+  const own = sharedGitDir(cwd);
+  return own !== null && sharedGitDir(abs) === own;
+}
+let moved = false; // a cd came earlier on the line
+
+// The words after git with one leading `-C <folder of this repo>` taken out.
+const withoutOwnFolder = (args) => (args[0] === "-C" && ownFolder(args[1]) ? args.slice(2) : args);
+// git options that run a program: grep's pager (-O, --open-files-in-pager) and fetch's --upload-pack.
+const GIT_RUNS = /^--(op|upl)|^-[^-ef]*O/;
+// A git word that bash may turn into such an option: a variable or braces before a dash or in an option's name, `$'…'`,
+// or a `$(…)` whose git command prints a dash first.
+const MAY_BE_OPTION = /^(?:\$(?!\()|\{).*-|^-[^=]*[$`{]|^\$['"]|^\$\(.*=["']?-/s;
 
 // Words bash reads before the command itself: assignments, wrappers with their options (`time -p`, `env -i`), the
 // reserved words that start one, and the name in `function f {` or `coproc NAME {`.
@@ -226,7 +261,10 @@ function check(seg) {
 
   if (READ_ONLY) {
     if (seg.redirects.length) return "the reviewer is read-only: output redirects are not allowed.";
-    const ok = READ_ONLY_ALLOWED.some((p) => p[0] === name && p.slice(1).every((w, i) => args[i] === w));
+    const own = name === "git" ? withoutOwnFolder(args) : args;
+    const ok = READ_ONLY_ALLOWED.some((p) => p[0] === name && p.slice(1).every((w, i) => own[i] === w))
+      || (name === "sed" && sedPrints(args)) || (name === "cd" && args.length === 1 && ownFolder(args[0]));
+    if (name === "cd") moved = true;
     if (!ok) return `the reviewer is read-only: \`${seg.words.join(" ")}\` is not one of ${READ_ONLY_LIST}.`;
     // Words before the command, such as GIT_EXTERNAL_DIFF=x, env or command, could run something else.
     const lead = seg.words.slice(0, seg.words.length - args.length - 1);
@@ -235,10 +273,14 @@ function check(seg) {
     if (args.some(isEnvFile)) return "the reviewer is read-only: .env files hold secrets and must not be read.";
     if (name === "grep" && args.some((a) => /^-[a-zA-Z]*[rRd]/.test(a) || /^--(recursive|dereference-recursive|directories)/.test(a)))
       return "the reviewer is read-only: search files with the Grep tool, not a recursive grep.";
-    if (name === "git" && gitSub(args).sub === "fetch" && args.some((a) => a.includes(":")))
+    if (name === "git" && gitSub(args).sub === "fetch" && own.some((a) => a.includes(":")))
       return "the reviewer is read-only: git fetch may update origin's branches, not write a local one.";
     if (name === "git" && (args.some((a) => /^--output(=|$)/.test(a)) || gitSub(args).globals.includes("-c")))
       return "the reviewer is read-only: git --output and -c are not allowed.";
+    if (name === "git" && own.some((a) => MAY_BE_OPTION.test(a) || MAY_BE_OPTION.test(unquote(a))))
+      return "the reviewer is read-only: git's options must be written out, not built by the shell.";
+    if (name === "git" && own.slice(1).map(unquote).some((a) => /^--output(=|$)/.test(a) || (GIT_RUNS.test(a) && (a.startsWith("--") || own[0] === "grep"))))
+      return "the reviewer is read-only: git options that write a file or run a program are not allowed.";
     return null;
   }
 
