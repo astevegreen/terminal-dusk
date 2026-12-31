@@ -23,7 +23,8 @@
 // quotes hold, so there the copies, git calls and key inside the quotes still count, and a redirect in them does when
 // the code starts a shell. After a write or a copy command, in quotes or not, .git and the globs that usually spell
 // it (SPELLS_GIT, DOT_GLOB) count in quotes too, and so does a `git config` or `git clone` call the hook can't vouch
-// for. To allow another program, add it to a list only if it can never run its arguments or input.
+// for. A line that names both the key and git's folder is read as written whatever its programs are. To allow another
+// program, add it to a list only if it can never run its arguments or input.
 // A heredoc with a quoted delimiter (`<<'EOF'`, so the shell expands nothing in it) fed to cat, tee, python or node
 // is file content or another language, not shell: its body is left out, so a test file's `=> r?.unmount()` is not
 // taken for a redirect into a glob. The body is still checked when it names the key, a git config place or an
@@ -643,11 +644,18 @@ function namesKeyUnread(plain, parts, kind) {
     .some((p) => /\bgit\b/i.test(p) && (/[$`]/.test(p) || (setsKey(p) && !SETS_NO_CONFIG.test(p))));
 }
 
+// Whether a line names the key and also a place to write it: where git keeps its config, or git's own --output. Many
+// programs that only take text can still write a file they are given (`sort -o`), so such a line is read as written.
+const KEY_PLACES = [GIT_PLACE, SPELLS_GIT, DOT_GLOB, CONFIG_FILE, /--output\b/];
+const namesKeyAndPlace = (line, flat) =>
+  KEY.test(flat) && KEY_PLACES.some((place) => place.test(line) || place.test(flat));
+
 // True to refuse, false to leave the command to the permission rules.
 function inspect(line, powershell, kept) {
   const flat = unquoted(line);
   if (indirect(flat) || indirect(line)) return true;
-  const { text: bare, kind } = kept ? { text: line, kind: null } : readQuotes(line, powershell);
+  const asWritten = kept || namesKeyAndPlace(line, flat);
+  const { text: bare, kind } = asWritten ? { text: line, kind: null } : readQuotes(line, powershell);
   if (touchesConfigFile(line) || writesGitPlace(line, bare, kind)) return true;
   if (!NAMES_GIT.test(line) && !NAMES_GIT.test(flat)) return false;
   if (ODD_CHAR.test(line)) return true;
