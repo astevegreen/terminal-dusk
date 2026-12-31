@@ -59,7 +59,8 @@ during implementation.
 
 **The Notion inbox.** Notion keeps one private page for this repo, "Terminal Dusk" under "Repo inboxes", where you jot
 quick notes from your phone. It is an inbox, not a design workspace: agents read it, put each bullet in the repo's own
-queue and stamp the bullet with where it went. `AGENTS.md` gives the page ID and the full intake rules.
+queue and stamp the bullet with where it went. `AGENTS.md` gives the page ID; the `notion-inbox` skill has the full
+intake rules.
 
 - Write a note as a bullet under `## Inbox`. `## Parked` is for notes you want kept but not acted on.
 - Orchestrators (Day Shift, Night Shift, scheduled intake) and interactive sessions read the page at startup and
