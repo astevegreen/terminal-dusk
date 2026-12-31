@@ -10,9 +10,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run. Each push to main gets a group of its own (the run id), so main's
+# runs always finish: in a shared group GitHub also cancels a run that is still waiting when a newer one arrives.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Whether this pull request changes only documentation (tools/gates/docs-only.mjs: Markdown or text under docs/, or
