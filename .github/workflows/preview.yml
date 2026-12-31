@@ -35,7 +35,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      # Asked again of the commit checked out here: main can move after the job above.
+      # If main has moved on since CI passed, the newer commit hasn't passed CI yet. Skip; its own CI run deploys it.
       - name: Check main is the commit CI passed
         id: current
         env:
@@ -64,7 +64,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      # If main has moved on since CI passed, the newer commit hasn't passed CI yet. Skip; its own CI run deploys it.
+      # Asked again of the commit checked out here: main can move after the job above.
       - name: Check main is the commit CI passed
         id: current
         env:

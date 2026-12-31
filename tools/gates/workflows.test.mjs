@@ -83,11 +83,23 @@ test("a stale preview run can't cancel the newest one's deploy: only a run for m
   assert.doesNotMatch(yaml, /^concurrency:/m, "a group on the whole workflow is joined before the check runs");
   const { current, deploy } = Object.fromEntries(jobs(yaml));
   assert.doesNotMatch(current, /concurrency:|secrets\./);
+  // Only a green push run on this repository's own main, or a run by hand, gets as far as the deploy.
+  assert.match(
+    current.replace(/\s+/g, " "),
+    / if: >- github\.event_name == 'workflow_dispatch' \|\| \(github\.event\.workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.event == 'push' && github\.event\.workflow_run\.head_repository\.full_name == github\.repository\) runs-on:/,
+  );
+  assert.match(current, /^ {6}deploy: \$\{\{ steps\.current\.outputs\.deploy \}\}\n/m);
   assert.match(deploy, /^ {4}needs: current\n {4}if: needs\.current\.outputs\.deploy == 'true'\n/m);
   assert.match(deploy, /^ {6}group: preview-\$\{\{ needs\.current\.outputs\.deploy == 'true' && 'main' \|\| github\.run_id \}\}\n/m);
-  // Main can move between the two jobs, so deploy checks the commit it checked out again, before the install.
-  assert.ok(deploy.indexOf('"$(git rev-parse HEAD)" != "$CI_SHA"') > 0);
-  assert.ok(deploy.indexOf('"$(git rev-parse HEAD)" != "$CI_SHA"') < deploy.indexOf("pnpm install"));
+  assert.match(deploy, /^ {6}cancel-in-progress: true\n/m);
+  // Main can move between the two jobs, so both check the commit they checked out, deploy before its install.
+  const check =
+    /if \[ -n "\$CI_SHA" \] && \[ "\$\(git rev-parse HEAD\)" != "\$CI_SHA" \]; then\n.*\n +echo "deploy=false" >> "\$GITHUB_OUTPUT"\n +else\n +echo "deploy=true" >> "\$GITHUB_OUTPUT"\n +fi\n/;
+  for (const job of [current, deploy]) {
+    assert.match(job, check);
+    assert.match(job, /^ {10}CI_SHA: \$\{\{ github\.event\.workflow_run\.head_sha \}\}\n/m);
+  }
+  assert.ok(deploy.search(check) < deploy.indexOf("pnpm install"));
 });
 
 test("the gate, the test count and the full fuzz run in parallel, each its own job", () => {
