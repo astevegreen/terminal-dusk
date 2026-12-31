@@ -20,8 +20,9 @@
 // (30 Dec 2026: most refusals were such lines). That holds only when every program on the line is on a short list of
 // known ones (TEXT_ONLY, CODE and the lists beside them) and readQuotes can follow the quotes as Bash or PowerShell
 // does. On any other line everything counts as written, quoted or not. sed, awk, python and node can run what their
-// quotes hold, so there the copies, git calls and key inside the quotes still count. To allow another program, add it
-// to a list only if it can never run its arguments or input.
+// quotes hold, so there the copies, git calls and key inside the quotes still count, and a redirect in them does when
+// the code starts a shell. On a line that writes, a glob that can match .git counts everywhere (DOT_GLOB). To allow
+// another program, add it to a list only if it can never run its arguments or input.
 // A heredoc with a quoted delimiter (`<<'EOF'`, so the shell expands nothing in it) fed to cat, tee, python or node
 // is file content or another language, not shell: its body is left out, so a test file's `=> r?.unmount()` is not
 // taken for a redirect into a glob. The body is still checked when it names the key, a git config place or an
@@ -71,6 +72,11 @@ const DOT_G = /\.g[^\s\\/]*/gi;
 const GLOB = /[?*[]/;
 // The same in quotes, where only a glob that can match .git or .gitconfig counts: not `.get?.()` or `.glob("*")`.
 const QUOTED_DOT_G = /\.g(?:i|it\w*)?[?*[]/i;
+// A path segment that starts with a dot and then a glob, which can match .git (`.[g]it`, `.?it`, `.*/config`), but not
+// jq's `.[]`, `.[0]` or `.["name"]`. On a line that writes it counts in quotes too, whatever program is given it.
+const DOT_GLOB = /(?:^|[\s\\/'"=({,;])\.(?:[?{]|\[(?!\]|\d+\]|["'])|\*+\/)/;
+// What code calls to start a shell.
+const STARTS_SHELL = /\b(?:(?:ba|z|da)?sh|system|popen|subprocess|child_process)\b/i;
 // A redirect into a word that holds a glob. It reads no further than the next `>`, which starts a match of its own.
 const GLOB_REDIRECT = />\s*[^\s>?*[]*[?*[]/;
 const wholeWord = (list) => new RegExp(String.raw`\b(?:${list.join('|')})\b`, 'i');
@@ -164,16 +170,18 @@ const PNPM_OPTIONS = new RegExp(PNPM);
 const LEAD = words('do then else if elif while until ! { }');
 // Variables that name a program or change how one is found.
 const NAMES_PROGRAM = /^(?:GIT_|GH_|IFS|PS4|\w*(?:PAGER|EDITOR|VISUAL|COMMAND|SHELL|ENV|PATH|OPEN|OPTIONS)=)/i;
+const SETS_VARIABLE = words('for printf read');
 const ASSIGNS = /^\w+\+?=/;
 const COMPARES = /^\$_[\w.]*$/; // PowerShell's `$_ -match …`
 const EXPANDABLE = /[$`]|^["']*[*?[{]/; // to a word that may be an option
 
-function knownGit(args) {
-  if (args.some((word) => word.includes('ext::'))) return false; // a URL that names a program
-  let i = 0;
-  while (args[i]?.startsWith('-')) i += args[i] === '-C' || args[i] === '-c' ? 2 : 1;
-  if (GIT_TEXT_ONLY.has(args[i])) return true;
-  return GIT_WITH_RUNNER.has(args[i]) && noRunner(args.slice(i + 1));
+// What git may be given before its subcommand: a folder, no pager, or config that names no program.
+const GIT_LEAD =
+  /^(?:(?:-C [^\s-]\S*|-c (?:user|init)\.\S+|-c core\.quote[pP]ath=\w+|--no-pager|--no-optional-locks) )*/;
+function knownGit(all) {
+  if (all.some((word) => unquoted(word).includes('ext::'))) return false; // a URL that names a program
+  const args = all.join(' ').replace(GIT_LEAD, '').split(' ');
+  return GIT_TEXT_ONLY.has(args[0]) || (GIT_WITH_RUNNER.has(args[0]) && noRunner(args.slice(1)));
 }
 const noRunner = (args) =>
   !args.some((word) => RUNNER_OPTION.test(unquoted(word)) || EXPANDABLE.test(word));
@@ -201,7 +209,10 @@ function runsPackageScript(command) {
 
 function knownInBash(name, args) {
   if (name === 'export') return args.every((word) => ASSIGNS.test(word) && !NAMES_PROGRAM.test(word));
-  if (name === 'sed') return SED_PRINTS.test(args.join(' ')) && !args.some((w) => /^["']*-[^n]/.test(w));
+  if (name === 'sed')
+    return SED_PRINTS.test(args.join(' ')) && !args.slice(1).some((w) => unquoted(w).startsWith('-'));
+  if (SETS_VARIABLE.has(name) && args.some((w) => NAMES_PROGRAM.test(`${unquoted(w).replace(/^-[a-z]/, '')}=`)))
+    return false;
   if (name === 'xargs') return TEXT_ONLY.has(/^-[r0]+$/.test(args[0]) ? args[1] : args[0]);
   return TEXT_ONLY.has(name) || (WITH_RUNNER.has(name) && noRunner(args));
 }
@@ -222,9 +233,16 @@ function reads(command, powershell) {
   const found = fromProgram(command);
   if (!found) return null;
   const [name, ...args] = found;
-  if (name === undefined || readsOnlyText(name, args, powershell)) return 'text';
+  if (name === undefined) return 'text';
+  if (readsOnlyText(name, args, powershell)) return RUNS_FILES.has(name) ? 'files' : 'text';
   return CODE.has(name) ? 'code' : null;
 }
+// These run files, which the same line may just have written from quoted text.
+const RUNS_FILES = new Set([...SCRIPT_RUNNER, ...CHECKERS, 'pnpm', 'npm']);
+// Bash runs a `$(…)` it finds in the value of a subscript or a number, which these read. SUBSTITUTES stands for a `$`
+// or a backtick that quotes or an escape keep as text.
+const SUBSTITUTES = '\u00a4';
+const EVALUATES = /(?:^|[\s;|&(])(?:\[\[?|test|printf|read)\s|\$\{[^\s}]*[[:]/;
 
 // The same for the whole line, of which `shape` has each quoted string and escape made part of one word.
 const REDIRECTS = /[<>]+&?[ \t]*[^\s;|&()<>]*/g;
@@ -234,8 +252,9 @@ function readsLine(shape, powershell) {
     .split(powershell ? /[;|&(){}\n\r]/ : /[;|&()\n]/)
     .filter((command) => command.trim())
     .map((command) => reads(command, powershell));
-  if (kinds.includes(null)) return null;
-  return kinds.includes('code') ? 'code' : 'text';
+  if (kinds.includes(null) || (shape.includes(SUBSTITUTES) && EVALUATES.test(shape))) return null;
+  const runsWritten = kinds.includes('files') && shape.replace(NULL_REDIRECT, '').includes('>');
+  return runsWritten || kinds.includes('code') ? 'code' : 'text';
 }
 
 // Inside quotes these start nothing: operators in both shells, and wildcards in Bash only (PowerShell's cmdlets
@@ -283,9 +302,13 @@ function pieceEnd(line, i, escape, wordStarts) {
 // A piece as part of one word of the line's shape: only what the shell still expands in it stays special.
 function shapeOf(piece, escape) {
   if (piece.startsWith('#') && piece.length > 1) return ' '; // a comment
-  if (piece[0] === escape) return /\n/.test(piece) ? ' ' : '__';
-  if (piece[0] === "'") return piece.replace(/[\s$`]/g, '_');
-  return piece[0] === '"' ? piece.replace(/\s/g, '_') : piece;
+  const kept = piece.replace(/\\[$`]/g, SUBSTITUTES);
+  if (piece[0] === escape) {
+    if (/\n/.test(piece)) return ' ';
+    return /^.[\w./:=-]/.test(piece) ? piece[1] : kept.replace(/[^\u00a4]/g, '_');
+  }
+  if (piece[0] === "'") return piece.replace(/[$`]/g, SUBSTITUTES).replace(/\s/g, '_');
+  return piece[0] === '"' ? kept.replace(/\s/g, '_') : piece;
 }
 
 // The line with the operators and wildcards inside quotes replaced by commas (same length, quotes kept), and what the
@@ -356,6 +379,8 @@ const copiesToGlob = (line) =>
 // are what readQuotes gives. Where all quoted text is only text, no known program writes and only a redirect counts.
 // Code in quotes may write in its own ways, so there only its `>` and its `.name?` are not taken for globs.
 function writesGitPlace(line, bare, kind) {
+  if (kind && writes(line) && (DOT_GLOB.test(line) || DOT_GLOB.test(unquoted(line)))) return true;
+  if (kind === 'code' && STARTS_SHELL.test(line) && GLOB_REDIRECT.test(line)) return true;
   const write = kind === 'text' ? bare.replace(NULL_REDIRECT, '').includes('>') : writes(line.replace(NULL_REDIRECT, ''));
   if (!write) return false;
   if (GIT_PLACE.test(line) || GIT_PLACE.test(unquoted(line))) return true;
@@ -578,10 +603,15 @@ export function verdict(command, tool) {
 }
 
 // Whether a line that names the key does more than read it. Where all quoted text is only text, the known programs can
-// search for the key or print it, and only a git call can set it: gitAsks judges that, unless a variable adds words.
+// search for the key or print it, and only a git call can set it. So a part that names git and the key must be a plain
+// read or a subcommand that sets no config, and no git call may take words from a variable.
+const SETS_NO_CONFIG = /^\s*git(?:\s+-C\s+[^\s-]\S*)?\s+(?:add|commit|diff|grep|log|ls-files|ls-tree|show|status)(?!\S)/;
 function namesKeyUnread(plain, parts, kind) {
-  if (kind === 'text') return parts.some((p) => /\bgit\b/i.test(p) && /[$`]/.test(p));
-  return UNREADABLE.test(plain) || parts.some((p) => KEY.test(p) && !isRead(p));
+  const setsKey = (p) => KEY.test(unquoted(p)) && !isRead(p);
+  if (kind !== 'text') return UNREADABLE.test(plain) || parts.some(setsKey);
+  return plain
+    .split(/&&|\|\||[;|&()\n\r]/)
+    .some((p) => /\bgit\b/i.test(p) && (/[$`]/.test(p) || (setsKey(p) && !SETS_NO_CONFIG.test(p))));
 }
 
 // True to refuse, false to leave the command to the permission rules.

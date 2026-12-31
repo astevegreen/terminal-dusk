@@ -230,6 +230,48 @@ for (const cmd of [...framed(FRAMES_POWERSHELL), ...REFUSED_POWERSHELL])
     assert.equal(verdict(cmd, 'PowerShell'), 'deny'));
 
 // The hook reads quotes as the tool's shell does. Without a known tool it reads both ways, and either can refuse.
+// A known program that is told to run its quoted text, or a line that writes a file and then runs it. One copy names
+// git's folder with a wildcard and one doesn't, so neither check hides a gap in the other.
+const TOLD_TO_RUN = ['cp h .[g]it/./conf*', 'cp h x/conf*'].flatMap((c) => [
+  String.raw`find . -maxdepth 0 \-exec sh -c '${c}' \;`,
+  String.raw`find . -e\xec sh -c '${c}' \;`,
+  String.raw`git fetch \--upload-pack='${c};' .`,
+  String.raw`rg \--pre '${c}' x`,
+  String.raw`sort \--compress-program='${c}' x`,
+  `git -c protocol.ext.allow=always fetch 'ex''t::sh -c ${c}'`,
+  `git -c core.pager='${c}' log`,
+  `sed -n 5p f -ne '1e ${c}'`,
+  String.raw`sed -n 5p f \-e '1e ${c}'`,
+  `echo 'import os; os.system("${c}")' > f.py; python f.py`,
+  `echo 'x("${c}")' > f.js && node f.js`,
+  `echo 'x("${c}")' > t.py && pytest t.py`,
+  `echo '{"scripts":{"x:y":"${c}"}}' > package.json; pnpm x:y`,
+  `[[ 'a[$(${c})]' -eq 0 ]]`,
+  `X='a[$(${c})]'; [[ $X -eq 0 ]]`,
+  "test -v 'a[`" + c + "`]'",
+  `printf -v 'a[$(${c})]' x`,
+  `X='a[$(${c})]'; echo \${b[X]}`,
+  `read GIT_EDITOR <<< '${c};'; git commit --amend`,
+  `for GIT_EDITOR in '${c};'; do git commit; done`,
+  `printf -v GIT_EDITOR '${c};'; git commit`,
+  `printf -vGIT_EDITOR '${c};'; git commit`,
+]);
+const KEY_BESIDE_TEXT = [
+  'X=/usr/bin/git git config core.hooksPath x',
+  '>/tmp/git git config core.hooksPath x',
+  'cat <( git status ) <( git config core.hooksPath x )',
+  'git --shallow-file log config core.hooksPath x',
+  String.raw`echo core.hooks\Path x | xargs git config`,
+  "X='a[$(git config $(cat k) x)]'; [[ $X -eq 0 ]]",
+  String.raw`awk 'BEGIN{system("bash -c \"cat h > .[g]it/./conf*\"")}'`,
+  `python -c 'import subprocess; subprocess.run(["bash","-c","cat h > .[g]it/./conf*"])'`,
+  "sed '1e cat h > .[g]it/./conf*' f",
+  "sed '1e cat h > .?it/./conf*' f",
+  "sed '1e cat h > .*/conf*' f",
+];
+for (const cmd of [...TOLD_TO_RUN, ...KEY_BESIDE_TEXT])
+  test(`Bash refuses: ${cmd}`, () => assert.equal(verdict(cmd, 'Bash'), 'deny'));
+
 test('the tool decides how quotes are read', () => {
   const quotedGlob = "echo a > 'x*'";
   assert.equal(verdict(quotedGlob, 'Bash'), null);
@@ -267,6 +309,11 @@ const LONG = [
   'env -a ',
   '> ',
   '$X ',
+  "[ '$' ",
+  '${a',
+  'git -c user.a=b ',
+  '.*',
+  './',
 ].map((piece) => piece.repeat(MANY));
 for (const cmd of [...LONG, `echo "${'${x}'.repeat(MANY)}`, `echo "${'\\"'.repeat(MANY)}`, `echo ${'x '.repeat(MANY)}`])
   test(`finishes fast: ${JSON.stringify(cmd.slice(0, 16))} …`, () => {
