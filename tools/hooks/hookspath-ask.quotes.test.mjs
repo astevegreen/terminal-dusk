@@ -270,6 +270,13 @@ const TOLD_TO_RUN = ['cp h .git/conf*', 'cp h .[g]it/./conf*', 'cp h x/conf*'].f
   `printf -vGIT_EDITOR '${c};'; git commit`,
 ]);
 const KEY_BESIDE_TEXT = [
+  `git push --exe='git tag; git config $(cat k) x;' . HEAD:refs/heads/x`,
+  `git push --ex='cp h x/conf*;' . HEAD:refs/heads/x`,
+  `X='$(git config $(cat k) x)'; echo "\${X@P}"`,
+  `X='a[$(git config $(cat k) x)]'; echo \${!X}`,
+  `X='$(P=.git; cp h $P/conf*)'; echo "\${X@P}"`,
+  `X='$(cp h x/conf*)'; echo "\${X@P}"`,
+  `echo 'git tag; git config $(cat k) x'`,
   `echo 'import os; os.system("git config core.hooksPath x")' | sort -o f.py; python f.py`,
   'X=/usr/bin/git git config core.hooksPath x',
   '>/tmp/git git config core.hooksPath x',
@@ -326,11 +333,11 @@ const LONG = [
   '$X ',
   "[ '$' ",
   '${a',
-  'git -c user.a=b ',
   '.*',
   './',
 ].map((piece) => piece.repeat(MANY));
-for (const cmd of [...LONG, `echo "${'${x}'.repeat(MANY)}`, `echo "${'\\"'.repeat(MANY)}`, `echo ${'x '.repeat(MANY)}`])
+const QUOTED = ['${a', '${', '.g', '[', 'git '].map((piece) => `echo '${piece.repeat(MANY)}'; git status`);
+for (const cmd of [...LONG, ...QUOTED, `git ${'-c user.a=b '.repeat(MANY)}`, `echo "${'${x}'.repeat(MANY)}`, `echo "${'\\"'.repeat(MANY)}`, `echo ${'x '.repeat(MANY)}`])
   test(`finishes fast: ${JSON.stringify(cmd.slice(0, 16))} …`, () => {
     const start = process.cpuUsage();
     verdict(cmd);

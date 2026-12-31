@@ -71,7 +71,7 @@ const GIT_PLACE =
   /\.git(?![\w-])|gitconf|--(?:git-path|git-dir|git-common-dir|absolute-git-dir)\b/i;
 const DOT_G = /\.g[^\s\\/]*/gi;
 const GLOB = /[?*[]/;
-// The same in quotes, where only a glob that can match .git or .gitconfig counts: not `.get?.()` or `.glob("*")`.
+// The same in quotes: .git, gitconfig, or a glob that can match them, and not `.get?.()` or `.glob("*")`.
 const SPELLS_GIT = /\.git(?![\w-])|gitconf|\.g(?:i|it\w*)?[?*[{]/i;
 // A path segment that starts with a dot and then a glob, which can match .git (`.[g]it`, `.?it`, `.*/config`), but not
 // jq's `.[]`, `.[0]` or `.["name"]`. On a line that writes it counts in quotes too, whatever program is given it.
@@ -151,7 +151,7 @@ const GIT_TEXT_ONLY = words(
 // These have an option that runs a program, so nothing in their words may be left for the shell to expand.
 const GIT_WITH_RUNNER = words('fetch grep pull push');
 const WITH_RUNNER = words('find rg sort');
-const RUNNER_OPTION = /^(?:-[^-]*O|--(?:op|upl|rece|exec|ext|pre|compress)|-(?:exec|ok|f))/;
+const RUNNER_OPTION = /^(?:-[^-]*O|--(?:op|upl|rece|ex|pre|compress)|-(?:exec|ok|f))/;
 const GH_TEXT_ONLY = words('api issue label pr release run search workflow');
 // Programs whose quoted text is code. It may start any program, but a `>` in it is seldom a redirect.
 const CODE = words('awk gawk node py python python3 sed tsx');
@@ -255,9 +255,10 @@ function reads(command, powershell) {
 // These run files, which the same line may just have written from quoted text.
 const RUNS_FILES = new Set([...SCRIPT_RUNNER, ...CHECKERS, 'pnpm', 'npm']);
 // Stands for a `$` or a backtick that quotes or an escape keep as text. Bash still runs a `$(…)` it finds in a
-// subscript it works out (`[[ … ]]`, `test -v`, `${a[x]}`, `$[x]`), so a line with both is read as written.
+// subscript it works out (`[[ … ]]`, `test -v`, `$[x]`) or in a `${…}` that is more than a name or a trim, so a line
+// with both is read as written.
 const SUBSTITUTES = '\u00a4';
-const EVALUATES = /(?:^|[\s;|&(])(?:\[\[?|test|printf|read)\s|\$\{[^\s}]*[[:]|\$\[/;
+const EVALUATES = /(?:^|[\s;|&(])(?:\[\[?|test|printf|read)\s|\$\{(?!\w+[}#%])|\$\[/;
 
 // The same for the whole line, of which `shape` has each quoted string and escape made part of one word.
 const REDIRECTS = /[<>]+&?[ \t]*[^\s;|&()<>]*/g;
@@ -390,10 +391,11 @@ const copiesToGlob = (line) =>
     return copier !== null && GLOB.test(command.slice(copier.index));
   });
 
-// Whether git's place comes after the first word that may write, or anywhere on a line that changes folder.
+// Whether git's place comes after the first word that may write, or anywhere on a line that changes folder or
+// keeps a path that starts with a dot in a variable.
 function writesThenGit(line) {
   const text = line.replace(NULL_REDIRECT, '');
-  const from = /\b(?:cd|chdir|pushd)\b/i.test(text) || sedInPlace(text) ? 0 : text.search(FIRST_WRITE);
+  const from = /\b(?:cd|chdir|pushd)\b|\w=["']?\./i.test(text) || sedInPlace(text) ? 0 : text.search(FIRST_WRITE);
   const rest = from < 0 ? '' : text.slice(from);
   return SPELLS_GIT.test(rest) || DOT_GLOB.test(rest);
 }
@@ -652,7 +654,11 @@ function inspect(line, powershell, kept) {
   const plain = (kind === 'text' ? bare : line).replace(SAFE_REDIRECT, ' ');
   const parts = plain.split(PARTS);
   if (KEY.test(flat) && namesKeyUnread(plain, parts, kind)) return true;
-  return parts.some(gitAsks);
+  if (parts.some(gitAsks)) return true;
+  if (kind !== 'text' || bare === line) return false;
+  // As with writesThenGit, a git call that sets config counts in quotes too, unless it is only a phrase ("git push").
+  const asks = (text) => text.replace(SAFE_REDIRECT, ' ').split(PARTS).some(gitAsks);
+  return asks(line) && asks(line.replace(GIT_PHRASE, 'g,t'));
 }
 
 async function readInput() {
