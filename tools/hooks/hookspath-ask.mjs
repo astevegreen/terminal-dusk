@@ -185,9 +185,9 @@ const COMPARES = /^\$_[\w.]*$/; // PowerShell's `$_ -match …`
 const EXPANDABLE = /[$`]|^["']*(?:-.*)?[*?[{]/; // to a word that may be an option
 
 // What git may be given before its subcommand: a folder, no pager, or config that names no program.
-const FOLDER = '[^\\s$`{*?[-][^\\s$`{*?[]*'; // nothing the shell may turn into more words
+const FOLDER = /[^\s$`{*?[-][^\s$`{*?[]*/.source; // nothing the shell may turn into more words
 const LEADS = [
-  `-C (?:"[^\\s"]*"|${FOLDER})`,
+  String.raw`-C (?:"[^\s"]*"|${FOLDER})`,
   String.raw`-c (?:user|init)\.\S+`,
   String.raw`-c core\.quote[pP]ath=\w+`,
   '--no-pager',
@@ -263,13 +263,13 @@ const EVALUATES = /(?:^|[\s;|&(])(?:\[\[?|test|printf|read)\s|\$\{(?!\w+[}#%])|\
 // The same for the whole line, of which `shape` has each quoted string and escape made part of one word.
 const REDIRECTS = /[<>]+&?[ \t]*[^\s;|&()<>]*/g;
 function readsLine(shape, powershell) {
-  const kinds = shape
+  const commands = shape
     .replace(REDIRECTS, ' ')
     .split(powershell ? /[;|&(){}\n\r]/ : /[;|&()\n]/)
-    .filter((command) => command.trim())
-    .map((command) => reads(command, powershell));
-  if (kinds.includes(null)) return null;
-  return ['code', 'files'].find((kind) => kinds.includes(kind)) ?? 'text';
+    .filter((command) => command.trim());
+  const kinds = new Set(commands.map((command) => reads(command, powershell)));
+  if (kinds.has(null)) return null;
+  return ['code', 'files'].find((kind) => kinds.has(kind)) ?? 'text';
 }
 
 // Inside quotes these start nothing: operators in both shells, and wildcards in Bash only (PowerShell's cmdlets
