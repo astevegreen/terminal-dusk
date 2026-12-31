@@ -17,10 +17,11 @@
 // Input it can't parse is refused. The reason tells Claude how to rewrite a harmless command so the hook can read
 // it. Until 30 Nov 2026 the hook asked instead, and every line it couldn't read waited for the owner's click.
 // Text in quotes is no redirect, pipe or glob, so `grep '<[^>]*>'` or a `sed` script that holds `.get?.()` passes
-// (30 Dec 2026: most refusals were such lines). readQuotes finds the quotes as Bash or PowerShell does; where it
-// can't be sure, or when the line starts something that may run the text (a shell, a program held in a variable, a
-// git option that takes a command), everything counts as before. A quoted glob that can match git's config file
-// always counts.
+// (30 Dec 2026: most refusals were such lines). That holds only when every program on the line is on a short list of
+// known ones (TEXT_ONLY, CODE and the lists beside them) and readQuotes can follow the quotes as Bash or PowerShell
+// does. On any other line everything counts as written, quoted or not. sed, awk, python and node can run what their
+// quotes hold, so there the copies, git calls and key inside the quotes still count. To allow another program, add it
+// to a list only if it can never run its arguments or input.
 // A heredoc with a quoted delimiter (`<<'EOF'`, so the shell expands nothing in it) fed to cat, tee, python or node
 // is file content or another language, not shell: its body is left out, so a test file's `=> r?.unmount()` is not
 // taken for a redirect into a glob. The body is still checked when it names the key, a git config place or an
@@ -126,30 +127,117 @@ const isRead = (s) =>
       .replace(/\bcore\.hookspath\b/gi, 'core.hooksPath'),
   );
 
-// What runs quoted text as a command: a shell, eval, xargs, git's own hooks for commands, and the like. A line that
-// names one is read without readQuotes: these words anywhere, then the patterns.
-const RUN_WORDS = new Set(
-  'sh bash zsh dash ksh fish csh ssh pwsh powershell eval iex invoke-expression invoke-command icm start-process saps xargs wsl busybox scriptblock set-alias new-alias sal nal submodule bisect rebase difftool mergetool filter-branch clone'.split(
-    ' ',
-  ),
+// The programs to which quoted text is only text: none can run it, or write to a path in it. The hook reads quotes only
+// on a line where every program is known, and any other line as written, so a program missing here costs a false
+// refusal and never a pass.
+const words = (list) => new Set(list.split(' '));
+const TEXT_ONLY = words(
+  ': [ [[ basename break cat cd cmp comm continue curl cut cygpath date df diff dirname done du echo esac exit false fi file for case grep head jq ls md5sum mkdir mktemp nl paste pgrep printf ps pwd read readlink realpath rm rmdir seq sha256sum sleep stat tac tail test touch tr true uniq wait wc',
 );
-const RUNS_TEXT = [
-  /(?:^|[\n;&|({])[ \t]*(?:watch|trap|script|alias|su|parallel)[ \t]/i,
-  /\bcmd(?:\.exe)?["']?\s+["']?\/{1,2}[ck]\b/i,
-  /\$\{?(?:SHELL|BASH|0)\b/i,
-  /(?:PAGER|EDITOR|_COMMAND|EXTERNAL_DIFF)\s*=/i,
-  /(?:\bsource|(?<![^\s;&|])\.)\s+(?:<\(|\/dev\/|\/proc\/)/i,
-  /\s(?:-[^\s-]*O|--(?:op|upl|rece|exec|ext))/, // git's options that take a command
+const TEXT_ONLY_POWERSHELL = words(
+  'cat dir echo else foreach-object gc gci get-childitem get-content get-item get-location if ls measure-object out-null pwd resolve-path select-object select-string sls sort-object test-path where-object write-host write-output',
+);
+const GIT_TEXT_ONLY = words(
+  'add blame branch cat-file check-ignore checkout cherry-pick commit config describe diff for-each-ref init log ls-files ls-tree merge merge-base remote reset restore revert rev-list rev-parse rm shortlog show stash status switch tag worktree',
+);
+// These have an option that runs a program, so nothing in their words may be left for the shell to expand.
+const GIT_WITH_RUNNER = words('fetch grep pull push');
+const WITH_RUNNER = words('find rg sort');
+const RUNNER_OPTION = /^(?:-[^-]*O|--(?:op|upl|rece|exec|ext|pre|compress)|-(?:exec|ok|f))/;
+const GH_TEXT_ONLY = words('api issue label pr release run search workflow');
+// Programs whose quoted text is code. It may start any program, but a `>` in it is seldom a redirect.
+const CODE = words('awk gawk node py python python3 sed tsx');
+const SCRIPT_RUNNER = words('node py python python3 tsx');
+const SED_PRINTS = /^-n ["']?[\d,+]+p(?:;[\d,+]+p)*["']?(?: [^-]|$)/; // `sed -n 10,20p file`
+const CHECKERS = words('eslint mypy playwright prettier pytest ruff tsc vitest');
+const PACKAGE_SCRIPTS = words('add build ci format gate i install lint ls run test typecheck view why');
+// What may come before a program, and `pnpm` with only options that leave its command in place.
+const PNPM = String.raw`^p?npm (?:(?:-C|-F|--dir|--filter) [^\s-]\S* |--filter=\S+ |-r )*`;
+const WRAPPERS = [
+  /^time (?=[^-])/,
+  /^timeout \d+[a-z]? /,
+  /^uv run (?:(?:--frozen|--locked|--no-sync|-q) )*(?=[^-])/,
+  /^npx (?:(?:--no|--no-install|--yes|-y) )*(?=[^-])/,
+  new RegExp(`${PNPM}exec (?=[^-])`),
 ];
-// The same in awk, Perl, Python and Node. It counts on a line that names git.
-const CODE_RUNS = /\b(?:system|popen|subprocess|child_process|execSync)\b/i;
-const runsText = (s) =>
-  RUNS_TEXT.some((pattern) => pattern.test(s)) ||
-  (NAMES_GIT.test(s) && CODE_RUNS.test(s)) ||
-  s
-    .toLowerCase()
-    .split(/[^\w.-]+/)
-    .some((word) => RUN_WORDS.has(word.replace(/\.exe$/, '')));
+const PNPM_OPTIONS = new RegExp(PNPM);
+const LEAD = words('do then else if elif while until ! { }');
+// Variables that name a program or change how one is found.
+const NAMES_PROGRAM = /^(?:GIT_|GH_|IFS|PS4|\w*(?:PAGER|EDITOR|VISUAL|COMMAND|SHELL|ENV|PATH|OPEN|OPTIONS)=)/i;
+const ASSIGNS = /^\w+\+?=/;
+const COMPARES = /^\$_[\w.]*$/; // PowerShell's `$_ -match …`
+const EXPANDABLE = /[$`]|^["']*[*?[{]/; // to a word that may be an option
+
+function knownGit(args) {
+  if (args.some((word) => word.includes('ext::'))) return false; // a URL that names a program
+  let i = 0;
+  while (args[i]?.startsWith('-')) i += args[i] === '-C' || args[i] === '-c' ? 2 : 1;
+  if (GIT_TEXT_ONLY.has(args[i])) return true;
+  return GIT_WITH_RUNNER.has(args[i]) && noRunner(args.slice(i + 1));
+}
+const noRunner = (args) =>
+  !args.some((word) => RUNNER_OPTION.test(unquoted(word)) || EXPANDABLE.test(word));
+
+// The words of a command from its program on, without the shell's own words, assignments and wrappers before it: none
+// for a line of assignments, null when an assignment may change what runs.
+function fromProgram(command) {
+  const all = command.split(/[ \t]+/).filter(Boolean);
+  let i = all.findIndex((word) => !LEAD.has(word));
+  if (i < 0) return [];
+  const first = i;
+  while (i < all.length && ASSIGNS.test(all[i])) i++;
+  const assigned = all.slice(first, i);
+  if (assigned.some((word) => NAMES_PROGRAM.test(word) || (i < all.length && /["']/.test(word)))) return null;
+  if (i === all.length) return [];
+  const program = WRAPPERS.reduce((rest, wrapper) => rest.replace(wrapper, ''), all.slice(i).join(' '));
+  return program.split(' ');
+}
+
+const literal = (args) => !args.some((word) => /["'$`]/.test(word));
+function runsPackageScript(command) {
+  const [name = '', ...args] = command.replace(PNPM_OPTIONS, '').split(' ');
+  return (PACKAGE_SCRIPTS.has(name) || /^\w+:[\w:-]+$/.test(name)) && literal(args);
+}
+
+function knownInBash(name, args) {
+  if (name === 'export') return args.every((word) => ASSIGNS.test(word) && !NAMES_PROGRAM.test(word));
+  if (name === 'sed') return SED_PRINTS.test(args.join(' ')) && !args.some((w) => /^["']*-[^n]/.test(w));
+  if (name === 'xargs') return TEXT_ONLY.has(/^-[r0]+$/.test(args[0]) ? args[1] : args[0]);
+  return TEXT_ONLY.has(name) || (WITH_RUNNER.has(name) && noRunner(args));
+}
+
+function readsOnlyText(name, args, powershell) {
+  if (name === 'git') return knownGit(args);
+  if (name === 'gh') return GH_TEXT_ONLY.has(args[0]);
+  if (SCRIPT_RUNNER.has(name)) return /^[\w.]/.test(args[0] ?? '') && literal(args);
+  if (name === 'pnpm' || name === 'npm') return runsPackageScript([name, ...args].join(' '));
+  if (CHECKERS.has(name)) return true;
+  if (!powershell) return knownInBash(name, args);
+  if (COMPARES.test(name)) return /^-(?:not)?(?:match|like|eq|ne|gt|lt)$/i.test(args[0]);
+  return TEXT_ONLY_POWERSHELL.has(name.toLowerCase());
+}
+
+// What one command does with quoted text: 'text', 'code', or null for a program the hook doesn't know.
+function reads(command, powershell) {
+  const found = fromProgram(command);
+  if (!found) return null;
+  const [name, ...args] = found;
+  if (name === undefined || readsOnlyText(name, args, powershell)) return 'text';
+  return CODE.has(name) ? 'code' : null;
+}
+
+// The same for the whole line, of which `shape` has each quoted string and escape made part of one word.
+const REDIRECTS = /[<>]+&?[ \t]*[^\s;|&()<>]*/g;
+function readsLine(shape, powershell) {
+  const kinds = shape
+    .replace(REDIRECTS, ' ')
+    .split(powershell ? /[;|&(){}\n\r]/ : /[;|&()\n]/)
+    .filter((command) => command.trim())
+    .map((command) => reads(command, powershell));
+  if (kinds.includes(null)) return null;
+  return kinds.includes('code') ? 'code' : 'text';
+}
+
 // Inside quotes these start nothing: operators in both shells, and wildcards in Bash only (PowerShell's cmdlets
 // expand a quoted one).
 const OPERATORS = /[<>|;&()\n\r]/g;
@@ -192,36 +280,21 @@ function pieceEnd(line, i, escape, wordStarts) {
   return two === '${' ? bracesEnd(line, i) : i + 1;
 }
 
-// Whether the line runs a program the hook can't name: `$X a`, `env $X a`, `gi? a`, `{git,a}`,
-// PowerShell's `& $x a`. What it runs may be spelled anywhere on the line, in quotes too. `shape` is the line with
-// each quoted string and escape made part of one word.
-const BEFORE_PROGRAM = [/^(?:do|then|else|if|elif|while|until|[!{])$/, /^\d+[a-z]?$/, /^\w+\+?=/];
-const beforeProgram = (word) => BEFORE_PROGRAM.some((pattern) => pattern.test(word));
-const PASSES_ON = new Set('env command builtin exec sudo nohup time nice timeout setsid stdbuf coproc'.split(' '));
-const REDIRECTS = /[<>]+&?\s*[^\s;|&()<>]*/g;
-function hidesProgram(shape, powershell) {
-  if (powershell) return /[&.]\s*[$(]/.test(shape);
-  if (!/[$*?[{]/.test(shape)) return false;
-  return shape
-    .replace(REDIRECTS, ' ')
-    .split(/[;|&()\n\r]/)
-    .some((command) => {
-      const words = command.split(/\s+/).filter((word) => word && !beforeProgram(word));
-      const passesOn = (word) => word.startsWith('-') || PASSES_ON.has(word.split('/').pop());
-      // The first word that is no wrapper, option or option's value; those before it are looked at too.
-      const at = words.findIndex((word, i) => !passesOn(word) && !words[i - 1]?.startsWith('-'));
-      const programs = at < 0 ? words : words.slice(0, at + 1);
-      return programs.some((word) => /[$*?[{]/.test(word) && !/^\[\[?$/.test(word));
-    });
+// A piece as part of one word of the line's shape: only what the shell still expands in it stays special.
+function shapeOf(piece, escape) {
+  if (piece.startsWith('#') && piece.length > 1) return ' '; // a comment
+  if (piece[0] === escape) return /\n/.test(piece) ? ' ' : '__';
+  if (piece[0] === "'") return piece.replace(/[\s$`]/g, '_');
+  return piece[0] === '"' ? piece.replace(/\s/g, '_') : piece;
 }
 
-// The line with the operators and wildcards inside quotes replaced by commas (same length, quotes kept), and whether
-// the whole line was read. From the first thing it can't follow, the rest is left as written: a missed quote would
-// swap what is inside and outside from there on. A line that hides its program is left as written too. One pass.
+// The line with the operators and wildcards inside quotes replaced by commas (same length, quotes kept), and what the
+// line does with quoted text ('text' or 'code'). The line as written and null when it holds a quote the hook can't
+// follow, since a missed quote would swap what is inside and outside from there on, or a program it doesn't know.
+// One pass.
 function readQuotes(line, powershell) {
-  const asWritten = { text: line, sure: false };
-  const oddQuotes = powershell && /[‘-‟]|--%|\r(?!\n)/.test(line);
-  if (oddQuotes || runsText(line) || runsText(unquoted(line))) return asWritten;
+  const asWritten = { text: line, kind: null };
+  if (powershell && /[‘-‟]|--%|\r(?!\n)/.test(line)) return asWritten;
   const escape = powershell ? '`' : '\\';
   let text = '';
   let shape = '';
@@ -229,19 +302,19 @@ function readQuotes(line, powershell) {
   let wordStarts = true;
   while (i < line.length) {
     const end = pieceEnd(line, i, escape, wordStarts);
-    if (end < 0) return { text: text + line.slice(i), sure: false };
+    if (end < 0) return asWritten;
     let piece = line.slice(i, end);
-    const quoted = /^["']/.test(piece);
-    if (quoted) {
+    if (/^["']/.test(piece)) {
       piece = piece.replace(GIT_PHRASE, 'g,t').replace(OPERATORS, ',');
       if (!powershell) piece = piece.replace(WILDCARDS, ',');
     }
     text += piece;
-    shape += quoted || piece[0] === escape ? piece.replace(/[\s\\`]/g, '_') : piece;
+    shape += shapeOf(piece, escape);
     wordStarts = /^[\s;|&()]$/.test(piece);
     i = end;
   }
-  return hidesProgram(shape, powershell) ? asWritten : { text, sure: true };
+  const kind = readsLine(shape, powershell);
+  return kind ? { text, kind } : asWritten;
 }
 
 // A git config file touched by a command other than a reader, or written through a redirect.
@@ -266,76 +339,28 @@ function sedInPlace(text) {
   return false;
 }
 
-// A command that only reads its arguments, so `cp` in a file name (`grep x 04-CP-*.md`) copies nothing. A `(` may
-// start another command, and a quoted assignment may go on past the space.
-const LEAD = /^(?:do|then|else|if|elif|while|until|!|\w+=[^"'\\$]*)$/;
-const programAfterLead = (command) => {
-  const words = command.trim().split(/\s+/);
-  return unquoted(words.find((word) => !LEAD.test(word)) ?? '').toLowerCase();
-};
-const onlyReads = (command) => !/[(`]/.test(command) && READERS.has(programAfterLead(command));
-// The commands of a line that may write to a path they are given: all of them when its quotes weren't read.
-const mayWrite = (text, sure) =>
-  text.split(/[|;&\n]/).filter((command) => !sure || !onlyReads(command));
-
-const writes = (text, sure) =>
-  text.includes('>') ||
-  mayWrite(text, sure).some((command) => WRITER.test(command)) ||
-  IO_FILE.test(text) ||
-  sedInPlace(text);
+const writes = (text) =>
+  text.includes('>') || WRITER.test(text) || IO_FILE.test(text) || sedInPlace(text);
 
 const namesGitPlace = (text) =>
   GIT_PLACE.test(text) || (text.match(DOT_G) ?? []).some((segment) => GLOB.test(segment));
 
-// A write whose target holds a glob: `>> .g*/c*`, `tee -a x/conf?g`, `cp h .gi?/config`.
-function writesGlob(line, sure) {
-  if (GLOB_REDIRECT.test(line)) return true;
-  return mayWrite(line, sure).some((command) => {
+// A copy into a path that holds a glob: `tee -a x/conf?g`, `cp h .gi?/config`.
+const copiesToGlob = (line) =>
+  line.split(/[|;&\n]/).some((command) => {
     const copier = COPIER.exec(command);
     return copier !== null && GLOB.test(command.slice(copier.index));
   });
-}
 
-// Whether a glob can match `name`. A bracket counts as any character, and a very long glob as a match.
-function globMatches(glob, name) {
-  if (glob.length > 200) return true;
-  const [start, ...brackets] = glob.split('[');
-  const afterBracket = (part) => {
-    const close = part.replace(/^[!^]/, '').indexOf(']', 1);
-    return close < 0 ? '' : `?${part.replace(/^[!^]/, '').slice(close + 1)}`;
-  };
-  const pattern = [start, ...brackets.map(afterBracket)]
-    .join('')
-    .replace(/\*+/g, '*')
-    .replace(/[.+^${}()|[\]]/g, String.raw`\$&`)
-    .replaceAll('?', '.')
-    .replaceAll('*', '.*');
-  return new RegExp(`^${pattern}$`, 'i').test(name);
-}
-// Whether the text holds, in quotes or not, a glob that can match .git/config or .gitconfig. Something on the line
-// may expand it (`$(echo '…')`, sed's `e`). One with no letters (`*/*`, `.*`) is too common in patterns to count.
-function globsGitConfig(text) {
-  return text.split(/[\s"'`=:;|&()<>,]+/).some((word) => {
-    if (!GLOB.test(word)) return false;
-    const names = word.split(/[\\/]+/);
-    return names.some((name, i) => {
-      const next = names[i + 1] ?? '';
-      if (/\w/.test(name + next) && globMatches(name, '.git') && globMatches(next, 'config')) return true;
-      const letters = name.startsWith('.') ? (name.match(/\w/g) ?? []).length : 0;
-      return letters > 1 && GLOB.test(name) && globMatches(name, '.gitconfig');
-    });
-  });
-}
-
-// A write on a line that names where git keeps its config, or into a path with a glob. `bare` is the line as
-// readQuotes gives it, and `sure` whether it read all of it.
-const CODE = /\b(?:[gmn]?awk|perl|ruby|php|node|python[\d.]*)\b/i; // their quoted code may hold a redirect
-function writesGitPlace(line, bare, sure) {
-  const raw = line.replace(NULL_REDIRECT, '');
-  if (writes(raw, false) && (globsGitConfig(raw) || globsGitConfig(unquoted(raw)))) return true;
-  if (raw.includes('>') && CODE.test(raw) && GIT_PLACE.test(raw)) return true;
-  if (!writes(bare.replace(NULL_REDIRECT, ''), sure)) return false;
-  if (namesGitPlace(unquoted(bare)) || namesGitPlace(bare) || writesGlob(bare, sure)) return true;
+// A write on a line that names where git keeps its config, or into a path with a glob (`>> .g*/c*`). `bare` and `kind`
+// are what readQuotes gives. Where all quoted text is only text, no known program writes and only a redirect counts.
+// Code in quotes may write in its own ways, so there only its `>` and its `.name?` are not taken for globs.
+function writesGitPlace(line, bare, kind) {
+  const write = kind === 'text' ? bare.replace(NULL_REDIRECT, '').includes('>') : writes(line.replace(NULL_REDIRECT, ''));
+  if (!write) return false;
+  if (GIT_PLACE.test(line) || GIT_PLACE.test(unquoted(line))) return true;
+  if (namesGitPlace(unquoted(bare)) || namesGitPlace(bare) || GLOB_REDIRECT.test(bare)) return true;
+  if (kind !== 'text' && copiesToGlob(line)) return true;
   return QUOTED_DOT_G.test(line) || QUOTED_DOT_G.test(unquoted(line));
 }
 
@@ -416,6 +441,7 @@ const UV_RUN = /\buv run (?:--[\w-]+ )?(?=python\b)/g; // `uv run python` is pyt
 // A shell, or a program that starts one, anywhere on the line could run the body (`cat <<'EOF' | sh`,
 // `cat > f <<'EOF' && bash f`), so the body is read as shell. So could git (`git bisect run`), except in the
 // subcommands that take no command.
+const MAY_RUN_FILE = /\$\(|`|<\(|EDITOR|PAGER|COMMAND|GIT_/i;
 const PLAIN_GIT =
   /^\s*git(?:\s+-C\s+[^\s-]\S*)?\s+(?:add|commit|status|diff|log|show|switch|checkout|branch|rev-parse)(?!\S)/;
 const RUNNERS = new Set(
@@ -489,7 +515,8 @@ function heredocsAt(lines, i) {
   const line = lines[i].replace(UV_RUN, '');
   const ops = [...line.matchAll(HEREDOC)];
   if (!ops.length) return null;
-  let data = !line.split(PARTS).some((part) => RUNNERS.has(programOf(part)) && !PLAIN_GIT.test(part));
+  const plainGit = (part) => PLAIN_GIT.test(part) && !MAY_RUN_FILE.test(line);
+  let data = !line.split(PARTS).some((part) => RUNNERS.has(programOf(part)) && !plainGit(part));
   const partEnds = [...line.matchAll(PARTS_ALL)].map((sep) => sep.index + sep[0].length);
   let next = 0; // the first separator not yet passed
   let start = 0; // where the command holding the operator starts
@@ -550,29 +577,24 @@ export function verdict(command, tool) {
   return refused(text) || (joined !== text && refused(joined)) ? 'deny' : null;
 }
 
-// A command that only searches for the key: a reader, or `git grep` without the option that opens a pager command.
-const GIT_GREP = /^\s*git(?:\s+-C\s+[^\s-]\S*)?\s+grep\s/;
-const OPENS_PAGER = /\s(?:-[^\s-]*O|--op)/;
-function searches(part) {
-  if (/[>`(]/.test(part) || /\s--pre/.test(unquoted(part))) return false;
-  if (GIT_GREP.test(part)) return !/[$]/.test(part) && !OPENS_PAGER.test(unquoted(part));
-  return onlyReads(part);
+// Whether a line that names the key does more than read it. Where all quoted text is only text, the known programs can
+// search for the key or print it, and only a git call can set it: gitAsks judges that, unless a variable adds words.
+function namesKeyUnread(plain, parts, kind) {
+  if (kind === 'text') return parts.some((p) => /\bgit\b/i.test(p) && /[$`]/.test(p));
+  return UNREADABLE.test(plain) || parts.some((p) => KEY.test(p) && !isRead(p));
 }
 
 // True to refuse, false to leave the command to the permission rules.
 function inspect(line, powershell, kept) {
   const flat = unquoted(line);
   if (indirect(flat) || indirect(line)) return true;
-  const { text: bare, sure } = kept ? { text: line, sure: false } : readQuotes(line, powershell);
-  if (touchesConfigFile(line) || writesGitPlace(line, bare, sure)) return true;
+  const { text: bare, kind } = kept ? { text: line, kind: null } : readQuotes(line, powershell);
+  if (touchesConfigFile(line) || writesGitPlace(line, bare, kind)) return true;
   if (!NAMES_GIT.test(line) && !NAMES_GIT.test(flat)) return false;
   if (ODD_CHAR.test(line)) return true;
-  const plain = bare.replace(SAFE_REDIRECT, ' ');
+  const plain = (kind === 'text' ? bare : line).replace(SAFE_REDIRECT, ' ');
   const parts = plain.split(PARTS);
-  if (KEY.test(flat)) {
-    if (!sure && UNREADABLE.test(plain)) return true;
-    if (parts.some((p) => KEY.test(unquoted(p)) && !isRead(p) && !(sure && searches(p)))) return true;
-  }
+  if (KEY.test(flat) && namesKeyUnread(plain, parts, kind)) return true;
   return parts.some(gitAsks);
 }
 

@@ -20,6 +20,11 @@ const PASSES = [
   "node -e 'const f = (x) => x?.y; console.log([1].map(f))'",
   "echo 'a > b*' # don't",
   "echo ${x%.*} '> y*'",
+  // programs and wrappers that only take text
+  "sed -n 10,20p a.ts; grep -ln 'x?.y' tools/*.mjs",
+  "uv run pytest -q 2>&1 | grep -E '^(a|b)' > out.txt",
+  "pnpm --filter x exec vitest run | grep -E 'a > b*'",
+  "timeout 60 curl -s 'https://example.com/a?b=c' > a.html",
   // a copy program's name in a file name or a pattern
   'grep -n "^## " lessons/04-CP-*.md | head',
   'wc -l lessons/0[12]-IN-*.md lessons/04-CP-*.md',
@@ -81,12 +86,40 @@ const RUN_FROM_QUOTES = [
   `awk 'BEGIN{system("cp h ${GLOB_CONFIG}")}'`,
   `awk 'BEGIN{print "x" > ".git/" "config"}'`,
   `python -c "import os; os.system('git log; git config alias.x y')"`,
+  "sed '1e git tag; git config $(cat k) x' f",
+  "sed '1e git tag; git config alias.x y' f",
+  `awk 'BEGIN{"git tag; git config $(cat k) x" | getline}'`,
+  "sed '1e cp h .[g]it/./conf*' f",
+  "sed '1e cp h .[g,x]it/conf*' f",
+  "sed '1e cd .[g]it; cp h conf*' f",
+  "sed -n 5p -e '1e cp h x*' f",
+  `echo 'import os; os.system("cp h x*")' | python`,
+  `echo 'cp h ${GLOB_CONFIG}' | uv run bash`,
+  `echo 'cp h ${GLOB_CONFIG}' | pnpm --filter x exec sh`,
+  `echo 'cp h ${GLOB_CONFIG}' | pnpm sh`,
+  `X='--upload-pack=cp h ${GLOB_CONFIG};'; git fetch "$X" .`,
+  `git fetch $(echo '--upload-pack=cp h ${GLOB_CONFIG};') .`,
+  `git fetch 'ext::sh -c cp% h% ${GLOB_CONFIG}'`,
+  `LESSOPEN='|cp h ${GLOB_CONFIG}' less f`,
+  `GIT_EDITOR='cp h ${GLOB_CONFIG};' git commit`,
+  `export PAGER='cp h ${GLOB_CONFIG};'; git log`,
+  `rg --pre 'cp h ${GLOB_CONFIG}' x`,
+  `find . -name x -exec sh -c 'cp h ${GLOB_CONFIG}' \\;`,
+  `sort --compress-program='cp h ${GLOB_CONFIG}' x`,
+  `make X='cp h ${GLOB_CONFIG}'`,
   // the key, fed to a git call that the hook can't see as one
+  'G=git; grep -o core.hooksPath f | while read k; do find . -exec $G config $k x \\;; done',
+  'G=git; grep -o core.hooksPath f | while read k; do winpty $G config $k x; done',
+  'function g { $G config $k x; }; G=git; grep -o core.hooksPath f | while read k; do g; done',
+  "W='. -c core.hooksPath=x'; git -C $W status",
   'G=git; grep -o core.hooksPath f | while read k; do $G config $k x; done',
   "X='core.hooksPath cat'; G=git; $G config $X",
   'grep -o core.hooksPath f | while read k; do {git,config} $k x; done; git status',
   'grep -o core.hooksPath f | while read k; do /usr/bin/gi? config $k x; done; git status',
-  // git runs the file a heredoc wrote
+  // git, or a substitution beside it, runs the file a heredoc wrote
+  `cat > f <<'E' && git add $(sh f)\ncp h ${GLOB_CONFIG}\nE`,
+  `cat > f <<'E' && git add $(sh f)\ngit config core.hooks""Path x\nE`,
+  `cat > f <<'E' && export GIT_EDITOR='sh f' && git commit\ncp h ${GLOB_CONFIG}\nE`,
   `cat > f <<'E' && git bisect run sh f\ncp h ${GLOB_CONFIG}\nE`,
   `cat > f <<'E' && git rebase -x 'sh f'\ngit config core.hooks""Path x\nE`,
   `cat > f <<'E' && git fetch --upload-pack='sh f' .\ngit config core.hooks""Path x\nE`,
@@ -181,6 +214,8 @@ const REFUSED = [
 ];
 // PowerShell's cmdlets expand a wildcard in quotes.
 const REFUSED_POWERSHELL = [
+  '$g=\'git\'; gc hooksPath.txt | % { & "$g" config $_ x }',
+  '$g=\'git\'; gc hooksPath.txt | % { . "$g" config $_ x }',
   "Copy-Item h '?git/c*'",
   "& 'Copy-Item' h '?git/c*'",
   'Set-Content -Path "x*/c*" -Value x',
@@ -196,7 +231,7 @@ for (const cmd of [...framed(FRAMES_POWERSHELL), ...REFUSED_POWERSHELL])
 
 // The hook reads quotes as the tool's shell does. Without a known tool it reads both ways, and either can refuse.
 test('the tool decides how quotes are read', () => {
-  const quotedGlob = "cp a 'x*'";
+  const quotedGlob = "echo a > 'x*'";
   assert.equal(verdict(quotedGlob, 'Bash'), null);
   assert.equal(verdict(quotedGlob, 'PowerShell'), 'deny');
   assert.equal(verdict(quotedGlob), 'deny');

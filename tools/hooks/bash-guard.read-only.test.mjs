@@ -83,6 +83,9 @@ const refused = [
   "git diff -{-output=x,p}",
   "git diff --out$Z",
   "git grep $Z-Ovi x",
+  "git diff $(git log -1 --format=--output=x.txt)",
+  "git diff $'\\055\\055output=x.txt'",
+  "git grep $'\\055Ovi' x",
   // a sed script that bash may expand
   "sed -n $p 'w out.txt' packages/ai/x.ts",
   "sed -n $p '1e touch x' packages/ai/x.ts",

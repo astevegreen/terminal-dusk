@@ -69,9 +69,9 @@ let moved = false; // a cd came earlier on the line
 const withoutOwnFolder = (args) => (args[0] === "-C" && ownFolder(args[1]) ? args.slice(2) : args);
 // git options that run a program: grep's pager (-O, --open-files-in-pager) and fetch's --upload-pack.
 const GIT_RUNS = /^--(op|upl)|^-[^-ef]*O/;
-// A git word that bash may turn into such an option: a variable or braces before a dash, or in an option's name. The
-// commands in a `$(…)` are checked by themselves.
-const MAY_BE_OPTION = /^(?:\$(?!\()|\{).*-|^-[^=]*[$`{]/s;
+// A git word that bash may turn into such an option: a variable or braces before a dash or in an option's name, `$'…'`,
+// or a `$(…)` whose git command prints a dash first.
+const MAY_BE_OPTION = /^(?:\$(?!\()|\{).*-|^-[^=]*[$`{]|^\$['"]|^\$\(.*=["']?-/s;
 
 // Words bash reads before the command itself: assignments, wrappers with their options (`time -p`, `env -i`), the
 // reserved words that start one, and the name in `function f {` or `coproc NAME {`.
@@ -277,7 +277,9 @@ function check(seg) {
       return "the reviewer is read-only: git fetch may update origin's branches, not write a local one.";
     if (name === "git" && (args.some((a) => /^--output(=|$)/.test(a)) || gitSub(args).globals.includes("-c")))
       return "the reviewer is read-only: git --output and -c are not allowed.";
-    if (name === "git" && own.slice(1).map(unquote).some((a) => /^--output(=|$)/.test(a) || MAY_BE_OPTION.test(a) || (GIT_RUNS.test(a) && (a.startsWith("--") || own[0] === "grep"))))
+    if (name === "git" && own.some((a) => MAY_BE_OPTION.test(a) || MAY_BE_OPTION.test(unquote(a))))
+      return "the reviewer is read-only: git's options must be written out, not built by the shell.";
+    if (name === "git" && own.slice(1).map(unquote).some((a) => /^--output(=|$)/.test(a) || (GIT_RUNS.test(a) && (a.startsWith("--") || own[0] === "grep"))))
       return "the reviewer is read-only: git options that write a file or run a program are not allowed.";
     return null;
   }
