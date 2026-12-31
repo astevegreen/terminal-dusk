@@ -229,10 +229,23 @@ for (const cmd of [...framed(FRAMES_POWERSHELL), ...REFUSED_POWERSHELL])
   test(`PowerShell refuses: ${JSON.stringify(cmd)}`, () =>
     assert.equal(verdict(cmd, 'PowerShell'), 'deny'));
 
-// The hook reads quotes as the tool's shell does. Without a known tool it reads both ways, and either can refuse.
-// A known program that is told to run its quoted text, or a line that writes a file and then runs it. One copy names
-// git's folder with a wildcard and one doesn't, so neither check hides a gap in the other.
-const TOLD_TO_RUN = ['cp h .[g]it/./conf*', 'cp h x/conf*'].flatMap((c) => [
+// A known program that is told to run its quoted text, or a line that writes a file and then runs it. Two copies name
+// git's folder and one doesn't, so neither check hides a gap in the other.
+const TOLD_TO_RUN = ['cp h .git/conf*', 'cp h .[g]it/./conf*', 'cp h x/conf*'].flatMap((c) => [
+  String.raw`find . -maxdepth 0 -{true,exec} sh -c '${c}' \;`,
+  `git fetch --{quiet,upload-pack='${c};'} .`,
+  `X='-e1e ${c}'; sed -n 5p f "$X"`,
+  `sed -n 5p f {-e,'1e ${c}'}`,
+  `echo 'import os; os.system("${c}")' | sort -o f.py; python f.py`,
+  `echo 'import os; os.system("${c}")' | uniq - f.py; python f.py`,
+  `git log -1 --format='x("${c}")' --output=f.py; python f.py`,
+  `X='a[$(${c})]'; echo "\${b[X]}"`,
+  `X='a[$(${c})]'; echo $[X]`,
+  `export EDITOR+='${c};'; git commit --amend`,
+  `N=GIT_EDITOR; read $N <<< '${c};'; git commit --amend`,
+  `read {GIT_EDITOR,x} <<< '${c};'; git commit --amend`,
+  `N=GIT_EDITOR; printf -v $N '${c};'; git commit --amend`,
+  `W='. -c core.editor=${c.replaceAll(' ', '${IFS}')};'; git -C $W commit --amend`,
   String.raw`find . -maxdepth 0 \-exec sh -c '${c}' \;`,
   String.raw`find . -e\xec sh -c '${c}' \;`,
   String.raw`git fetch \--upload-pack='${c};' .`,
@@ -257,6 +270,7 @@ const TOLD_TO_RUN = ['cp h .[g]it/./conf*', 'cp h x/conf*'].flatMap((c) => [
   `printf -vGIT_EDITOR '${c};'; git commit`,
 ]);
 const KEY_BESIDE_TEXT = [
+  `echo 'import os; os.system("git config core.hooksPath x")' | sort -o f.py; python f.py`,
   'X=/usr/bin/git git config core.hooksPath x',
   '>/tmp/git git config core.hooksPath x',
   'cat <( git status ) <( git config core.hooksPath x )',
@@ -272,6 +286,7 @@ const KEY_BESIDE_TEXT = [
 for (const cmd of [...TOLD_TO_RUN, ...KEY_BESIDE_TEXT])
   test(`Bash refuses: ${cmd}`, () => assert.equal(verdict(cmd, 'Bash'), 'deny'));
 
+// The hook reads quotes as the tool's shell does. Without a known tool it reads both ways, and either can refuse.
 test('the tool decides how quotes are read', () => {
   const quotedGlob = "echo a > 'x*'";
   assert.equal(verdict(quotedGlob, 'Bash'), null);
