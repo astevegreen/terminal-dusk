@@ -23,7 +23,8 @@
 // quotes hold, so there the copies, git calls and key inside the quotes still count, and a redirect in them does when
 // the code starts a shell. After a write or a copy command, in quotes or not, .git and the globs that usually spell
 // it (SPELLS_GIT, DOT_GLOB) count in quotes too, and so does a `git config` or `git clone` call the hook can't vouch
-// for. To allow another program, add it to a list only if it can never run its arguments or input.
+// for. A line that names the key and could write any file is read as written (KEY_WRITERS). To allow another program,
+// add it to a list only if it can never run its arguments or input, and to KEY_WRITERS if it can write a file.
 // A heredoc with a quoted delimiter (`<<'EOF'`, so the shell expands nothing in it) fed to cat, tee, python or node
 // is file content or another language, not shell: its body is left out, so a test file's `=> r?.unmount()` is not
 // taken for a redirect into a glob. The body is still checked when it names the key, a git config place or an
@@ -643,11 +644,22 @@ function namesKeyUnread(plain, parts, kind) {
     .some((p) => /\bgit\b/i.test(p) && (/[$`]/.test(p) || (setsKey(p) && !SETS_NO_CONFIG.test(p))));
 }
 
+// Whether a line names the key and could also write it to a file: it has a redirect, a known program that can write a
+// file it is given (`sort -o`, `uniq a b`, `curl -o`, git's --output), or a place where git keeps its config. Such a
+// line is read as written, wherever the file is. So is one with a `{`, which may spell such an option. Only the
+// redirects that write nothing in both shells are left out: in Bash `$null` is a variable like any other.
+const NO_FILE = />>?\s*(?:&\d+|\/dev\/null)(?![\w./\\-])/g;
+const KEY_WRITERS = [/[>{]|\b(?:sort|uniq|curl|foreach-object)\b|--output/i, GIT_PLACE, SPELLS_GIT, DOT_GLOB, CONFIG_FILE];
+const mayWriteKey = (line, flat) =>
+  KEY.test(flat) &&
+  [line, flat].some((s) => KEY_WRITERS.some((writer) => writer.test(s.replace(NO_FILE, ''))));
+
 // True to refuse, false to leave the command to the permission rules.
 function inspect(line, powershell, kept) {
   const flat = unquoted(line);
   if (indirect(flat) || indirect(line)) return true;
-  const { text: bare, kind } = kept ? { text: line, kind: null } : readQuotes(line, powershell);
+  const asWritten = kept || mayWriteKey(line, flat);
+  const { text: bare, kind } = asWritten ? { text: line, kind: null } : readQuotes(line, powershell);
   if (touchesConfigFile(line) || writesGitPlace(line, bare, kind)) return true;
   if (!NAMES_GIT.test(line) && !NAMES_GIT.test(flat)) return false;
   if (ODD_CHAR.test(line)) return true;
