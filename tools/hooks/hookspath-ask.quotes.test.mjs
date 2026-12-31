@@ -57,6 +57,44 @@ for (const cmd of PASSES) test(`Bash passes: ${cmd}`, () => assert.equal(verdict
 for (const cmd of PASSES_POWERSHELL)
   test(`PowerShell passes: ${cmd}`, () => assert.equal(verdict(cmd, 'PowerShell'), null));
 
+// What a line runs may be spelled in its quotes: a program held in a variable, an option or a script that takes a
+// command, text that a substitution expands.
+const GLOB_CONFIG = '.[g]it/conf*';
+const RUN_FROM_QUOTES = [
+  "X='a cat' cp /tmp/h .gi?/conf*",
+  `X='cp /tmp/h ${GLOB_CONFIG}'; $X`,
+  'X=cp; $X h .gi?/c*',
+  "X='cp h ?git/c*'; env -i $X",
+  "X='cp h ?git/c*'; timeout -k 5 60s $X",
+  "X='cp h ?git/c*'; Y='a b' $X",
+  "X='cp h ?git/c*'; > a $X",
+  'cat(){ cp "$@"; }; cat h .gi?/c*',
+  `cp h $(echo '${GLOB_CONFIG}')`,
+  "cp h $(echo '.??t/c*')",
+  "cp h $(echo '.[]g]it/c*')",
+  "cp h $(echo '/c/Users/x/.[g]itconf*')",
+  `git fetch --upload-pack='cp h ${GLOB_CONFIG};' .`,
+  `git difftool -y -x 'cp h ${GLOB_CONFIG} #' HEAD~1`,
+  `git rebase -x 'cp h ${GLOB_CONFIG}' HEAD~1`,
+  `git grep -O'cp h ${GLOB_CONFIG};' a`,
+  `sed '1e cp h ${GLOB_CONFIG}' f`,
+  `awk 'BEGIN{system("cp h ${GLOB_CONFIG}")}'`,
+  `awk 'BEGIN{print "x" > ".git/" "config"}'`,
+  `python -c "import os; os.system('git log; git config alias.x y')"`,
+  // the key, fed to a git call that the hook can't see as one
+  'G=git; grep -o core.hooksPath f | while read k; do $G config $k x; done',
+  "X='core.hooksPath cat'; G=git; $G config $X",
+  'grep -o core.hooksPath f | while read k; do {git,config} $k x; done; git status',
+  'grep -o core.hooksPath f | while read k; do /usr/bin/gi? config $k x; done; git status',
+  // git runs the file a heredoc wrote
+  `cat > f <<'E' && git bisect run sh f\ncp h ${GLOB_CONFIG}\nE`,
+  `cat > f <<'E' && git rebase -x 'sh f'\ngit config core.hooks""Path x\nE`,
+  `cat > f <<'E' && git fetch --upload-pack='sh f' .\ngit config core.hooks""Path x\nE`,
+];
+for (const cmd of RUN_FROM_QUOTES)
+  test(`Bash refuses what quoted text spells: ${JSON.stringify(cmd)}`, () =>
+    assert.equal(verdict(cmd, 'Bash'), 'deny'));
+
 // Each frame puts a real command where a wrong reading of the quotes would take it for text, or in text that something
 // runs. The commands: a write into a glob that can be git's config file, twice, and the key set from pieces.
 const COMMANDS = ['cp /tmp/h .gi?/c*', 'cp /tmp/h ?git/c*', 'git config core.hooks""Path x'];
@@ -189,6 +227,11 @@ const LONG = [
   '.gi',
   'uv run --a ',
   'git ',
+  'cp .[/',
+  '.a*b',
+  'env -a ',
+  '> ',
+  '$X ',
 ].map((piece) => piece.repeat(MANY));
 for (const cmd of [...LONG, `echo "${'${x}'.repeat(MANY)}`, `echo "${'\\"'.repeat(MANY)}`, `echo ${'x '.repeat(MANY)}`])
   test(`finishes fast: ${JSON.stringify(cmd.slice(0, 16))} …`, () => {

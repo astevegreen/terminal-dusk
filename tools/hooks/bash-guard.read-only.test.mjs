@@ -34,10 +34,10 @@ const reads = [
   "git grep -n x | cut -c1-220",
   "cut -d: -f1,2 packages/ai/x.ts",
   "sed -n 10,40p packages/ai/x.ts",
-  "sed -n '1,5p;60,$p' packages/ai/x.ts packages/x.ts",
+  "sed -n '1,5p;60,99p' packages/ai/x.ts packages/x.ts",
   "sed -n \"7p\" packages/ai/x.ts | head -3",
   "sed -n 5,+3p packages/ai/x.ts",
-  "git show HEAD:README.md | sed -n '$p'",
+  "git show HEAD:README.md | sed -n 3p",
 ];
 
 const refused = [
@@ -77,6 +77,17 @@ const refused = [
   "git grep --open-files-in-pager=vi x",
   "git grep --op=vi x",
   "git fetch --upload-pack=x origin",
+  // git words that bash may turn into such an option
+  "git diff {--output=x,HEAD}",
+  "git diff $Z--output=x",
+  "git diff -{-output=x,p}",
+  "git diff --out$Z",
+  "git grep $Z-Ovi x",
+  // a sed script that bash may expand
+  "sed -n $p 'w out.txt' packages/ai/x.ts",
+  "sed -n $p '1e touch x' packages/ai/x.ts",
+  "sed -n \"$p\" packages/ai/x.ts",
+  "sed -n 5,$p packages/ai/x.ts",
   // sed that edits, writes, runs or reads a script, and files bash would expand
   "sed -i 5p packages/ai/x.ts",
   "sed -n -i 5p packages/ai/x.ts",

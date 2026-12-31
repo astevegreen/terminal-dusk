@@ -40,9 +40,10 @@ const READ_ONLY_ALLOWED = [
 const READ_ONLY_LIST = "git diff/log/show/status/fetch/grep (also as git -C <folder of this repo>), gh issue view, gh pr view/diff/list/checks, "
   + "head, tail, grep, wc, cat, cut, sed -n '<from>,<to>p' or cd <folder of this repo>";
 
-// sed prints line ranges only: `sed -n 5p`, `sed -n '10,40p;60,$p' file`. Any other script could write a file (w),
-// run a command (e) or edit in place (-i), and a file word that bash expands could turn into an option.
-const SED_RANGE = /^(\d+|\$)(,\+?\d+|,\$)?p$/;
+// sed prints line ranges only: `sed -n 5p`, `sed -n '10,40p;60,99p' file`. Any other script could write a file (w),
+// run a command (e) or edit in place (-i), and a word that bash expands could turn into an option or a script. So no
+// `$` for the last line: the quotes around a word are gone here, and `$p` without them is a variable.
+const SED_RANGE = /^\d+(,\+?\d+)?p$/;
 const sedPrints = (args) =>
   args[0] === "-n" && (args[1] ?? "").split(";").every((s) => SED_RANGE.test(s)) && args.slice(2).every((a) => /^[^-]/.test(a) && !/["'`$*?[{\\]/.test(a));
 
@@ -68,6 +69,9 @@ let moved = false; // a cd came earlier on the line
 const withoutOwnFolder = (args) => (args[0] === "-C" && ownFolder(args[1]) ? args.slice(2) : args);
 // git options that run a program: grep's pager (-O, --open-files-in-pager) and fetch's --upload-pack.
 const GIT_RUNS = /^--(op|upl)|^-[^-ef]*O/;
+// A git word that bash may turn into such an option: a variable or braces before a dash, or in an option's name. The
+// commands in a `$(…)` are checked by themselves.
+const MAY_BE_OPTION = /^(?:\$(?!\()|\{).*-|^-[^=]*[$`{]/s;
 
 // Words bash reads before the command itself: assignments, wrappers with their options (`time -p`, `env -i`), the
 // reserved words that start one, and the name in `function f {` or `coproc NAME {`.
@@ -273,7 +277,7 @@ function check(seg) {
       return "the reviewer is read-only: git fetch may update origin's branches, not write a local one.";
     if (name === "git" && (args.some((a) => /^--output(=|$)/.test(a)) || gitSub(args).globals.includes("-c")))
       return "the reviewer is read-only: git --output and -c are not allowed.";
-    if (name === "git" && own.slice(1).map(unquote).some((a) => /^--output(=|$)/.test(a) || (GIT_RUNS.test(a) && (a.startsWith("--") || own[0] === "grep"))))
+    if (name === "git" && own.slice(1).map(unquote).some((a) => /^--output(=|$)/.test(a) || MAY_BE_OPTION.test(a) || (GIT_RUNS.test(a) && (a.startsWith("--") || own[0] === "grep"))))
       return "the reviewer is read-only: git options that write a file or run a program are not allowed.";
     return null;
   }
