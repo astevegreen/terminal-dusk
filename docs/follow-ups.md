@@ -202,11 +202,6 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   audit; move it into `tools/gates/`. [22 Dec 2026, agy's late audit of #1217]
 - `tools/git-hooks/pre-push` splits `ref=sha` at the first `=`, so a branch name holding `=` is not checked before a
   push (CI still checks it); split at the last one. [22 Dec 2026, agy's late audit of #1222]
-- `tools/hooks/hookspath-ask.mjs` refuses any clone word holding `@` (its `EXPANDS` test), so an ordinary SSH clone
-  (`git@github.com:o/r`) is refused, not asked; allow the `user@host:path` form and record it in the edge tests
-  (a hooks edit: asks the owner). It also refuses a command that only reads when the word `move` or `copy` is followed
-  by `*`, `?` or `[` (`writesGlob`, line 148), such as `ls` of `game/move*`. [18 Dec 2026, reviewer on #1231;
-  25 Dec 2026, card overhaul]
 - `trackEndCause` in `tools/balance/play.mjs` names "region" when Quantum Computing's step ends the game right after a
   region the era cap fully swallowed (a move only when the worth comes back to the cap, with no scoringCapped event);
   telling them apart needs the region walk's running worth against the cap. Rare. [18 Dec 2026, reviewer on #1232]

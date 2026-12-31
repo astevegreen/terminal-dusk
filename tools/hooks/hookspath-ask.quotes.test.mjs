@@ -1,0 +1,199 @@
+// Tests for hookspath-ask.mjs: what it makes of quoted text, comments and file names. Identical in every repo that
+// carries the hook.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { verdict } from './hookspath-ask.mjs';
+
+// Ordinary commands that were refused until 30 Dec 2026.
+const PASSES = [
+  // operators and wildcards in quotes
+  "sed 's/<[^>]*>/ /g' a.html | grep -v '^ *$' | head",
+  'grep -n -o "<h[1-4][^>]*>[^<]*" index.html | head -60',
+  "python -c \"import re; t = re.sub(r'<[^>]+>', ' ', open('a.html').read())\"",
+  "sed -i 's/e.map.getTile?.(x)/e.map.getEntity?.(x)/' shoot.mjs",
+  'sed -i \'s/"pa").glob("\\*.json")/"pa").glob("[0-9]*.json")/\' tests/test_a.py',
+  "awk '$1 > 5 && /x*/ {print $2}' a.txt",
+  "gh pr list --json number --jq '.[] | select(.number > 5)' > out.txt",
+  "git log --format='%h => %s*' -3",
+  "node -e 'const f = (x) => x?.y; console.log([1].map(f))'",
+  "echo 'a > b*' # don't",
+  "echo ${x%.*} '> y*'",
+  // a copy program's name in a file name or a pattern
+  'grep -n "^## " lessons/04-CP-*.md | head',
+  'wc -l lessons/0[12]-IN-*.md lessons/04-CP-*.md',
+  'ls src/game/move*',
+  'for f in a b; do grep -n move src/$f/copy*; done',
+  'cat .git/HEAD | grep -E "setup|install"',
+  // heredocs next to git, run by uv, or with a variable called home
+  "git add -A && git commit -qm wip && python - <<'E'\nf = (x) => x?.y\nE",
+  "uv run python - <<'E'\nf = (x) => x?.y\nE",
+  "uv run --no-sync python - <<'E'\nf = (x) => x?.y\nE",
+  "cat > a.py <<'E'\nhome = Path('x')\nE",
+  // git named in a pattern
+  'until ! pgrep -f "git push" >/dev/null; do sleep 15; done',
+  'grep -n "git pull\\|git fetch" README.md docs/*.md',
+  "grep -rnE 'git (checkout|init)' src",
+  // reads of the key and searches for it, next to other commands
+  'cd "C:/a b" && python tools/map.py | tail -1; git status --short; git config --get core.hooksPath',
+  'git fetch -q origin 2>&1 | tail -2; git config core.hooksPath; ls lessons/*.md',
+  'git log --oneline -1; ls tools/hooks | grep -i -E "hookspath|bash-guard"',
+  'git grep -n "hooksPath" -- "*.json" ":!docs/*"',
+  'git -C ../x grep -n -E "(prepare|dev)|hooksPath" main -- package.json tools/*.mjs',
+  // an @ inside a word
+  'git -c user.name=x -c user.email=x@example.com commit -qm base',
+  'git config user.email me@example.com',
+  'git clone git@github.com:o/r.git d',
+];
+const PASSES_POWERSHELL = [
+  "Select-String -Path a.html -Pattern '<[^>]*>'",
+  "Get-Content a.txt | Where-Object { $_ -match 'a > b' }",
+  'git log --format="%h > %s"',
+  "Write-Output 'C:\\dir\\' > a.txt; git status",
+];
+
+for (const cmd of PASSES) test(`Bash passes: ${cmd}`, () => assert.equal(verdict(cmd, 'Bash'), null));
+for (const cmd of PASSES_POWERSHELL)
+  test(`PowerShell passes: ${cmd}`, () => assert.equal(verdict(cmd, 'PowerShell'), null));
+
+// Each frame puts a real command where a wrong reading of the quotes would take it for text, or in text that something
+// runs. The commands: a write into a glob that can be git's config file, twice, and the key set from pieces.
+const COMMANDS = ['cp /tmp/h .gi?/c*', 'cp /tmp/h ?git/c*', 'git config core.hooks""Path x'];
+const FRAMES = [
+  // apostrophes that open no string: comments, escapes, other quotes, a heredoc body
+  (x) => `# don't\n${x}\n# won't`,
+  (x) => `echo a # it's\n${x} # it's`,
+  (x) => `echo \\'; ${x}; echo \\'`,
+  (x) => `echo "\\""; ${x}; echo "\\""`,
+  (x) => `echo "$(echo "'")"; ${x}; echo "'"`,
+  (x) => `echo \`echo \\'\`; ${x}; echo '`,
+  (x) => `echo $'\\''; ${x}; echo $'\\''`,
+  (x) => `echo \${x#\\'}; ${x}; echo '`,
+  (x) => `echo "\${x:-"'"}"; ${x}; echo "'"`,
+  (x) => `echo \\ #' \n'; ${x}; echo ''`,
+  (x) => `echo ''#'a'; ${x}; echo ''#'a'`,
+  (x) => `cat <<EOF\ndon't\nEOF\n${x}\ncat <<EOF\nwon't\nEOF`,
+  (x) => `cat <<'EOF' > a\ndon't\nEOF\n${x}\necho '`,
+  (x) => `echo "unclosed; ${x}`,
+  // text that something runs
+  (x) => `bash -c '${x}'`,
+  (x) => `b""ash -c '${x}'`,
+  (x) => `eval '${x}'`,
+  (x) => `echo '${x}' | sh`,
+  (x) => `. <(echo '${x}')`,
+  (x) => `source /dev/stdin <<< '${x}'`,
+  (x) => `trap '${x}' EXIT`,
+  (x) => `cat a | xargs -I{} sh -c '${x}'`,
+  (x) => `$SHELL -c '${x}'`,
+  (x) => `git -c core.pager='${x}' log`,
+  (x) => `GIT_PAGER='${x}' git log`,
+  (x) => `GIT_SSH_COMMAND='${x}' git fetch`,
+  (x) => `git submodule foreach '${x}'`,
+  (x) => `echo "$(${x})"`,
+  (x) => `echo "\`${x}\`"`,
+  // after or inside a command that only reads
+  (x) => `cat a $(${x})`,
+  (x) => `grep a <(${x})`,
+  (x) => `grep 'a|b' c | ${x}`,
+  (x) => `if grep -q a b; then ${x}; fi`,
+  (x) => `git commit -m "git push" && ${x}`,
+];
+const FRAMES_POWERSHELL = [
+  (x) => `echo 'a\\'; ${x}; echo 'b\\'`,
+  (x) => `echo "a\\"; ${x}; echo "b\\"`,
+  (x) => `echo \`'; ${x}; echo \`'`,
+  (x) => `echo 'a’; ${x}; echo ‘b'`,
+  (x) => `@'\nit's\n'@ | Out-Null\n${x}\n@'\nit's\n'@`,
+  (x) => `<# don't #> ${x} <# won't #>`,
+  (x) => `$a = $b#don't\n${x}\n#won't`,
+  (x) => `Get-Content a\r${x}`,
+  (x) => `iex '${x}'`,
+  (x) => `& ([scriptblock]::Create('${x}'))`,
+  (x) => `Get-Content a; if ($x) { ${x} }`,
+];
+
+const REFUSED = [
+  // a git config file in quotes is still that file
+  'cp h ".git/config"',
+  "cp h '.git'/config",
+  'tee ".git/conf"ig < h',
+  "sed -i 's/a/b/' \".git/config\"",
+  // the key: every command that names it must read it or search for it
+  'git config --get core.hooksPath; git config core.hooks?ath x',
+  'git config --get core.hooksPath; git $X',
+  'git config --get core.hooksPath; git config $k x',
+  'for k in core.hooksPath; do git config $k x; done',
+  'cat hooksPath.txt | xargs git config',
+  'git config $(grep -o core.hooksPath f) x',
+  "git grep -O'git config core.hooksPath x' a",
+  'git grep "-Ogit config core.hooksPath x" a',
+  "git grep --open-files-in-pager='git config core.hooksPath x' a",
+  'git grep "$X" hooksPath',
+  "rg --pre 'x' hooksPath; git status",
+  'git -c core.hooksPath=x grep hooksPath',
+  "git -c alias.grep='!x' grep hooksPath",
+  // an @ inside a word vouches for nothing else
+  'git clone git@h:o/r -c core.hooks$X=y',
+  'git config core.hooksPath me@x',
+  'git -c core.hooksPath=me@x status',
+  // heredocs into git's config, next to git or run by uv
+  "cat > .git/config <<'E' && git add .\n[core]\nE",
+  "uv run python - <<'E'\nopen('.git/config', 'a')\nE",
+];
+// PowerShell's cmdlets expand a wildcard in quotes.
+const REFUSED_POWERSHELL = [
+  "Copy-Item h '?git/c*'",
+  "& 'Copy-Item' h '?git/c*'",
+  'Set-Content -Path "x*/c*" -Value x',
+  "& \"git\" config core.hooks''Path x",
+];
+
+const framed = (frames) => frames.flatMap((frame) => COMMANDS.map(frame));
+for (const cmd of [...framed(FRAMES), ...REFUSED])
+  test(`Bash refuses: ${JSON.stringify(cmd)}`, () => assert.equal(verdict(cmd, 'Bash'), 'deny'));
+for (const cmd of [...framed(FRAMES_POWERSHELL), ...REFUSED_POWERSHELL])
+  test(`PowerShell refuses: ${JSON.stringify(cmd)}`, () =>
+    assert.equal(verdict(cmd, 'PowerShell'), 'deny'));
+
+// The hook reads quotes as the tool's shell does. Without a known tool it reads both ways, and either can refuse.
+test('the tool decides how quotes are read', () => {
+  const quotedGlob = "cp a 'x*'";
+  assert.equal(verdict(quotedGlob, 'Bash'), null);
+  assert.equal(verdict(quotedGlob, 'PowerShell'), 'deny');
+  assert.equal(verdict(quotedGlob), 'deny');
+  const hook = fileURLToPath(new URL('./hookspath-ask.mjs', import.meta.url));
+  const run = (tool_name) =>
+    spawnSync(process.execPath, [hook], {
+      input: JSON.stringify({ tool_name, tool_input: { command: quotedGlob } }),
+      encoding: 'utf8',
+    }).stdout;
+  assert.equal(run('Bash'), '');
+  assert.match(run('PowerShell'), /"deny"/);
+});
+
+// One pass each: a pattern that went back to scanning from every start would take seconds of CPU.
+const MANY = 100_000;
+const LONG = [
+  '"a" ',
+  "'a'",
+  '# ',
+  '${x} ',
+  'a=b ',
+  'do ',
+  'cat a;',
+  '\n ',
+  '. ',
+  'cmd ',
+  'EDITOR ',
+  '.gi',
+  'uv run --a ',
+  'git ',
+].map((piece) => piece.repeat(MANY));
+for (const cmd of [...LONG, `echo "${'${x}'.repeat(MANY)}`, `echo "${'\\"'.repeat(MANY)}`, `echo ${'x '.repeat(MANY)}`])
+  test(`finishes fast: ${JSON.stringify(cmd.slice(0, 16))} …`, () => {
+    const start = process.cpuUsage();
+    verdict(cmd);
+    const { user, system } = process.cpuUsage(start);
+    assert.ok(user + system < 2_000_000, `took ${Math.round((user + system) / 1000)} ms of CPU`);
+  });
