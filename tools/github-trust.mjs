@@ -1,6 +1,6 @@
 // Whose words on GitHub the tools read. The repository is public: anyone can open an issue, comment, or open a
 // pull request from a fork. Only the owner's and collaborators' text is ever a task, an answer or a cue; a
-// stranger's is never read as one. tools/sprint/queue.mjs and tools/gemini-audit.mjs ask here.
+// stranger's is never read as one. tools/gemini-audit.mjs asks here.
 
 // GitHub's authorAssociation for the repository's owner and for people given write access to it.
 const TRUSTED = new Set(["OWNER", "COLLABORATOR"]);

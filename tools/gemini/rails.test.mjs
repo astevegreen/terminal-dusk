@@ -50,19 +50,22 @@ test("ordinary code, docs, skills' prose, issue templates and a package's own pa
     "CLAUDE.md",
     "docs/architecture.md",
     ".github/ISSUE_TEMPLATE/task.yml",
-    "tools/sprint/rules.mjs",
-    ".claude/skills/night-shift/SKILL.md",
+    "tools/sonar.mjs",
+    ".claude/skills/implement-issue/SKILL.md",
     "packages/app/package.json",
   ])
     assert.deepEqual(railHits(diff(file, "+Run the reviewer again.")), [], file);
 });
 
 test("a skill or agent line that wires a hook or a tool limit is a rail change", () => {
-  assert.equal(railHits(diff(".claude/skills/night-shift/SKILL.md", '-    - matcher: "Bash"')).length, 1);
+  assert.equal(railHits(diff(".claude/skills/implement-issue/SKILL.md", '-    - matcher: "Bash"')).length, 1);
   assert.equal(railHits(diff(".claude/agents/reviewer.md", "+disallowedTools: Edit")).length, 1);
   assert.equal(
     railHits(
-      diff(".claude/agents/implementer.md", '-          command: node "$CLAUDE_PROJECT_DIR/tools/hooks/file-lock.mjs"'),
+      diff(
+        ".claude/agents/reviewer.md",
+        '-          command: node "$CLAUDE_PROJECT_DIR/tools/hooks/bash-guard.mjs" --read-only',
+      ),
     ).length,
     1,
   );
@@ -240,17 +243,13 @@ test("renaming or copying a rail out of its folder is a rail change: the old pat
   const copy = rename("docs/x.md", ".github/workflows/x.yml").replaceAll("rename", "copy");
   assert.equal(railHits(copy).length, 1, "a copy into a rail");
   assert.deepEqual(railHits(rename("docs/a.md", "docs/b.md")), []);
-  assert.equal(
-    railHits(rename(".claude/agents/implementer.md", "docs/implementer.md")).length,
-    1,
-    "an agent moved out",
-  );
+  assert.equal(railHits(rename(".claude/agents/reviewer.md", "docs/reviewer.md")).length, 1, "an agent moved out");
   assert.deepEqual(
     railHits(rename(".claude/agents/a.md", ".claude/agents/b.md")),
     [],
     "renamed in place, no wiring line",
   );
-  const edited = diff("tools/hooks/gate.mjs", "+x").replace(" b/tools/hooks/", " b/docs/");
+  const edited = diff("tools/hooks/quick-check.mjs", "+x").replace(" b/tools/hooks/", " b/docs/");
   assert.equal(railHits(edited).length, 1, "the a/ path of the header alone");
 });
 

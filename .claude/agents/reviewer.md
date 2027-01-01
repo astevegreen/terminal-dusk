@@ -28,7 +28,7 @@ Your prompt gives the issue number and the branch.
    Glob, not `ls` or `git ls-files`; read them with Read.
    This folder holds `main`, not the branch you review, so Read shows main's copy. Read the branch's copy with
    `MSYS_NO_PATHCONV=1 git show task/<n>:<path>`: without the prefix, Git Bash on Windows rewrites a path
-   such as `task/142:.claude/x`. The implementer's worktree shares this repository's branches, so the branch
+   such as `task/142:.claude/x`. The author's worktree shares this repository's branches, so the branch
    and `origin/main` are usually current already.
 2. Check, in this order:
    - every acceptance criterion has a test that would fail without the change

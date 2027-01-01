@@ -103,7 +103,7 @@ export function comment(gh, n, file) {
   gh(["api", "--method", "POST", `repos/{owner}/{repo}/issues/${n}/comments`, "-F", `body=@${file}`]);
 }
 
-// The writes below pass each value with -f, which keeps it as text: -F would read a value starting with @ as a file.
+// A write that passes each value with -f, which keeps it as text: -F would read a value starting with @ as a file.
 const write = (method, path, fields = []) => [
   "api",
   "--method",
@@ -116,21 +116,6 @@ const write = (method, path, fields = []) => [
 export function createIssue(gh, title, body) {
   return JSON.parse(gh(write("POST", "issues", [`title=${title}`, `body=${body}`]))).number;
 }
-
-// The `gh api` arguments for a change to issue or pull request n, for a caller that plans commands before running
-// them (tools/sprint/moves.mjs).
-export const addLabelsArgs = (n, labels) =>
-  write(
-    "POST",
-    `issues/${n}/labels`,
-    labels.map((l) => `labels[]=${l}`),
-  );
-export const removeLabelArgs = (n, label) => write("DELETE", `issues/${n}/labels/${encodeURIComponent(label)}`);
-export const commentArgs = (n, body) => write("POST", `issues/${n}/comments`, [`body=${body}`]);
-export const titleArgs = (n, title) => write("PATCH", `issues/${n}`, [`title=${title}`]);
-export const bodyArgs = (n, body) => write("PATCH", `issues/${n}`, [`body=${body}`]);
-export const reviewRequestArgs = (n, login) =>
-  write("POST", `pulls/${n}/requested_reviewers`, [`reviewers[]=${login}`]);
 
 // The changes since the earlier reviewed commit `from` (gemini-audit.mjs, delta reviews): { diff } when the head only adds commits to it,
 // or null when it can't be read as a delta (a merge of main into the branch, a rebase, a commit GitHub no longer

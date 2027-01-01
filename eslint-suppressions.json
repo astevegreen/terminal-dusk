@@ -514,14 +514,6 @@
       "count": 1
     }
   },
-  "tools/hooks/gate.mjs": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    },
-    "sonarjs/no-os-command-from-path": {
-      "count": 2
-    }
-  },
   "tools/hooks/quick-check.mjs": {
     "sonarjs/no-nested-template-literals": {
       "count": 1
@@ -550,69 +542,6 @@
   },
   "tools/sonar.mjs": {
     "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
-  "tools/sprint/cue.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
-  "tools/sprint/local-state.mjs": {
-    "sonarjs/no-os-command-from-path": {
-      "count": 1
-    }
-  },
-  "tools/sprint/moves.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 2
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 3
-    },
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
-  "tools/sprint/policy.test.mjs": {
-    "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
-  "tools/sprint/queue.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
-    "sonarjs/no-os-command-from-path": {
-      "count": 2
-    }
-  },
-  "tools/sprint/replay.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 2
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "tools/sprint/rules.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 2
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    },
-    "sonarjs/no-nested-template-literals": {
-      "count": 3
-    }
-  },
-  "tools/sprint/sprint-doc.mjs": {
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
-  "tools/sprint/usage-limit.mjs": {
-    "sonarjs/regex-complexity": {
       "count": 1
     }
   },

@@ -10,7 +10,7 @@ const guard = (command, args = []) => runHook("bash-guard.mjs", { cwd: repo, too
 // here-document, behind an input redirect, a comment line, a line continuation, a case pattern, or a word such
 // as `{`, `!`, `coproc`, `function f {` or `time -p`.
 const hidden = [
-  "node tools/sprint/queue.mjs move 230 held --note \"see `git push --force origin task/1`\"",
+  "gh pr comment 230 --body \"see `git push --force origin task/1`\"",
   "gh pr comment 3 --body \"$(git push --force origin task/1)\"",
   "echo \"$(git push origin \"main\")\"",
   "echo \"${X:-$(git push --force origin task/1)}\"",
@@ -40,7 +40,7 @@ const hidden = [
 ];
 
 for (const command of hidden) {
-  for (const args of [[], ["--unattended"], ["--read-only"]]) {
+  for (const args of [[], ["--read-only"]]) {
     test(`blocks ${args[0] ?? "by day"}: ${JSON.stringify(command)}`, () => {
       const r = guard(command, args);
       assert.ok(denied(r), `expected deny, got ${r.stdout || "nothing"}`);
@@ -64,31 +64,30 @@ const unsure = [
   "cat <(case x in x) :;; esac)",
 ];
 
-test("the word case inside $(…) or <(…) is refused unattended and read-only, and asked about by day", () => {
+test("the word case inside $(…) or <(…) is refused read-only, and asked about by day", () => {
   for (const command of unsure) {
-    for (const args of [["--unattended"], ["--read-only"]]) {
-      const r = guard(command, args);
-      assert.ok(denied(r), `${args[0]} ${JSON.stringify(command)}: expected deny, got ${r.stdout || "nothing"}`);
-    }
-    // Read-only refuses `case` itself (not a reviewer command); unattended, the unsure reading is what refuses it.
-    assert.match(guard(command, ["--unattended"]).stdout, /can't be sure what this line runs/);
-    assert.equal(decision(guard(command)), "ask", JSON.stringify(command));
+    const readOnly = guard(command, ["--read-only"]);
+    assert.ok(denied(readOnly), `${JSON.stringify(command)}: expected deny, got ${readOnly.stdout || "nothing"}`);
+    // Read-only refuses `case` itself (not a reviewer command); by day, the unsure reading is what asks.
+    const byDay = guard(command);
+    assert.match(byDay.stdout, /can't be sure what this line runs/);
+    assert.equal(decision(byDay), "ask", JSON.stringify(command));
   }
 });
 
 test("reading .env through an input redirect is blocked in every mode", () => {
-  for (const args of [[], ["--unattended"], ["--read-only"]]) {
+  for (const args of [[], ["--read-only"]]) {
     for (const command of ["cat < .env", "grep KEY < .env.local", "node x.mjs 0< .env"]) assert.ok(denied(guard(command, args)), `${args} ${command}`);
   }
 });
 
 // Text bash treats as text: single quotes, an escaped $ or backtick, a quoted here-document's body, a comment.
 const literal = [
-  "node tools/sprint/queue.mjs move 230 held --note 'see `git push --force origin task/1`'",
-  "node tools/sprint/queue.mjs move 230 held --note 'see $(git push --force origin task/1)'",
-  "node tools/sprint/queue.mjs move 230 held --note \"see \\$(git push --force origin task/1)\"",
-  "node tools/sprint/queue.mjs move 230 held --note \"see \\`git push --force origin task/1\\`\"",
-  "node tools/sprint/queue.mjs move 230 held --note \"never git push --force origin main; ask\"",
+  "gh pr comment 230 --body 'see `git push --force origin task/1`'",
+  "gh pr comment 230 --body 'see $(git push --force origin task/1)'",
+  "gh pr comment 230 --body \"see \\$(git push --force origin task/1)\"",
+  "gh pr comment 230 --body \"see \\`git push --force origin task/1\\`\"",
+  "gh pr comment 230 --body \"never git push --force origin main; ask\"",
   "git commit -m \"$(cat <<'EOF'\nRefuse git push --force origin main; don't (ever)\n\nCo-Authored-By: x\nEOF\n)\"",
   "gh pr create --draft --title x --body \"$(cat <<'EOF'\n## Summary\n- `git push --force` and $(rm -rf /) are refused\nEOF\n)\"",
   "cat <<'EOF'\ngit push --force origin task/1\nEOF",
@@ -98,10 +97,9 @@ const literal = [
   "pnpm gate 2>&1 | tail -20",
 ];
 
-test("text bash never runs is not mistaken for a command, by day or unattended", () => {
+test("text bash never runs is not mistaken for a command", () => {
   for (const command of literal) {
     assert.equal(decision(guard(command)), "none", command);
-    assert.equal(decision(guard(command, ["--unattended"])), "none", command);
   }
 });
 

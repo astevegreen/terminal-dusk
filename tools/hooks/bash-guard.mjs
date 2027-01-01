@@ -1,13 +1,11 @@
 // PreToolUse (Bash): catch disguised versions of denied commands anywhere in a command line.
 // Permission rules only match prefixes; this checks every part of a chained command.
 // With --read-only (the reviewer), only a short list of inspection commands may run.
-// With --unattended (night runs and sprint lanes), owner-only gh commands, skipping git's hooks and shell writes to CI
-// workflows (which run with the repository's secrets once pushed) are blocked too.
-// By day, gh auth and gh secret are `ask` rules. This hook lets gh api reads and gh repo view through, asks the
-// owner about other gh repo commands and about gh api calls that delete, change settings or reach another host, and
-// leaves every other gh api call to the permission rules and auto mode (the owner's change, 28 Nov 2026). It also
-// asks before git's hooks are skipped in any spelling the `ask` rules' prefixes miss (git commit -anm, --no-verif);
-// reading core.hooksPath changes nothing, so it runs.
+// gh auth and gh secret are `ask` rules. This hook lets gh api reads and gh repo view through, asks the owner about
+// other gh repo commands and about gh api calls that delete, change settings or reach another host, and leaves every
+// other gh api call to the permission rules and auto mode (the owner's change, 28 Nov 2026). It also asks before git's
+// hooks are skipped in any spelling the `ask` rules' prefixes miss (git commit -anm, --no-verif); reading
+// core.hooksPath changes nothing, so it runs.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { readInput, lockedEntry, deny, decide, git, repoRootFor, canonical } from "./shared.mjs";
@@ -15,12 +13,6 @@ import { segments } from "./shell-words.mjs";
 import { apiReads, apiNeedsOwner, unquote } from "./gh-api.mjs";
 
 const READ_ONLY = process.argv.includes("--read-only");
-const UNATTENDED = process.argv.includes("--unattended");
-// Unattended, CI workflows are Locked too (shared.mjs, UNATTENDED_LOCKED); a task that needs one waits for a day session.
-const DAY_SESSION = UNATTENDED
-  ? " If the task needs it, comment `Blocked: needs a day session: <why>` on the issue and hand back STATUS: BLOCKED."
-  : "";
-const OWNER_ONLY_GH = new Set(["api", "repo", "auth", "secret"]);
 const input = await readInput();
 const command = String(input.tool_input?.command ?? "");
 const cwd = input.cwd ?? process.cwd();
@@ -133,7 +125,7 @@ function ghSendsEnv(args) {
   return files.some((f) => f && (isEnvFile(f) || /[*?[]/.test(f)));
 }
 
-// By day: "read" for gh api reads and gh repo view; "owner" for any other gh repo call and the gh api calls above;
+// "read" for gh api reads and gh repo view; "owner" for any other gh repo call and the gh api calls above;
 // "write" for any other gh api call, which the permission rules and auto mode judge; null for anything else.
 // A call bash might read differently from this hook (quotes glued to text, backslashes, a prefix such
 // as GH_HOST=, a path to some other gh, or a $ or backtick that could run a command) is never a read.
@@ -289,14 +281,6 @@ function check(seg) {
     const why = checkGit(sub, rest);
     if (why) return why;
   }
-  if (UNATTENDED && name === "gh") {
-    const { sub } = ghSub(args);
-    if (OWNER_ONLY_GH.has(sub)) return `gh ${sub} is owner-only and can't run unattended. Ask the owner on the issue instead.`;
-  }
-  if (UNATTENDED && deletesRemoteBranch(seg))
-    return "deleting a remote branch needs the owner's OK and can't run unattended. Leave it: the daily cleanup removes merged branches.";
-  if (UNATTENDED && skipsHooks(seg))
-    return "skipping git's hooks (--no-verify, -n or core.hooksPath) needs the owner's OK and can't run unattended. Fix what the hook reports instead.";
   if (NETWORK.has(name) || /\bnet\.webclient\b/i.test(seg.words.join(" ")))
     return `${name} reaches the network, which agents may not do from the shell.`;
   if (READERS.has(name) && args.some(isEnvFile)) return ".env files hold secrets and must not be read.";
@@ -307,8 +291,8 @@ function check(seg) {
     const recursive = args.some((a) => /^-[a-zA-Z]*[rR]/.test(a) || /^--recursive$/i.test(a) || /^-recurse$/i.test(a) || /^\/s$/i.test(a));
     const targets = args.filter((a) => !a.startsWith("-") && !/^\/[a-z]$/i.test(a));
     if (recursive && targets.some(outside)) return "recursive delete outside the current worktree is not allowed.";
-    const locked = targets.map((t) => lockedEntry(t, cwd, { unattended: UNATTENDED })).find(Boolean);
-    if (locked) return `${locked} is Locked; deleting it is not allowed.${DAY_SESSION}`;
+    const locked = targets.map((t) => lockedEntry(t, cwd)).find(Boolean);
+    if (locked) return `${locked} is Locked; deleting it is not allowed.`;
   }
   const writeTargets = [...seg.redirects];
   if (name === "tee") writeTargets.push(...args.filter((a) => !a.startsWith("-")));
@@ -316,8 +300,8 @@ function check(seg) {
   if (COPIERS.has(name)) writeTargets.push(...args.filter((a) => !a.startsWith("-")).slice(-1));
   if (name === "sed" && args.some((a) => /^-[a-zA-Z]*i/.test(a) || a.startsWith("--in-place")))
     writeTargets.push(...args.filter((a) => !a.startsWith("-")).slice(1));
-  const locked = writeTargets.filter((t) => t && !/^(\/dev\/null|nul|\$null)$/i.test(t)).map((t) => lockedEntry(t, cwd, { unattended: UNATTENDED })).find(Boolean);
-  if (locked) return `${locked} is Locked; writing to it from the shell is not allowed.${DAY_SESSION}`;
+  const locked = writeTargets.filter((t) => t && !/^(\/dev\/null|nul|\$null)$/i.test(t)).map((t) => lockedEntry(t, cwd)).find(Boolean);
+  if (locked) return `${locked} is Locked; writing to it from the shell is not allowed.`;
   if (all.some((a) => isEnvFile(a)) && seg.redirects.some(isEnvFile)) return ".env files hold secrets and must not be touched.";
   return null;
 }
@@ -330,11 +314,11 @@ for (const seg of segs) {
 // The reader may have misread the rest of such a line, so nobody can vouch for what it runs (shell-words.mjs).
 if (unsure) {
   const why = "it can't be sure what this line runs: the word case inside $(…) or <(…) may start a statement that hides a command.";
-  if (READ_ONLY || UNATTENDED) deny(`Blocked by bash-guard: ${why} Write it with if, or in a script file.`);
+  if (READ_ONLY) deny(`Blocked by bash-guard: ${why} Write it with if, or in a script file.`);
   decide("ask", `bash-guard: ${why} Check the whole line before it runs.`);
 }
 
-if (!READ_ONLY && !UNATTENDED) {
+if (!READ_ONLY) {
   if (segs.some(skipsHooks))
     decide("ask", "bash-guard: skipping git's hooks (--no-verify, -n or core.hooksPath) needs the owner's OK.");
   if (segs.some(deletesRemoteBranch))

@@ -1,7 +1,7 @@
 # Follow-ups
 
 Known work that a session found outside its task. The list carries it forward, so session summaries stop repeating
-it. Sessions add to it by day; night runs file follow-up issues instead. Moving an item into an issue deletes it here.
+it. Moving an item into an issue deletes it here.
 
 ## How to use
 
@@ -223,7 +223,7 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   (#1227); re-record from several main runs (`node tools/gates/e2e-shards.mjs --record <dir>...`) if a shard drifts
   past a minute. If the "Install Chromium's system libraries" retry ever fails on dpkg's lock (a first try cut off
   mid-install), free the lock before the second try. [18 Dec 2026, #1222 reviewer]
-- `heldByOwner` (`tools/gates/test-count.mjs`) and `tools/sprint/snapshot.mjs:41` now treat anything posted in the
+- `heldByOwner` (`tools/gates/test-count.mjs`) now treats anything posted in the
   owner's name through a GitHub App as an agent's (#1222). If GitHub Mobile sets `performed_via_github_app`, the
   owner's own `held` label or answer from the phone won't count until repeated on the web; check one. [18 Dec 2026,
   #1222]
@@ -231,9 +231,8 @@ it. Sessions add to it by day; night runs file follow-up issues instead. Moving 
   consolidating them into one property suite with a few named examples would cut duplicate cases. The test-count
   gate (`tools/gates/test-count.mjs`) fails a PR with fewer tests than its base unless the owner labels it `held`,
   so the merge needs the owner's label. [6 Nov 2026, test-suite audit; 30 Nov 2026, parked overnight]
-- With no REST route, `gh pr ready` (`tools/sprint/moves.mjs:100`), `gh pr merge --auto` (`tools/sprint/moves.mjs:106`) and `gh issue pin`
-  (`tools/gemini-audit.mjs`, `pinnedIssue`) stay undone in a cloud session, which is told so; the CCR routes the 403 names could
-  do them. [27 Nov 2026, #665]
+- With no REST route, `gh issue pin` (`tools/gemini-audit.mjs`, `pinnedIssue`) stays undone in a cloud session, which is
+  told so; the CCR routes the 403 names could do it. [27 Nov 2026, #665]
 - In a cloud session the Gemini API fallback (#529) reviews an ordinary `pr <n>`, but three audits still can't
   run there: the rail audit (`tools/gemini/pr-plan.mjs`, `askOnce`), a diff too long to send whole and spec and repo
   audits (`tools/gemini/gemini-api.mjs`, `apiPrompt` and `apiFor`). Each is a choice the code comments explain; a PR

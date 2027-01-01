@@ -92,28 +92,10 @@ test("read-only mode runs the reviewer's usual inspection commands, and nothing 
   }
 });
 
-test("unattended, no shell command writes or deletes a CI workflow: it runs with the repo's secrets once pushed", () => {
-  for (const bad of ["cp evil.yml .github/workflows/ci.yml", "echo x > .github/workflows/new.yml", "rm .github/workflows/nightly.yml",
-    "sed -i s/a/b/ .github/workflows/ci.yml", "git status && tee .github/workflows/ci.yml < x", "Set-Content .GITHUB/Workflows/ci.yml 'x'"]) {
-    if (bad.includes(".GITHUB") && process.platform !== "win32") continue;
-    const r = guard(bad, ["--unattended"]);
-    assert.ok(denied(r), `${bad}: ${r.stdout || "nothing"}`);
-    assert.match(r.json.hookSpecificOutput.permissionDecisionReason, /\.github\/workflows\/ is Locked.*Blocked: needs a day session/);
-  }
-  for (const ok of ["echo x > CLAUDE.md", "cat .github/workflows/ci.yml", "echo x > .github/ISSUE_TEMPLATE/task.yml"])
-    assert.equal(guard(ok, ["--unattended"]).stdout, "", ok);
-  // By day the owner is in the session: a workflow edit goes through, and the rail audit checks it at pull-request time.
-  assert.equal(guard("cp ci.yml .github/workflows/ci.yml").stdout, "");
+test("a shell write to docs, an issue form or a CI workflow goes through: the rail audit checks workflows", () => {
+  for (const ok of ["echo x > CLAUDE.md", "cat .github/workflows/ci.yml", "echo x > .github/ISSUE_TEMPLATE/task.yml", "cp ci.yml .github/workflows/ci.yml"])
+    assert.equal(guard(ok).stdout, "", ok);
 });
-
-test("unattended mode lets the sprint skills ask the queue script", () => {
-  for (const ok of ["node tools/sprint/queue.mjs next rules --fixes-done 1", "node tools/sprint/queue.mjs has-work \"Sprint lane: rules\"",
-    "node tools/sprint/queue.mjs move 230 held --note \"1. [minor] summary out of date; see review\" --conflict", "node tools/sprint/queue.mjs status --need \"Sprint lane: app is stuck\""]) {
-    assert.equal(guard(ok, ["--unattended"]).stdout, "", ok);
-  }
-});
-
-const ownerOnlyGh = ["gh api repos/o/r/branches/main/protection", "gh repo edit --visibility public", "gh auth switch", "gh secret list", "pnpm gate && gh api user", "gh -R o/r secret set X"];
 
 const ghReads = [
   "gh api user",
@@ -171,7 +153,7 @@ const ghOwner = [
 
 // Owner, 28 Nov 2026: by day, any other gh api call goes to the permission rules and auto mode, which judge it in
 // context: writes to issues, pull requests and labels, GraphQL, loops over issue numbers, and calls this hook can't
-// read exactly. Unattended, every gh api call is still refused ("unattended mode blocks owner-only gh commands").
+// read exactly.
 const ghAuto = [
   "gh api -X POST repos/o/r/issues -f title=x",
   "gh api -iXPOST repos/o/r/labels",
@@ -215,7 +197,7 @@ for (const command of ghAuto) {
   });
 }
 
-test("gh never sends a .env file, or a glob that could expand to one, by day or unattended", () => {
+test("gh never sends a .env file, or a glob that could expand to one", () => {
   for (const command of [
     "gh api -X GET search/issues -F q=@.env",
     "gh api repos/o/r/issues --field=body=@.env.local",
@@ -233,7 +215,6 @@ test("gh never sends a .env file, or a glob that could expand to one, by day or 
     const r = guard(command);
     assert.ok(denied(r), command);
     assert.match(r.json.hookSpecificOutput.permissionDecisionReason, /must not be sent/, command);
-    assert.ok(denied(guard(command, ["--unattended"])), `unattended ${command}`);
   }
   // A field holding a glob character is not a file, and gh secret set --env-file is the owner's own upload.
   // Nor is text in a body or a -f field, or a workflow input's value.
@@ -271,20 +252,9 @@ test("by day, quoted gh api arguments that bash keeps whole still count as reads
   }
 });
 
-test("unattended mode blocks owner-only gh commands", () => {
-  for (const command of [...ownerOnlyGh, "gh api user", "gh repo view"]) {
-    const r = guard(command, ["--unattended"]);
-    assert.ok(denied(r), command);
-    assert.match(r.json.hookSpecificOutput.permissionDecisionReason, /owner-only/);
-  }
-});
-
-test("unattended mode still allows the night shift's gh commands and keeps the normal blocks", () => {
+test("everyday gh issue and pull request commands are left to the permission rules", () => {
   for (const ok of ["gh issue list --label ready --json number", "gh pr merge 3 --auto --squash", "gh pr create --draft --title \"api auth\""]) {
-    assert.equal(guard(ok, ["--unattended"]).stdout, "", ok);
-  }
-  for (const bad of ["git push --force origin task/1", "curl https://example.com"]) {
-    assert.ok(denied(guard(bad, ["--unattended"])), bad);
+    assert.equal(guard(ok).stdout, "", ok);
   }
 });
 
@@ -344,17 +314,11 @@ for (const command of skipHooks) {
     assert.equal(decision(r), "ask");
     assert.match(r.json.hookSpecificOutput.permissionDecisionReason, /hooks/);
   });
-  test(`unattended, blocks skipping git's hooks: ${command}`, () => {
-    const r = guard(command, ["--unattended"]);
-    assert.ok(denied(r), `expected deny, got ${r.stdout || "nothing"}`);
-    assert.match(r.json.hookSpecificOutput.permissionDecisionReason, /hooks/);
-  });
 }
 
 test("commits and pushes that keep git's hooks are left alone", () => {
   for (const command of keepHooks) {
     assert.equal(decision(guard(command)), "none", command);
-    assert.equal(decision(guard(command, ["--unattended"])), "none", command);
   }
 });
 

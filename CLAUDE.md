@@ -42,24 +42,22 @@ The owner is not a programmer: explain every change in plain English, and prove 
 - Write failing tests from the acceptance criteria first, then the code.
 - Before starting a long test run, read "Long test runs wait until the rules are locked in" in `docs/workflow.md`.
 - Keep files under about 350 lines; split by responsibility.
-- Stay inside the task's scope. By day, add other problems to `docs/follow-ups.md` instead of fixing them; in a
-  night run, name them under UNSURE and the coordinator files the issue.
+- Stay inside the task's scope. Add other problems to `docs/follow-ups.md` instead of fixing them.
 - No new dependency without a reason in your summary.
 - Never ask the owner a technical question: how to build or structure it, APIs, tooling, tests, naming, placement,
   performance, refactors, or an architecture-doc update that changes no numbered Decision. Run the `architect`
   agent, comment its answer on the issue as `Decision (architect): …`, and go on.
 - Ask only design questions: game rules, cards, balance, a new mechanic, or a change to a numbered Decision in
-  `docs/architecture.md`, each with your recommendation. With the owner in the session, ask in chat. In a night run,
-  comment `Blocked: Design question: …` and `Recommendation: …` on the issue, label it `blocked`
-  and take other work; the daily Decisions digest asks the owner. Never invent game rules.
+  `docs/architecture.md`, each with your recommendation. With the owner in the session, ask in chat. While the
+  owner is away (`docs/day-shift.md`), comment `Blocked: Design question: …` and `Recommendation: …` on the issue,
+  label it `blocked` and take other work; the day's report asks the owner. Never invent game rules.
 - When compacting, keep word for word: the issue or pull request number and branch, the files changed, each
   `pnpm gate` or test run with its result, and any question waiting on the owner.
 
 ## Never
 - Weaken, skip or delete a test to get green, or change gate scripts, test configs or hooks to pass.
-- Edit `.claude/`, `tools/hooks/`, `tools/gates/` or `tools/git-hooks/` in a night run: they are the
-  guards and hooks of your own session. Nor `.github/workflows/`: a workflow runs with the repository's secrets as
-  soon as it is pushed. By day, edits to `.claude/settings*.json` and `tools/hooks/` ask the owner.
+- Get past a guard of your own session. Edits to `.claude/settings*.json` and the guard hooks in `tools/hooks/` ask the
+  owner. Take care in `.github/workflows/`: a workflow runs with the repository's secrets as soon as it is pushed.
 - Push to `main`, force-push, or rewrite history.
 - Put secrets, the RNG seed or hidden cards anywhere a client, log or test snapshot can see them.
 - Use names, art or text from Twilight Struggle, or likenesses of real people.
