@@ -37,11 +37,11 @@
     "@terminal-dusk/host": "workspace:*",
     "eslint": "^10.17.0",
     "eslint-plugin-sonarjs": "^4.2.2",
-    "globals": "^17.15.0",
-    "lint-staged": "^17.7.0",
+    "globals": "^17.15.1",
+    "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "typescript": "catalog:",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "typescript7": "catalog:",
     "vitest": "catalog:"
   }
