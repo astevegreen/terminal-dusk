@@ -12,4 +12,12 @@ The procedure is the `notion-inbox` skill: load it before reading the page, and 
 - **Where a bullet goes:** a GitHub issue: label `ready` for actionable work, `blocked` with numbered options and a recommendation for a design pick. Triage follows the owner-gates policy. The entry is committed in the run's own PR. An actionable bullet that the current run builds is stamped with its PR instead.
 - **Public-content guard:** `CLAUDE.md` "Never" (no names, art or text from Twilight Struggle, no likenesses of real people) and `docs/day-shift.md` "Workers" (the security-worker line: say only what now holds, never how to break it).
 
+## Handoff notes
+
+The `handoff` skill, its hook and its notes command (`node "$HOME/.claude/hooks/handoff-notes.mjs"`) are the owner's user-level copies; this repo keeps none. Its notes live in `.handoff/` at the main checkout, git-ignored.
+
+- Before a note, `pnpm gate` passes, and **Verification** gives its result. Future work goes on `docs/follow-ups.md`.
+- No RNG seeds or hidden cards in a note. Game-rule questions are always the owner's: carry them under **Decide first**, never settle them.
+- **Model** follows the table in `docs/workflow.md`.
+
 Read CLAUDE.md for this repository's commands, hard rules, and finishing steps.

@@ -412,7 +412,7 @@ GEMINI.md                     Gemini's read-only role
     reviewer.md               Opus, read-only: diff vs spec and architecture
   skills/
     night-shift/  implement-issue/  plan-tasks/
-    card/  art-prompts/  handoff/
+    card/  art-prompts/  writing-for-agents/
 docs/
   architecture.md             the core decisions doc, exported as Markdown
   workflow.md                 this doc, exported as Markdown

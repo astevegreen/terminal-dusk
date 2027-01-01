@@ -158,19 +158,6 @@
             "timeout": 15
           }
         ]
-      },
-      {
-        "matcher": "startup|clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "${CLAUDE_PROJECT_DIR}/tools/hooks/handoff-nudge.mjs"
-            ],
-            "timeout": 10
-          }
-        ]
       }
     ],
     "PreToolUse": [
@@ -199,20 +186,6 @@
               "${CLAUDE_PROJECT_DIR}/tools/hooks/quick-check.mjs"
             ],
             "timeout": 60
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "${CLAUDE_PROJECT_DIR}/tools/hooks/handoff-nudge.mjs"
-            ],
-            "timeout": 15
           }
         ]
       }
