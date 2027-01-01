@@ -39,6 +39,8 @@ the sprint's window is open until <end>" on issue #2 and stop.
 Cap: $ARGUMENTS tasks, or 4 if empty. Stop when `next` prints `null`, two tasks in a row ended BLOCKED or
 GATE-FAILED, a subagent reported a usage-limit error, step 3 says so, or the cap is reached.
 
+If a hook asks for a handoff note, write none and carry on: nobody is here at night to resume it.
+
 Only a [blocker] or a loosened rail holds a pull request, and only a design question reaches the owner (owner's
 policy, 28 Oct 2026; CLAUDE.md, Finishing).
 

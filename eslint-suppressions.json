@@ -501,14 +501,6 @@
       "count": 1
     }
   },
-  "tools/handoff-notes.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
-    "sonarjs/no-nested-conditional": {
-      "count": 1
-    }
-  },
   "tools/hooks/bash-guard.mjs": {
     "sonarjs/cognitive-complexity": {
       "count": 3
@@ -528,14 +520,6 @@
     },
     "sonarjs/no-os-command-from-path": {
       "count": 2
-    }
-  },
-  "tools/hooks/handoff-nudge.mjs": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    },
-    "sonarjs/no-inverted-boolean-check": {
-      "count": 1
     }
   },
   "tools/hooks/quick-check.mjs": {

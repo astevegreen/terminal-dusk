@@ -25,7 +25,8 @@ has work and usage remains.
 ### Start-up (once)
 
 1. `git pull --ff-only` in `C:\Antigravity\terminal-dusk`. Read the open handoff notes
-   (`node tools/handoff-notes.mjs list`, newest first; ledgers are not notes) and `docs/follow-ups.md`.
+   (`node "$HOME/.claude/hooks/handoff-notes.mjs" list`, newest first; ledgers are not notes) and
+   `docs/follow-ups.md`.
 2. `list_sessions`: another orchestrator may still be running (the night run's "Terminal Dusk overnight
    orchestration" was on 10 Dec). Adopt its open pull requests and workers: message it, or read its ledger, and
    never start a second worker on the same issue or the same files.
