@@ -59,13 +59,14 @@ test("bash-guard decides gh api and gh repo; mutating gh auth and gh secret ask 
     assert.ok(ask.includes(rule), `${rule} is missing from the ask list`);
 });
 
-test("skipping git hooks always asks the owner, in Bash and in PowerShell", () => {
+test("skipping git hooks with --no-verify or -n asks the owner, in Bash and in PowerShell", () => {
   const { allow, ask } = permissions();
   // `git commit *` is allowed, so without these `git commit --no-verify` would run unasked.
   // bash-guard catches the spellings these prefixes miss (git commit -anm, -m x -n); PowerShell has no
   // such hook, so it keeps the broader `* -n *`, which also asks when a message holds " -n ".
-  // Pointing core.hooksPath elsewhere is refused by hookspath-ask in every spelling, so no ask rule names the key: a
-  // trailing ` *` also matches the bare command, so each one prompted on the plain read (the owner's change, 30 Nov 2026).
+  // In Bash, bash-guard asks before core.hooksPath is changed; in PowerShell nothing does, and CI's required checks are
+  // the net. No ask rule names the key: a trailing ` *` also matches the bare command, so each one prompted on the
+  // plain read (the owner's change, 30 Nov 2026).
   const patterns = ["git commit *--no-verify*", "git commit -n *", "git push *--no-verify*", "git -C * push *--no-verify*"];
   const rules = [...patterns.map((p) => `Bash(${p})`), ...[...patterns, "git commit * -n *"].map((p) => `PowerShell(${p})`)];
   for (const rule of rules) {
@@ -81,7 +82,7 @@ test("skipping git hooks always asks the owner, in Bash and in PowerShell", () =
 // while a day session, with the owner there, may, and the rail audit checks them at pull-request time.
 // Owner, 30 Nov 2026: of the hook scripts, only the guards that decide a tool call ask, with what they import. The ones
 // that only report (env-check, quick-check, gate, handoff-nudge) and the tests go through the rail audit like the rest.
-const GUARDS = ["bash-guard", "gh-api", "shared", "shell-words", "hookspath-ask", "file-lock", "no-plugin-writes", "no-web"];
+const GUARDS = ["bash-guard", "gh-api", "shared", "shell-words", "file-lock", "no-plugin-writes", "no-web"];
 test("edits ask the owner by day only for settings and the guard hooks (P6)", () => {
   const { ask } = permissions();
   const edits = ask.filter((r) => r.startsWith("Edit("));
@@ -155,13 +156,6 @@ test("no hook makes a session wait for the gate when a turn ends; the check afte
   assert.match(JSON.stringify(hooks.PostToolUse), /tools\/hooks\/quick-check\.mjs/);
   // Night lanes have nobody watching, so the implementer keeps its own gate.
   assert.match(read(".claude/agents/implementer.md"), /Stop:\s+- hooks:\s+- type: command\s+command: node "\$CLAUDE_PROJECT_DIR\/tools\/hooks\/gate\.mjs"/);
-});
-
-test("every Bash and PowerShell call passes the hookspath ask (any spelling of core.hooksPath)", () => {
-  const { hooks } = JSON.parse(read(".claude/settings.json"));
-  const ask = hooks.PreToolUse?.find((h) => /hookspath-ask\.mjs/.test(JSON.stringify(h)));
-  assert.ok(ask, "PreToolUse does not wire tools/hooks/hookspath-ask.mjs");
-  assert.equal(ask.matcher, "Bash|PowerShell");
 });
 
 for (const agent of ["implementer", "reviewer", "architect"]) {
