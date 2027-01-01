@@ -60,7 +60,7 @@ const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 // One part of a path, plain or URL-encoded. A drive is C:, c%3A in a URL, or /c in Git Bash.
 const part = (name) => {
   const drive = /^([a-z]):$/i.exec(name)?.[1];
-  if (drive) return `(?:${drive}(?::|%3A)|(?<![\\w.])/${drive}(?=/))`;
+  if (drive) return String.raw`(?:${drive}(?::|%3A)|(?<![\w.])/${drive}(?=/))`;
   return `(?:${escaped(name)}|${escaped(encodeURIComponent(name))})`;
 };
 const SLASHES = String.raw`[\\/]+`;

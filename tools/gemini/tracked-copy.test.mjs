@@ -131,8 +131,9 @@ test("every prompt says that the folder is a copy, and to write repository paths
 });
 
 test("a worktree names the main checkout too, since that one holds the private files", () => {
-  const main = tempRepo();
-  const worktree = path.join(realpathSync(makeTempDir("td-wt-")), "wt");
+  // .native, since a Windows temp folder may come as a short name (RUNNER~1), which git answers in full.
+  const main = realpathSync.native(tempRepo());
+  const worktree = path.join(realpathSync.native(makeTempDir("td-wt-")), "wt");
   sh("git", ["worktree", "add", "-q", "-b", "x", worktree], main);
   assert.deepEqual(checkouts(main), [main]);
   assert.deepEqual(checkouts(worktree), [worktree, main]);
