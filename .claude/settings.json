@@ -60,7 +60,6 @@
       "Edit(/tools/hooks/gh-api.mjs)",
       "Edit(/tools/hooks/shared.mjs)",
       "Edit(/tools/hooks/shell-words.mjs)",
-      "Edit(/tools/hooks/hookspath-ask.mjs)",
       "Edit(/tools/hooks/file-lock.mjs)",
       "Edit(/tools/hooks/no-plugin-writes.mjs)",
       "Edit(/tools/hooks/no-web.mjs)",
@@ -183,19 +182,6 @@
             "command": "node",
             "args": [
               "${CLAUDE_PROJECT_DIR}/tools/hooks/bash-guard.mjs"
-            ],
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "${CLAUDE_PROJECT_DIR}/tools/hooks/hookspath-ask.mjs"
             ],
             "timeout": 10
           }
