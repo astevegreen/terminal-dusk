@@ -108,12 +108,12 @@ const agyModels = (args) => (listing ??= run("agy", args));
 // (the rail question). Returns { model, response, passed, seconds, tokens, depth, why, note }, so the comment can
 // say which model answered and why it was chosen, and name a Gemini model nobody has sorted yet.
 function askGemini(promptName, material, what, { deepPaths = DEEP_PATHS, order, api = apiFor(what.kind), also } = {}) {
-  const read = (name) => readFileSync(path.join(ROOT, "tools", "gemini", "prompts", `${name}.md`), "utf8");
-  const text = also ? `${read(promptName).trim()}\n\n${read(also)}` : read(promptName);
   // A folder of its own, so agy gets this review's material and copy only.
   const dir = mkdtempSync(path.join(tmpDir(), "ask-"));
   const agy = (args, cwd) => run("agy", args, undefined, cwd);
   return askInCopy(ROOT, dir, agy, (inCopy, extra) => {
+    const read = (name) => readFileSync(path.join(ROOT, "tools", "gemini", "prompts", `${name}.md`), "utf8");
+    const text = also ? `${read(promptName).trim()}\n\n${read(also)}` : read(promptName);
     // git ignores the map that a whole-repo audit starts from, so the copy gets one of its own files.
     if (what.kind === "repo") writeMapOfCopy(path.join(dir, "repo"));
     const file = material ? path.join(dir, "material.md") : undefined;

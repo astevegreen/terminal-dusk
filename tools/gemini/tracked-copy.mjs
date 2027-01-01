@@ -77,8 +77,7 @@ const folder = (dir) => {
  * (`dirs`) becomes a repository path, and the home folder becomes ~.
  */
 export function publicText(text, dirs, home = os.homedir()) {
-  // eslint-disable-next-line sonarjs/super-linear-regex -- the text is one model answer or error, never unbounded input
-  let out = String(text).replace(/\[([^\]\n]*)\]\(file:[^)\n]*\)/gi, "$1");
+  let out = String(text).replace(/(?:\[([^[\]\n]*))?\]\(file:[^)\n]*\)?/gi, "$1");
   // The longest first, so a worktree inside the main checkout is taken out whole.
   for (const dir of [...dirs].sort((a, b) => b.length - a.length))
     out = out.replace(new RegExp(String.raw`${folder(dir)}[\\/]*`, "gi"), "");

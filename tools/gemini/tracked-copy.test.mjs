@@ -153,6 +153,10 @@ test("paths on this PC never reach a comment", () => {
     [`[blocker] ${url}:3 wrong`, "[blocker] src/a.ts:3 wrong"],
     [`[note] ${url.replace("C:", "c%3A")}:3`, "[note] src/a.ts:3"],
     [String.raw`[note] ${copy}\src\a.ts:3`, String.raw`[note] src\a.ts:3`],
+    // A label with brackets, and a link that is never closed, on any drive.
+    ["see [rows[0]](file:///D:/other/a.ts) here", "see [rows[0] here"],
+    ["see [a.ts](file:///D:/other/a.ts", "see a.ts"],
+    ["[a](file:///D:/x/a.ts) and [b](file:///D:/x/b.ts)", "a and b"],
     ["see c:/users/SAM/notes.txt", "see ~/notes.txt"],
     ["see /c/Users/sam/notes.txt", "see ~/notes.txt"],
     ["file:///c%3A/Users/sam/notes.txt", "~/notes.txt"],
