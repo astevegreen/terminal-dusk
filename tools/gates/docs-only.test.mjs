@@ -24,7 +24,7 @@ test("a rail doc, a doc a check reads, or any other file runs every job", () => 
     ".claude/skills/handoff/SKILL.md",
     ".github/workflows/ci.yml",
     ".github/CODEOWNERS",
-    "tools/hooks/gate.mjs",
+    "tools/hooks/quick-check.mjs",
     "tools/gates/docs-only.mjs",
     "docs/proposals/map-balance/option-1-taiwan.json",
     "packages/app/README.md",

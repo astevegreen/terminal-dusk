@@ -89,8 +89,8 @@ function gh(...args) {
   return r.stdout;
 }
 
-// The login gh is signed in as: the account this script posts its audits under. Read as the queue's
-// `identity` does (github-trust.mjs, signedInLogin): the agents' App, greenbean-agent, or the owner without it.
+// The login gh is signed in as: the account this script posts its audits under (github-trust.mjs,
+// signedInLogin): the agents' App, greenbean-agent, or the owner without it.
 function signedIn() {
   return signedInLogin((args) => gh(...args));
 }

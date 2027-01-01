@@ -1,5 +1,5 @@
 name: Task
-description: One night-shift-sized piece of work
+description: One session-sized piece of work
 title: "[task] "
 labels: ["spec-review"]
 body:

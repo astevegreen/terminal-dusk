@@ -342,7 +342,7 @@ test("the e2e suite runs as shards that together cover every test file, each rep
 test("CI's checks job runs pnpm verify, which is the gate over every package with every stage", () => {
   const { scripts } = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
   assert.equal(scripts.verify, "node tools/gates/gate.mjs --all");
-  // gate stays the fast set: only what changed (the night lanes' Stop hook and people by hand call it).
+  // gate stays the fast set: only what changed (each session runs it by hand).
   assert.equal(scripts.gate, "node tools/gates/gate.mjs");
   assert.match(jobs(read("ci.yml")).get("checks"), /run: pnpm verify\r?\n/);
   const stages = selectStages(ROOT, null);

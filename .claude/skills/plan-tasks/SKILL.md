@@ -1,6 +1,6 @@
 ---
 name: plan-tasks
-description: Turn a promoted design decision into night-shift-ready GitHub issues. Run as /plan-tasks.
+description: Turn a promoted design decision into session-sized GitHub issues. Run as /plan-tasks.
 disable-model-invocation: true
 argument-hint: "[design file or topic]"
 model: opus

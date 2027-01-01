@@ -1,9 +1,8 @@
-// Tests for the web, gh and git-hook rules in .claude/settings.json, the night shift's web block and the agents' own tool limits.
+// Tests for the web, gh and git-hook rules in .claude/settings.json and the agents' own tool limits.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
-import { LOCKED, UNATTENDED_LOCKED } from "./shared.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const read = (file) => readFileSync(path.join(ROOT, file), "utf8");
@@ -33,11 +32,6 @@ test("opening a web page runs without asking by day", () => {
   assert.ok(allow.includes("WebFetch"), "WebFetch is missing from the allow list");
   assert.ok(!ask.includes("WebFetch"), "WebFetch is still on the ask list");
   assert.ok(!deny.includes("WebFetch"), "WebFetch is on the deny list");
-});
-
-test("the night shift can't open web pages", () => {
-  const front = read(".claude/skills/night-shift/SKILL.md").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
-  assert.match(front, /- matcher: "WebFetch"\s+hooks:\s+- type: command\s+command: node "\$CLAUDE_PROJECT_DIR\/tools\/hooks\/no-web\.mjs"/);
 });
 
 test("bash-guard decides gh api and gh repo; mutating gh auth and gh secret ask while reads don't", () => {
@@ -77,12 +71,11 @@ test("skipping git hooks with --no-verify or -n asks the owner, in Bash and in P
 });
 
 // P6: what takes effect before any audit runs is guarded where it is written. Settings and the hooks they wire act on
-// the session itself, so by day their edits ask the owner. CI workflows act once pushed, with the repository's
-// secrets, which the owner keeps: an unattended session can't write them at all (file-lock, bash-guard --unattended),
-// while a day session, with the owner there, may, and the rail audit checks them at pull-request time.
+// the session itself, so their edits ask the owner. CI workflows act once pushed, with the repository's secrets; a
+// session may edit them, and the rail audit checks them at pull-request time.
 // Owner, 30 Nov 2026: of the hook scripts, only the guards that decide a tool call ask, with what they import. The ones
-// that only report (env-check, quick-check, gate) and the tests go through the rail audit like the rest.
-const GUARDS = ["bash-guard", "gh-api", "shared", "shell-words", "file-lock", "no-plugin-writes", "no-web"];
+// that only report (env-check, quick-check) and the tests go through the rail audit like the rest.
+const GUARDS = ["bash-guard", "gh-api", "shared", "shell-words"];
 test("edits ask the owner by day only for settings and the guard hooks (P6)", () => {
   const { ask } = permissions();
   const edits = ask.filter((r) => r.startsWith("Edit("));
@@ -117,18 +110,6 @@ test("Notion: deleting a page or a database is denied, and no rule lets it run",
   }
 });
 
-test("CI workflows, which run with the repository's secrets once pushed, are Locked for unattended sessions (P6)", () => {
-  assert.ok(UNATTENDED_LOCKED.includes(".github/workflows/"), "an unattended lane could push a workflow that reads the secrets");
-  assert.ok(!LOCKED.includes(".github/workflows/"), "by day the owner is in the session; the rail audit checks workflows");
-  const workflows = readdirSync(path.join(ROOT, ".github", "workflows"));
-  const usesSecrets = workflows.filter((f) => /\$\{\{\s*secrets\./.test(read(`.github/workflows/${f}`)));
-  assert.ok(usesSecrets.length > 0, "no workflow reads a secret: this test no longer says why workflows are Locked");
-  // The unattended sessions run the guard that enforces it.
-  assert.match(read(".claude/agents/implementer.md"), /tools\/hooks\/file-lock\.mjs"/);
-  for (const file of [".claude/agents/implementer.md", ".claude/skills/night-shift/SKILL.md"])
-    assert.match(read(file), /tools\/hooks\/bash-guard\.mjs" --unattended/, file);
-});
-
 test("marking a pull request ready and turning on auto-merge run without asking", () => {
   const { allow } = permissions();
   for (const rule of ["Bash(gh pr ready *)", "Bash(gh pr merge * --auto --squash)"]) assert.ok(allow.includes(rule), `${rule} is missing`);
@@ -150,11 +131,9 @@ test("no hook makes a session wait for the gate when a turn ends; the check afte
   const { hooks } = JSON.parse(read(".claude/settings.json"));
   assert.doesNotMatch(JSON.stringify(hooks.Stop ?? []), /gate\.mjs/, "the blocking Stop gate is back");
   assert.match(JSON.stringify(hooks.PostToolUse), /tools\/hooks\/quick-check\.mjs/);
-  // Night lanes have nobody watching, so the implementer keeps its own gate.
-  assert.match(read(".claude/agents/implementer.md"), /Stop:\s+- hooks:\s+- type: command\s+command: node "\$CLAUDE_PROJECT_DIR\/tools\/hooks\/gate\.mjs"/);
 });
 
-for (const agent of ["implementer", "reviewer", "architect"]) {
+for (const agent of ["reviewer", "architect"]) {
   test(`the ${agent} agent can't use the web at all`, () => {
     const tools = disallowedTools(agent);
     assert.ok(tools.includes("WebSearch") && tools.includes("WebFetch"), `disallowedTools: ${tools.join(", ")}`);

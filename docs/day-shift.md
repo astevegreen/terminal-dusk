@@ -27,8 +27,7 @@ has work and usage remains.
 1. `git pull --ff-only` in `C:\Antigravity\terminal-dusk`. Read the open handoff notes
    (`node "$HOME/.claude/hooks/handoff-notes.mjs" list`, newest first; ledgers are not notes) and
    `docs/follow-ups.md`.
-2. `list_sessions`: another orchestrator may still be running (the night run's "Terminal Dusk overnight
-   orchestration" was on 10 Dec). Adopt its open pull requests and workers: message it, or read its ledger, and
+2. `list_sessions`: another orchestrator may still be running. Adopt its open pull requests and workers: message it, or read its ledger, and
    never start a second worker on the same issue or the same files.
 3. `get_usage`. Write the day's ledger, `.handoff/day-<yyyy-mm-dd>-ledger.md` (git-ignored, not a handoff note):
    the owner's ask, the rules below, and one row per task: issue, worker session, pull request, state, next step.
@@ -54,7 +53,7 @@ The orchestrator, never a worker, reads the owner's Notion inbox page and files 
    security-worker line in "Workers" below). Reword in general terms
    when that is unambiguous; otherwise file nothing and stamp `held in Notion: <reason>`, naming the rule only.
    On a `blocked` issue, also comment the question, posted as the bot, not as `astevegreen` (`Blocked: Design question: …` and `Recommendation: …`): the owner's
-   answer reopens an issue only after such a comment, never from a question in the body (`tools/sprint/rules.mjs`).
+   next comment is read as the answer only after such a comment, never from a question in the body.
 3. Stamp the bullet inline with `update_content`, `old_str` set to its exact text: `↳ #N (YYYY-MM-DD)`, or
    `↳ PR #N (YYYY-MM-DD)` when this run builds it. If the text no longer matches, skip it. Never use
    `replace_content` or `allow_deleting_content`.

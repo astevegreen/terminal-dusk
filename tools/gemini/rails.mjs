@@ -30,8 +30,8 @@ import { sameAccount, trustedComment } from "../github-trust.mjs";
 // tools/gemini-audit.mjs asks for that order; owner, 22 and 27 Dec 2026). When none of them is available the audit can't
 // run, and the pull request retries (P2).
 
-// TD's agents and skills also wire hooks and tool limits in their front matter (the lanes' bash-guard, the
-// implementer's file lock), so a changed line of that kind there touches a rail too.
+// TD's agents and skills also wire hooks and tool limits in their front matter (the reviewer's read-only
+// bash-guard), so a changed line of that kind there touches a rail too.
 const AGENT_OR_SKILL = /^\.claude\/(agents|skills)\/.+\.md$/;
 const WIRING = /^\s*(?:-\s*)?(?:hooks|matcher|command|tools|disallowedTools|permissionMode)\s*:/;
 

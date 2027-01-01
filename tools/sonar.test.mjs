@@ -150,13 +150,11 @@ test("when gh fails it passes gh's message on and fails", () => {
   assert.equal(r.out, "sonar: no pull requests found");
 });
 
-test("Claude runs it without asking the owner, by day and on the night shift", () => {
+test("Claude runs it without asking the owner", () => {
   const { allow } = JSON.parse(readFileSync(path.join(ROOT, ".claude/settings.json"), "utf8")).permissions;
   assert.ok(allow.includes("Bash(node tools/*)"), "node tools/* is not on the allow list");
-  for (const args of [[], ["--unattended"]]) {
-    const r = runHook("bash-guard.mjs", { tool_input: { command: "node tools/sonar.mjs 246" }, cwd: ROOT }, { args });
-    assert.equal(decision(r), "none", `bash-guard ${args.join(" ")} stepped in: ${r.stdout}${r.stderr}`);
-  }
+  const r = runHook("bash-guard.mjs", { tool_input: { command: "node tools/sonar.mjs 246" }, cwd: ROOT });
+  assert.equal(decision(r), "none", `bash-guard stepped in: ${r.stdout}${r.stderr}`);
 });
 
 test("without a pull request number or main it prints how to use it and fails", () => {

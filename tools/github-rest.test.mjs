@@ -3,9 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  addLabelsArgs,
   comment,
-  commentArgs,
   comments,
   createIssue,
   isDecisionComment,
@@ -14,9 +12,6 @@ import {
   openPullRequests,
   deltaSince,
   pullRequest,
-  removeLabelArgs,
-  reviewRequestArgs,
-  titleArgs,
 } from "./github-rest.mjs";
 import { fromFork, trustedComment } from "./github-trust.mjs";
 
@@ -264,23 +259,5 @@ test("createIssue opens the issue through REST, its title and body as plain text
   assert.equal(createIssue(gh, "T", "@not-a-file"), 42);
   assert.deepEqual(calls, [
     ["api", "--method", "POST", "repos/{owner}/{repo}/issues", "-f", "title=T", "-f", "body=@not-a-file"],
-  ]);
-});
-
-test("the write arguments are REST calls; -f keeps a value as text, even one starting with @", () => {
-  const at = "repos/{owner}/{repo}/issues/9";
-  assert.deepEqual(addLabelsArgs(9, ["held", "lane:app"]), [
-    ...["api", "--method", "POST", `${at}/labels`],
-    ...["-f", "labels[]=held", "-f", "labels[]=lane:app"],
-  ]);
-  assert.deepEqual(removeLabelArgs(9, "lane:app"), ["api", "--method", "DELETE", `${at}/labels/lane%3Aapp`]);
-  assert.deepEqual(commentArgs(9, "@x {owner}"), [
-    ...["api", "--method", "POST", `${at}/comments`],
-    ...["-f", "body=@x {owner}"],
-  ]);
-  assert.deepEqual(titleArgs(9, "O4a: x"), ["api", "--method", "PATCH", at, "-f", "title=O4a: x"]);
-  assert.deepEqual(reviewRequestArgs(9, "astevegreen"), [
-    ...["api", "--method", "POST", "repos/{owner}/{repo}/pulls/9/requested_reviewers"],
-    ...["-f", "reviewers[]=astevegreen"],
   ]);
 });
