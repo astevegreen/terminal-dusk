@@ -153,6 +153,9 @@ test("paths on this PC never reach a comment", () => {
     [`[blocker] ${url}:3 wrong`, "[blocker] src/a.ts:3 wrong"],
     [`[note] ${url.replace("C:", "c%3A")}:3`, "[note] src/a.ts:3"],
     [String.raw`[note] ${copy}\src\a.ts:3`, String.raw`[note] src\a.ts:3`],
+    // The verdict reads only the literal tags (rails.mjs, findings).
+    ["[blocker](file:///C:/x/a.ts) wrong", "[blocker] wrong"],
+    ["[Note](file:///C:/x/a.ts) odd", "[Note] odd"],
     // A label with brackets, and a link that is never closed, on any drive.
     ["see [rows[0]](file:///D:/other/a.ts) here", "see [rows[0] here"],
     ["see [a.ts](file:///D:/other/a.ts", "see a.ts"],
