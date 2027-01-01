@@ -51,7 +51,7 @@ import {
   pullRequest,
 } from "./github-rest.mjs";
 import { specText } from "./gemini/spec-text.mjs";
-import { askInCopy, publicText } from "./gemini/tracked-copy.mjs";
+import { askInCopy, publicError } from "./gemini/tracked-copy.mjs";
 import { collaborators, fromFork, signedInLogin, trustedComment, trustedIssue } from "./github-trust.mjs";
 import { writeMapOfCopy } from "./repo-map.mjs";
 
@@ -155,7 +155,7 @@ export const report = (label, answer) =>
     "",
     answer.response,
   ].join("\n");
-const skipped = (err) => `Gemini audit skipped: ${publicText(err.message, [ROOT])}`;
+const skipped = (err) => `Gemini audit skipped: ${publicError(err, ROOT)}`;
 
 // One issue's spec as the audits read it (gemini/spec-text.mjs).
 const issueText = (n, ghRun = gh) => specText(issue((args) => ghRun(...args), n));
@@ -342,7 +342,7 @@ if (import.meta.main) {
     else if (mode === "narrative") repoWide("narrative", "how the code is organised,");
     else throw new Error(USAGE);
   } catch (err) {
-    console.error(publicText(err.message, [ROOT]));
+    console.error(publicError(err, ROOT));
     process.exitCode = 1;
   } finally {
     if (tmp) rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });

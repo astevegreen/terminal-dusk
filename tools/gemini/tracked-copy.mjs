@@ -85,6 +85,17 @@ export function publicText(text, dirs, home = os.homedir()) {
   return out.replace(new RegExp(folder(home), "gi"), "~");
 }
 
+/** The message of an error raised outside askInCopy, as public text. This repository's own. */
+export function publicError(err, root) {
+  const dirs = [root];
+  try {
+    dirs.push(...checkouts(root));
+  } catch {
+    // git can't name the main checkout: the message still loses this one and the home folder.
+  }
+  return publicText(err.message, dirs);
+}
+
 /**
  * Runs one review with agy in a fresh copy of `root`'s committed files, made in `dir` (the material's folder, new for
  * each review). `agy(args, cwd)` starts it; `ask(run, extra)` asks the models through `run(args)` with the flags

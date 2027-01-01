@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { makeTempDir, sh, tempRepo, writeFiles } from "../hooks/test-helpers.mjs";
-import { agySettings, askInCopy, checkouts, publicText, trackedCopy } from "./tracked-copy.mjs";
+import { agySettings, askInCopy, checkouts, publicError, publicText, trackedCopy } from "./tracked-copy.mjs";
 
 const TOOLS = path.resolve(import.meta.dirname, "..");
 
@@ -109,6 +109,14 @@ test("every tool that hands agy a prompt goes through askInCopy, and none gives 
   ]);
   assert.match(text, /listing \?\?= run\("agy", args\)/);
   assert.match(text, /geminiLeft\(\(args\) => run\("agy", args, 60_000\)\)/);
+  assert.match(
+    text,
+    /if \(what\.kind === "repo"\) writeMapOfCopy\(path\.join\(dir, "repo"\)\);/,
+    "the weekly audit's map",
+  );
+  // Errors from outside the review are posted or printed too.
+  assert.doesNotMatch(text, /(?:console\.error\(|skipped: \$\{)err\.message/);
+  assert.equal(text.match(/\bpublicError\(err, ROOT\)/g)?.length, 2);
   assert.doesNotMatch(text, /"--add-dir"/, "the flags are askInCopy's");
 });
 
@@ -128,6 +136,10 @@ test("a worktree names the main checkout too, since that one holds the private f
   sh("git", ["worktree", "add", "-q", "-b", "x", worktree], main);
   assert.deepEqual(checkouts(main), [main]);
   assert.deepEqual(checkouts(worktree), [worktree, main]);
+  const err = new Error(`bad ${main}/.git/worktrees/wt/HEAD and ${worktree}/a.ts`);
+  assert.equal(publicError(err, worktree), "bad .git/worktrees/wt/HEAD and a.ts");
+  const noRepo = makeTempDir("no-repo-");
+  assert.equal(publicError(new Error(`bad ${noRepo}/a.ts`), noRepo), "bad a.ts");
 });
 
 test("paths on this PC never reach a comment", () => {
