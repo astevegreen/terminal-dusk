@@ -1,5 +1,6 @@
 // Hands Gemini (agy, headless) read-only material and posts its answer to GitHub itself.
-// Gemini never gets GitHub access or write permission; a failed run posts one "skipped" line.
+// Gemini never gets GitHub access or write permission; a failed run posts one "skipped" line. It works in a copy of the
+// files committed at HEAD; of this PC it can read only that and the temp folder (gemini/tracked-copy.mjs).
 // Usage: node tools/gemini-audit.mjs specs <issue numbers...> | pr <n> [--asked "<owner's words>"] | prs | weekly |
 // narrative [--dry-run]
 // `pr <n>` is the merge gate (tools/gemini/rails.mjs): it audits one pull request, asks the rail question in the same
@@ -50,7 +51,9 @@ import {
   pullRequest,
 } from "./github-rest.mjs";
 import { specText } from "./gemini/spec-text.mjs";
+import { askInCopy, publicError } from "./gemini/tracked-copy.mjs";
 import { collaborators, fromFork, signedInLogin, trustedComment, trustedIssue } from "./github-trust.mjs";
+import { writeMapOfCopy } from "./repo-map.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const MARKER = "<!-- gemini-audit -->";
@@ -71,9 +74,9 @@ const [mode, ...numbers] = argv.filter((a, k) => a !== "--dry-run" && (at < 0 ||
 let tmp;
 const tmpDir = () => (tmp ??= mkdtempSync(path.join(os.tmpdir(), "gemini-audit-")));
 
-function run(cmd, args, timeout = 11 * 60_000) {
+function run(cmd, args, timeout = 11 * 60_000, cwd = ROOT) {
   return spawnSync(cmd, args, {
-    cwd: ROOT,
+    cwd,
     encoding: "utf8",
     windowsHide: true,
     maxBuffer: 64 * 1024 * 1024,
@@ -105,20 +108,24 @@ const agyModels = (args) => (listing ??= run("agy", args));
 // (the rail question). Returns { model, response, passed, seconds, tokens, depth, why, note }, so the comment can
 // say which model answered and why it was chosen, and name a Gemini model nobody has sorted yet.
 function askGemini(promptName, material, what, { deepPaths = DEEP_PATHS, order, api = apiFor(what.kind), also } = {}) {
-  const read = (name) => readFileSync(path.join(ROOT, "tools", "gemini", "prompts", `${name}.md`), "utf8");
-  const text = also ? `${read(promptName).trim()}\n\n${read(also)}` : read(promptName);
-  let file;
-  if (material) {
-    file = path.join(tmpDir(), "material.md");
-    writeFileSync(file, material);
-  }
-  const prompt = buildPrompt(text, file);
-  const pick = pickDepth(what, deepPaths);
-  const picked = reviewModels(agyModels, order ?? pick.depth);
-  const answer = askFirstAvailable(picked.models, (model, meter) =>
-    askModel((args) => run("agy", args), prompt, model, ["--add-dir", tmpDir()], api, meter),
-  );
-  return { ...answer, ...pick, note: picked.note };
+  // A folder of its own, so agy gets this review's material and copy only.
+  const dir = mkdtempSync(path.join(tmpDir(), "ask-"));
+  const agy = (args, cwd) => run("agy", args, undefined, cwd);
+  return askInCopy(ROOT, dir, agy, (inCopy, extra) => {
+    const read = (name) => readFileSync(path.join(ROOT, "tools", "gemini", "prompts", `${name}.md`), "utf8");
+    const text = also ? `${read(promptName).trim()}\n\n${read(also)}` : read(promptName);
+    // git ignores the map that a whole-repo audit starts from, so the copy gets one of its own files.
+    if (what.kind === "repo") writeMapOfCopy(path.join(dir, "repo"));
+    const file = material ? path.join(dir, "material.md") : undefined;
+    if (file) writeFileSync(file, material);
+    const prompt = buildPrompt(text, file);
+    const pick = pickDepth(what, deepPaths);
+    const picked = reviewModels(agyModels, order ?? pick.depth);
+    const answer = askFirstAvailable(picked.models, (model, meter) =>
+      askModel(inCopy, prompt, model, extra, api, meter),
+    );
+    return { ...answer, ...pick, note: picked.note };
+  });
 }
 
 function post(kind, number, text) {
@@ -148,7 +155,7 @@ export const report = (label, answer) =>
     "",
     answer.response,
   ].join("\n");
-const skipped = (err) => `Gemini audit skipped: ${err.message}`;
+const skipped = (err) => `Gemini audit skipped: ${publicError(err, ROOT)}`;
 
 // One issue's spec as the audits read it (gemini/spec-text.mjs).
 const issueText = (n, ghRun = gh) => specText(issue((args) => ghRun(...args), n));
@@ -335,9 +342,9 @@ if (import.meta.main) {
     else if (mode === "narrative") repoWide("narrative", "how the code is organised,");
     else throw new Error(USAGE);
   } catch (err) {
-    console.error(err.message);
+    console.error(publicError(err, ROOT));
     process.exitCode = 1;
   } finally {
-    if (tmp) rmSync(tmp, { recursive: true, force: true });
+    if (tmp) rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
   }
 }

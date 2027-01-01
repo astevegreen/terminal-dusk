@@ -1,7 +1,8 @@
 // How the audits talk to agy: which model reviews what, what every prompt starts with, and how a reply is read.
 // Where agy is not installed (a cloud session), the Gemini models are asked through the Gemini API instead.
-// The same rules are in four copies: this one (terminal-dusk/tools/gemini/agy.mjs), YODC/scripts/lib/agy.mjs,
-// blockchain-technology-course/tools/agy.mjs and flashcards (Korean) tools/gemini/agy.mjs: change all four.
+// The same rules are in five copies: this one (terminal-dusk/tools/gemini/agy.mjs), YODC/scripts/lib/agy.mjs,
+// blockchain-technology-course/tools/agy.mjs, flashcards (Korean) tools/gemini/agy.mjs and
+// Bena-Tracker/tools/gemini/agy.mjs: change all five.
 import { geminiApi } from "./gemini-api.mjs";
 
 // What agy is not asked about, what it need not read again, and the quota ledger: tools/gemini/budget.mjs, exported

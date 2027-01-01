@@ -1,6 +1,7 @@
 // The Gemini API half of agy.mjs: how a model is asked through the API where agy is not installed (a cloud session).
-// Split out of agy.mjs; the same file is in all three repos (blockchain-technology-course/tools/gemini-api.mjs,
-// terminal-dusk/tools/gemini/gemini-api.mjs, YODC/scripts/lib/gemini-api.mjs): change all three.
+// Split out of agy.mjs; the same file is in all five repos (blockchain-technology-course/tools/gemini-api.mjs,
+// terminal-dusk/tools/gemini/gemini-api.mjs, YODC/scripts/lib/gemini-api.mjs, and tools/gemini/gemini-api.mjs in
+// flashcards and Bena-Tracker): change all five.
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";

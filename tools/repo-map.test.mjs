@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { buildMap, describeFile, exportsOf, renderMap } from "./repo-map.mjs";
-import { sh, tempRepo, writeFiles } from "./hooks/test-helpers.mjs";
+import { buildMap, describeFile, exportsOf, renderMap, writeMapOfCopy } from "./repo-map.mjs";
+import { makeTempDir, sh, tempRepo, writeFiles } from "./hooks/test-helpers.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 
@@ -191,4 +191,12 @@ test("`pnpm install`'s prepare script turns the git hooks on and writes the map"
 test("the map's header says when it is written", () => {
   assert.match(renderMap([]), /checkout, merge and `pnpm install`/);
   assert.doesNotMatch(renderMap([]), /pre-commit/);
+});
+
+test("a plain folder that is no repository gets the same map, written into it", () => {
+  const files = { "README.md": "test\n", "tools/b.mjs": "// Does b.\n", "docs/.gitkeep": "" };
+  const copy = makeTempDir("td-map-");
+  writeFiles(copy, files);
+  writeMapOfCopy(copy);
+  assert.equal(readFileSync(path.join(copy, "docs/repo-map.md"), "utf8"), buildMap(tempRepo(files)));
 });

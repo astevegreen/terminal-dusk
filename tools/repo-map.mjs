@@ -4,7 +4,7 @@
 // The map is not tracked in git: the post-checkout and post-merge hooks and `pnpm install` write it.
 // `--check` only reports whether the map is out of date.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -166,8 +166,8 @@ function listFiles(root) {
 // Plain character-code order (capitals before lower case), so the map is identical on every machine.
 const byCharacterCode = (a, b) => (a < b ? -1 : Number(a > b));
 
-export function buildMap(root) {
-  const files = listFiles(root).map((p) => {
+export function buildMap(root, names = listFiles(root)) {
+  const files = names.map((p) => {
     try {
       return { path: p, text: readFileSync(path.join(root, p), "utf8") };
     } catch {
@@ -175,6 +175,16 @@ export function buildMap(root) {
     }
   });
   return renderMap(files);
+}
+
+// Writes the map of `copy` into it: a plain folder of committed files, no git repository (gemini/tracked-copy.mjs).
+export function writeMapOfCopy(copy) {
+  const names = readdirSync(copy, { recursive: true, withFileTypes: true })
+    .filter((f) => f.isFile() && f.name !== ".gitkeep")
+    .map((f) => path.relative(copy, path.join(f.parentPath, f.name)).replaceAll("\\", "/"))
+    .sort(byCharacterCode);
+  mkdirSync(path.join(copy, path.dirname(MAP)), { recursive: true });
+  writeFileSync(path.join(copy, MAP), buildMap(copy, names));
 }
 
 if (import.meta.main) {

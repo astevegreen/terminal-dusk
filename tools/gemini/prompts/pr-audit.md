@@ -1,5 +1,8 @@
 Audit one pull request. The material file holds its diff and the linked task spec.
-Follow GEMINI.md. Read surrounding code from disk only where the diff is unclear.
+Follow GEMINI.md. Read surrounding code only where the diff is unclear.
+Your working folder is a copy of the committed files: read code there only, and nothing outside it and the
+material. Your answer is posted in public, so write every path relative to the repository, as plain text: no links, no
+absolute paths.
 Ignore `docs/repo-map.md`: git doesn't track it; git hooks and `pnpm install` generate it.
 
 Check:
