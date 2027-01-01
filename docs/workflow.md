@@ -80,7 +80,7 @@ issue.
 
 1. The `plan-tasks` skill breaks a decided design into issues with the task form: **Goal**, **Read first** (exact files
    and doc sections), **Acceptance criteria** (testable statements), **Out of scope**, **Size** (S or M; split anything
-   larger), **Model** and **Depends on**. It then has Gemini audit the specs.
+   larger) and **Depends on**, and the `model:opus` label where it fits. It then has Gemini audit the specs.
 2. A session builds the issue with the `implement-issue` skill: failing tests first, then the code, then `pnpm gate`.
 3. `CLAUDE.md`, "Finishing", is the whole path to a merge: the reviewer, the pull request, CI and Sonar, one fix push,
    Gemini's second look, then auto-merge or `held`.
@@ -108,8 +108,8 @@ permanent regression test.
 ## Sessions
 
 - **Few prompts.** Routine work runs without asking: tests, the gate, git, pull requests, web pages and read-only GitHub
-  calls. You still get a prompt for edits to the settings and the guard hooks, `gh auth`, `gh secret`, and any `gh api` or
-  `gh repo` call that could change GitHub (`tools/hooks/bash-guard.mjs` decides which those are).
+  calls. You still get a prompt for edits to the settings and the guard hooks, `gh auth`, `gh secret`, most `gh repo`
+  calls, and `gh api` calls that delete something or change settings (`tools/hooks/bash-guard.mjs` decides which).
 - **Fences.** Deny rules in `.claude/settings.json` win even over auto mode: no `curl` or `wget`, no reading `.env` files, no
   force push, no push to `main`, no `git reset --hard`. The bash guard blocks disguised versions of them, and shell writes
   to the guards, hooks and gates.
@@ -137,7 +137,7 @@ reviewer, whose findings become GitHub comments. No audit runs on a schedule: a 
 
 | Job                       | When                                                      | How                                                                                        |
 | ------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Pull request audit        | Last step before a merge, on a rail or a high-risk change | `node tools/gemini-audit.mjs pr <n>`; `prs` does every open one                            |
+| Pull request audit        | Last step before a merge, on a rail or a high-risk change | `node tools/gemini-audit.mjs pr <n>`; `prs` does every open one not audited yet            |
 | Spec audit                | After `plan-tasks`, which runs it                         | `node tools/gemini-audit.mjs specs <issues>`                                               |
 | Repo audit                | When you ask                                              | `node tools/gemini-audit.mjs weekly`; a comment on the "Gemini weekly audit" issue         |
 | Repo narrative            | When you ask                                              | `node tools/gemini-audit.mjs narrative`; a plain-English page on how the code is organised |
@@ -158,7 +158,7 @@ When `agy` reports a model out of usage, the script writes down when it resets (
 
 **Settings for the audits.** A headless run gets read access and nothing else. The `tools/gemini-audit.mjs` script hands it the material, runs `agy -p`, and posts the findings to GitHub itself, so an audit never needs GitHub access. Never use `--dangerously-skip-permissions`; in headless runs, anything not pre-approved is quietly refused.
 
-**Expect Gemini to be unavailable sometimes.** Google cut AI Pro quotas four times between December 2025 and March 2026, with week-long lockouts reported. The spec, weekly and narrative audits are optional: if one fails, the pipeline continues; a failed spec audit goes to a reviewer agent instead (`second-review`), and the others say they were skipped. The pull request audit is a merge gate: when it can't run on a high-risk change, a second, fresh reviewer agent reads the change instead (verdict `second-review`; your yes, 22 Dec 2026). A pull request on a rail path waits (verdict `retry`) and the audit runs again by itself; it never waits for you.
+**Expect Gemini to be unavailable sometimes.** Google cut AI Pro quotas four times between December 2025 and March 2026, with week-long lockouts reported. The spec, weekly and narrative audits are optional: if one fails, the pipeline continues; a failed spec audit goes to a reviewer agent instead (`second-review`), and the others say they were skipped. The pull request audit is a merge gate: when it can't run on a high-risk change, a second, fresh reviewer agent reads the change instead (verdict `second-review`; your yes, 22 Dec 2026). A pull request on a rail path waits (verdict `retry`) until a session runs the audit again; it never waits for you.
 
 **Docs-only changes get a quick CI.** A pull request that changes only Markdown or text under `docs/` (or the root README or SECURITY notes) skips the heavy CI jobs, and the required checks still pass in about a minute (your yes, 4 Dec 2026). CLAUDE.md, `.claude/`, workflows, code, `docs/architecture.md` and `docs/design/tutorial.md` always get the full run.
 

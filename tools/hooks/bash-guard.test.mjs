@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runHook, denied, decision, tempRepo } from "./test-helpers.mjs";
+import path from "node:path";
+import { runHook, denied, decision, sh, tempRepo } from "./test-helpers.mjs";
 
 const repo = tempRepo();
 const guard = (command, args = []) => runHook("bash-guard.mjs", { cwd: repo, tool_name: "Bash", tool_input: { command } }, { args });
@@ -96,6 +97,22 @@ test("a shell write to docs, an issue form or a CI workflow goes through: the ra
   for (const ok of ["echo x > CLAUDE.md", "cat .github/workflows/ci.yml", "echo x > .github/ISSUE_TEMPLATE/task.yml", "cp ci.yml .github/workflows/ci.yml"])
     assert.equal(guard(ok).stdout, "", ok);
 });
+
+test("inside a worktree under .claude/worktrees, paths are judged from the worktree root", () => {
+  const cwd = path.join(repo, ".claude", "worktrees", "task-1");
+  sh("git", ["worktree", "add", "-q", "-b", "task/1", cwd], repo);
+  const inTree = (command) => runHook("bash-guard.mjs", { cwd, tool_name: "Bash", tool_input: { command } });
+  assert.equal(inTree("echo x > packages/engine/src/apply.ts").stdout, "");
+  for (const command of ["echo x > .claude/settings.json", "echo x > tools/hooks/shared.mjs"])
+    assert.ok(denied(inTree(command)), command);
+});
+
+if (process.platform === "win32") {
+  test("matching a Locked path ignores case on Windows", () => {
+    for (const command of ["echo x > TOOLS/Hooks/shared.mjs", "echo x > .CLAUDE/settings.json"])
+      assert.ok(denied(guard(command)), command);
+  });
+}
 
 const ghReads = [
   "gh api user",
