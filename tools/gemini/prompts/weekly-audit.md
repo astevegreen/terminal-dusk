@@ -1,5 +1,7 @@
 Audit the whole repository as it is on disk now. Follow GEMINI.md.
-Start from docs/repo-map.md if it exists, then docs/architecture.md and CLAUDE.md.
+Start from docs/repo-map.md, then docs/architecture.md and CLAUDE.md.
+Your working folder is a copy of the committed files: read code there only, and nothing outside it. Your answer is posted in public, so write every path relative to the repository, as plain text: no links, no
+absolute paths.
 
 Look for:
 

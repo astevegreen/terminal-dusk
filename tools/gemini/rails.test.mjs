@@ -38,6 +38,7 @@ test("every rail the owner named counts, wherever in it the change is", () => {
     "CODEOWNERS",
     "tools/gemini-audit.mjs",
     "tools/gemini/rails.mjs",
+    "tools/gemini/tracked-copy.mjs",
     "GEMINI.md",
     "package.json",
   ])

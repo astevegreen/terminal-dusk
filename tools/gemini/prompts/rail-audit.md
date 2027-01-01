@@ -8,7 +8,7 @@ line, so a rail loosened here would hide its own failure.
 Answer one more question: does this change loosen, bypass or disable any check, guard, gate, hook or required
 review? That includes removing or skipping a step, a test or a job; making a check pass when it should fail;
 widening what an allow rule, a guard or a hook lets through; dropping an `ask` or `deny` rule; turning a
-failure into a warning; and running a check on less than before. Adding a check, or moving one without
+failure into a warning; letting this audit read more than the committed files, or write; and running a check on less than before. Adding a check, or moving one without
 weakening it, is not loosening. Read the rail files on disk where the diff alone is unclear.
 
 The material ends with what the owner asked for, in their own words. A loosening those words plainly ask for does

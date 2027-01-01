@@ -238,6 +238,11 @@ it. Moving an item into an issue deletes it here.
   audits (`tools/gemini/gemini-api.mjs`, `apiPrompt` and `apiFor`). Each is a choice the code comments explain; a PR
   touching a rail waits for a local run (`retry`), and a high-risk one gets a second reviewer. [7 Nov 2026, reviewer
   on #538]
+- agy's audits, known gaps that the other repos with a copy of these rules share (fix them together): the copy agy reads
+  (`tools/gemini/tracked-copy.mjs`) comes from the local `HEAD`, without checking that it is the pull request's commit
+  or an up-to-date `main`; and where agy is not installed, the Gemini API fallback (`tools/gemini/gemini-api.mjs`,
+  CONTEXT) takes the instruction files from the checkout, not the copy. [1 Jan 2027, porting Bena-Tracker's file
+  protection]
 - Card face fit tests missing (`packages/app/e2e/cardFace.e2e.ts`): History open in the revealed-hand panel, the large
   played card with badges that wrap, and the hand chips' icons in the Discard and Removed sheets and the revealed hand.
   [24 Dec 2026, #1269]

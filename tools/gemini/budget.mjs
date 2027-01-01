@@ -1,6 +1,6 @@
 // How much of agy's quota a review spends (owner, 28 Nov 2026): which changes agy is not asked about, when an earlier
 // verdict carries over or only the delta is read, and the ledger that records each review. tools/gemini/agy.mjs
-// exports all of it, as the other three copies' agy.mjs do (YODC, the course and flashcards).
+// exports all of it, as the other four copies' agy.mjs do (YODC, the course, flashcards and Bena-Tracker).
 import { appendFileSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
